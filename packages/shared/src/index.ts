@@ -1,5 +1,6 @@
 export * from './categories';
 export * from './locations';
+export * from './region-map';
 export * from './query';
 export * from './params';
 export * from './video';

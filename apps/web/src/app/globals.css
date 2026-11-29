@@ -110,6 +110,14 @@ body { background: var(--paper); color: var(--ink); font-feature-settings: 'ss01
   .h-display { font-family: var(--font-display); letter-spacing: -0.02em; }
   .scrollbar-none { scrollbar-width: none; }
   .scrollbar-none::-webkit-scrollbar { display: none; }
+  /* Klikací mapa krajů (Reality): neutrální kraje, smaragdový výběr, bílé hranice */
+  .region-map a { outline: none; cursor: pointer; }
+  .region-map path { fill: var(--line); stroke: var(--surface); stroke-width: 2; stroke-linejoin: round; transition: fill .15s; }
+  .region-map a:hover path, .region-map a:focus-visible path { fill: color-mix(in srgb, var(--brand) 30%, var(--surface)); }
+  .region-map a:focus-visible path { stroke: var(--focus); stroke-width: 3; }
+  .region-map a[data-active] path { fill: var(--brand); }
+  .region-map text { font-size: 28px; font-weight: 700; fill: var(--ink-2); pointer-events: none; }
+  .region-map a[data-active] text { fill: #fff; }
 }
 
 @keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

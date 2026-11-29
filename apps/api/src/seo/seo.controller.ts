@@ -7,10 +7,12 @@ import { Can } from '../common/permissions';
 import { PrismaService } from '../common/prisma.service';
 import { RedisService } from '../common/redis.service';
 import { ZodPipe } from '../common/zod';
-import { isGone, normalizePath, PageMetaDto, redirectCandidates, RedirectDto, SITEMAP_CHUNK, toDate } from './seo.logic';
+import { isGone, normalizePath, PageMetaDto, redirectCandidates, RedirectDto, regionCounts, SITEMAP_CHUNK, toDate } from './seo.logic';
 
 const CZ_CITIES = new Set(CITIES.filter((c) => c.region.length === 3).map((c) => c.name));
 const PUBLIC_STATUSES = ['ACTIVE', 'RESERVED'] as const;
+/** Aktivní inzeráty v hlavní kategorii, případně v její podkategorii. */
+const activeIn = (cat?: string, sub?: string) => ({ status: 'ACTIVE' as const, ...(cat ? { category: sub ? { slug: sub, parent: { slug: cat } } : { parent: { slug: cat } } } : {}) });
 
 /** Veřejná data pro SEO: sitemapy, odstraněné inzeráty, přesměrování, úvodní texty a lokality. */
 @Controller('seo')
@@ -118,9 +120,15 @@ export class SeoController {
   /** Počty aktivních inzerátů podle měst (pro odkazy na lokality). */
   @Get('cities')
   async cities(@Query('kategorie') cat?: string, @Query('pod') sub?: string) {
-    const where = { status: 'ACTIVE' as const, ...(cat ? { category: sub ? { slug: sub, parent: { slug: cat } } : { parent: { slug: cat } } } : {}) };
-    const rows = await this.prisma.listing.groupBy({ by: ['city'], where, _count: true });
+    const rows = await this.prisma.listing.groupBy({ by: ['city'], where: activeIn(cat, sub), _count: true });
     return rows.filter((r) => CZ_CITIES.has(r.city)).map((r) => ({ city: r.city, count: r._count })).sort((a, b) => b.count - a.count);
+  }
+
+  /** Počty aktivních inzerátů podle krajů ČR (klikací mapa krajů v kategorii Reality). */
+  @Get('regions')
+  async regions(@Query('kategorie') cat?: string, @Query('pod') sub?: string) {
+    const rows = await this.prisma.listing.groupBy({ by: ['region'], where: activeIn(cat, sub), _count: true });
+    return regionCounts(rows.map((r) => ({ region: r.region, count: r._count })));
   }
 }
 
