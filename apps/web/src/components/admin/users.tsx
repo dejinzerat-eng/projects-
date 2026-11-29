@@ -31,7 +31,7 @@ export function UsersTable({ rows, perms, meId }: { rows: U[]; perms: Permission
   async function status(u: U, next: U['status']) {
     const titles = { BLOCKED: `Zablokovat ${u.name}`, RESTRICTED: `Omezit ${u.name}`, ACTIVE: u.status === 'RESTRICTED' ? `Zrušit omezení ${u.name}` : `Odblokovat ${u.name}` };
     const hints = { BLOCKED: 'Účet se odhlásí a jeho aktivní inzeráty budou staženy.', RESTRICTED: 'Účet nebude moci zveřejňovat inzeráty ani psát zprávy.', ACTIVE: undefined };
-    const reason = await ask({ title: titles[next], hint: hints[next], required: next !== 'ACTIVE', label: next === 'ACTIVE' ? 'Poznámka pro uživatele' : 'Důvod', confirm: next === 'ACTIVE' ? 'Potvrdit' : titles[next].split(' ')[0], danger: next !== 'ACTIVE' });
+    const reason = await ask({ title: titles[next], hint: hints[next], label: next === 'ACTIVE' ? 'Poznámka pro uživatele' : 'Důvod', confirm: next === 'ACTIVE' ? 'Potvrdit' : titles[next].split(' ')[0], danger: next !== 'ACTIVE' });
     if (reason !== null) await act(() => call(`/admin/users/${u.id}/status`, 'POST', { status: next, reason: reason || undefined }));
   }
   async function toggle(u: U) {

@@ -8,6 +8,7 @@ import { Can } from '../common/permissions';
 import { PrismaService } from '../common/prisma.service';
 import { ZodPipe } from '../common/zod';
 import { SearchService } from '../search/search.service';
+import { DEFAULT_REASON, StatusDto } from './admin-dto';
 import { audit, diff, validIco } from './audit';
 import { checkRoleChange, checkStatusChange } from './staff-policy';
 import { TrustService } from './trust.service';
@@ -19,8 +20,6 @@ const USER_SELECT = {
   _count: { select: { listings: true, reports: true } },
 } satisfies Prisma.UserSelect;
 
-const StatusDto = z.object({ status: z.enum(['ACTIVE', 'BLOCKED', 'RESTRICTED']), reason: z.string().trim().max(500).optional() })
-  .refine((d) => d.status === 'ACTIVE' || (d.reason?.length ?? 0) >= 3, { message: 'Uveďte důvod (alespoň 3 znaky).', path: ['reason'] });
 const BusinessDto = z.object({
   verified: z.boolean().optional(), isBusiness: z.boolean().optional(),
   companyName: z.string().trim().min(2).max(120).optional(), companyId: z.string().trim().regex(/^\d{8}$/, 'IČO má 8 číslic.').optional(),
@@ -114,7 +113,7 @@ export class AdminUsersController {
       await this.prisma.listing.updateMany({ where: { userId: id, status: 'ACTIVE' }, data: { status: 'REJECTED', rejectReason: 'Účet zablokován' } });
       await Promise.all(ls.map((l) => this.search.index(l.id)));
     } else if (dto.status === 'RESTRICTED') {
-      await this.trust.restrict(id, dto.reason!, 'staff');
+      await this.trust.restrict(id, dto.reason ?? DEFAULT_REASON.restrict, 'staff');
     } else if (t.status === 'RESTRICTED') {
       await this.trust.lift(id, u.id, dto.reason);
     } else {

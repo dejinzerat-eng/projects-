@@ -81,6 +81,10 @@ Web (`apps/web/.env.local`): `API_INTERNAL_URL`, `NEXT_PUBLIC_SITE_URL`, `NOINDE
 - Texty používají jednoduchý Markdown a značky `{{provozovatel}}`, `{{ico}}`, `{{sidlo}}`, `{{rejstrik}}`, `{{email}}`, `{{telefon}}`, `{{dsa_email}}`, které web nahradí údaji provozovatele (systémová nastavení → proměnné `OPERATOR_*` → zástupný text v hranatých závorkách).
 - Oznámení nezákonného obsahu (čl. 16 DSA): veřejný formulář `/nahlasit-obsah` (i bez účtu, číslo oznámení + potvrzení e-mailem), vyřizování v Administrace → Nezákonný obsah (rozhodnutí s odůvodněním se pošle oznamovateli i autorovi), námitky autorů `/namitka` (čl. 20) a roční statistiky pro zprávu o transparentnosti.
 
+## Administrace
+
+- Důvod u zásahů administrace (topování, zvýraznění, úpravy, zamítnutí, blokace) je **nepovinný**; akce se vždy zapíše do auditního logu. Povinné odůvodnění zůstává jen u rozhodnutí o nezákonném obsahu a námitkách (DSA). Podrobně v [docs/ADMIN-DUVODY.md](docs/ADMIN-DUVODY.md).
+
 ## Zálohy
 
 Podrobně v [docs/ZALOHY.md](docs/ZALOHY.md). Shrnutí:

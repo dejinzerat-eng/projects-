@@ -9,25 +9,13 @@ import { ZodPipe } from '../common/zod';
 import { assessListingDetailed } from '../listings/moderation';
 import { priceInCzk } from '../listings/price';
 import { LISTING_INCLUDE, SearchService } from '../search/search.service';
+import { ModerateDto, moderationReason, PromoteDto, StaffEditDto } from './admin-dto';
 import { audit, diff } from './audit';
 import { AuditQuery, auditWhere, encodeCursor } from './audit-query';
 import { ListingPolicyService } from './listing-policy.service';
 import { adminUserWhere } from './user-search';
 
 const STATUSES = ['DRAFT', 'PENDING', 'ACTIVE', 'RESERVED', 'SOLD', 'EXPIRED', 'REJECTED', 'DELETED'] as const;
-const reason = z.string({ error: 'Uveďte důvod úpravy.' }).trim().min(3, 'Uveďte důvod (alespoň 3 znaky).').max(500);
-
-const ModerateDto = z.object({ action: z.enum(['approve', 'reject', 'delete']), reason: z.string().trim().max(500).optional() })
-  .refine((d) => d.action === 'approve' || (d.reason?.length ?? 0) >= 3, { message: 'Uveďte důvod (uvidí ho autor).', path: ['reason'] });
-const StaffEditDto = z.object({
-  title: z.string().trim().min(5, 'Název musí mít alespoň 5 znaků.').max(90).optional(),
-  description: z.string().trim().min(20, 'Popis musí mít alespoň 20 znaků.').max(8000).optional(),
-  price: z.number().int().min(0).max(2_000_000_000).nullable().optional(),
-  status: z.enum(['ACTIVE', 'RESERVED', 'SOLD', 'EXPIRED']).optional(),
-  reason,
-});
-const PromoteDto = z.object({ topDays: z.number().int().min(0).max(90).optional(), highlightDays: z.number().int().min(0).max(90).optional(), bump: z.boolean().optional(), reason });
-
 /** Administrace: přehled, moderace inzerátů, auditní log. Oprávnění podle mapy rolí (@Can). */
 @Controller('admin')
 export class AdminController {
@@ -112,16 +100,17 @@ export class AdminController {
     const status: ListingStatus = dto.action === 'approve' ? 'ACTIVE' : dto.action === 'reject' ? 'REJECTED' : 'DELETED';
     // Schválený inzerát má plnou platnost od schválení (čekání ve frontě se do platnosti nepočítá)
     const renew = status === 'ACTIVE' && (!l.publishedAt || !l.expiresAt || l.expiresAt < new Date());
-    const data = { status, rejectReason: dto.action === 'approve' ? null : (dto.reason ?? null), publishedAt: status === 'ACTIVE' ? (l.publishedAt ?? new Date()) : l.publishedAt, ...(renew ? { expiresAt: await this.policy.expiresAt(), expiryNotifiedAt: null } : {}) };
+    const why = moderationReason(dto.action, dto.reason);
+    const data = { status, rejectReason: why, publishedAt: status === 'ACTIVE' ? (l.publishedAt ?? new Date()) : l.publishedAt, ...(renew ? { expiresAt: await this.policy.expiresAt(), expiryNotifiedAt: null } : {}) };
     await this.prisma.listing.update({ where: { id }, data });
     const title = { approve: `Inzerát „${l.title}“ byl schválen`, reject: `Inzerát „${l.title}“ byl zamítnut`, delete: `Inzerát „${l.title}“ byl odstraněn moderátorem` }[dto.action];
-    await this.prisma.notification.create({ data: { userId: l.userId, type: 'moderation', title, body: dto.reason, link: '/muj-ucet/inzeraty' } });
+    await this.prisma.notification.create({ data: { userId: l.userId, type: 'moderation', title, body: why, link: '/muj-ucet/inzeraty' } });
     await audit(this.prisma, u, `listing.${dto.action}`, 'listing', id, { reason: dto.reason ?? null, from: l.status, to: status, owner: l.userId, changes: diff(l as unknown as Record<string, unknown>, data) });
     await this.search.index(id);
     return { ok: true };
   }
 
-  /** Úprava cizího inzerátu členem týmu – vždy s důvodem, zapisuje se do auditu a autor dostane upozornění. */
+  /** Úprava cizího inzerátu členem týmu – důvod je nepovinný; zapisuje se do auditu a autor dostane upozornění. */
   @Can('listings.edit')
   @Patch('listings/:id')
   async staffEdit(@Param('id') id: string, @CurrentUser() u: AuthUser, @Body(new ZodPipe(StaffEditDto)) dto: z.infer<typeof StaffEditDto>) {
@@ -133,8 +122,8 @@ export class AdminController {
     const reactivate = patch.status === 'ACTIVE' && l.status !== 'ACTIVE';
     const priceCzk = patch.price !== undefined ? { priceCzk: priceInCzk(patch.price, l.currency, await this.policy.eurRate()) } : {};
     await this.prisma.listing.update({ where: { id }, data: { ...patch, ...priceCzk, ...(reactivate && !l.publishedAt ? { publishedAt: new Date() } : {}), ...(reactivate && (!l.expiresAt || l.expiresAt < new Date()) ? { expiresAt: await this.policy.expiresAt(), expiryNotifiedAt: null } : {}) } });
-    await this.prisma.notification.create({ data: { userId: l.userId, type: 'moderation', title: `Moderátor upravil váš inzerát „${patch.title ?? l.title}“`, body: why, link: '/muj-ucet/inzeraty' } });
-    await audit(this.prisma, u, 'listing.staff_edit', 'listing', id, { reason: why, owner: l.userId, changes });
+    await this.prisma.notification.create({ data: { userId: l.userId, type: 'moderation', title: `Moderátor upravil váš inzerát „${patch.title ?? l.title}“`, body: why ?? null, link: '/muj-ucet/inzeraty' } });
+    await audit(this.prisma, u, 'listing.staff_edit', 'listing', id, { reason: why ?? null, owner: l.userId, changes });
     await this.search.index(id);
     return { ok: true, changed: Object.keys(changes) };
   }
@@ -149,7 +138,7 @@ export class AdminController {
     const data = { topUntil: until(dto.topDays), highlightedUntil: until(dto.highlightDays), bumpedAt: dto.bump ? new Date() : undefined };
     if (Object.values(data).every((v) => v === undefined)) throw new BadRequestException('Vyberte službu.');
     await this.prisma.listing.update({ where: { id }, data });
-    await audit(this.prisma, u, 'listing.promote', 'listing', id, { owner: l.userId, ...dto, changes: diff(l as unknown as Record<string, unknown>, data) });
+    await audit(this.prisma, u, 'listing.promote', 'listing', id, { owner: l.userId, ...dto, reason: dto.reason ?? null, changes: diff(l as unknown as Record<string, unknown>, data) });
     await this.search.index(id);
     return { ok: true };
   }
