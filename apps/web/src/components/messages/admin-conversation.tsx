@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { call } from '@/lib/client';
 import { ago, listingUrl } from '@/lib/format';
 import { useToast } from '../toast';
+import { PhotoButton } from '../lightbox';
 import { MessageWarning, type MessageWarningData } from './message-warning';
 
 interface Person { id: string; name: string; email: string; status: string; createdAt: string }
@@ -68,7 +69,7 @@ export function AdminConversation({ c, isAdmin }: { c: AdminConv; isAdmin: boole
               <div className={`max-w-[85%] rounded-2xl border px-3.5 py-2 text-[15px] ${reportedMsgs.has(m.id) ? 'border-danger' : 'border-line'} ${left ? 'bg-surface' : 'bg-surface-2'}`}>
                 <div className="mb-0.5 text-xs font-semibold text-muted" suppressHydrationWarning>{who.name} · {new Date(m.createdAt).toLocaleString('cs-CZ')}{reportedMsgs.has(m.id) && <span className="ml-1 text-danger">· nahlášená</span>}</div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {m.imageUrl && <img src={m.imageUrl} alt="Fotka ve zprávě" className="mb-1 max-h-64 rounded-xl" loading="lazy" />}
+                {m.imageUrl && <PhotoButton images={[{ url: m.imageUrl, alt: 'Fotka ve zprávě' }]} className="block"><img src={m.imageUrl} alt="Fotka ve zprávě" className="mb-1 max-h-64 rounded-xl" loading="lazy" /></PhotoButton>}
                 {m.body && <p className="whitespace-pre-line break-words">{m.body}</p>}
               </div>
               {m.warning && <MessageWarning w={m.warning} />}
