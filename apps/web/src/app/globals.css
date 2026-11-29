@@ -26,6 +26,10 @@
   --logo-b: var(--brand);
   --shadow-card: 0 1px 2px rgb(27 31 36 / 0.04), 0 4px 16px rgb(27 31 36 / 0.05);
   --shadow-pop: 0 12px 40px rgb(27 31 36 / 0.14), 0 2px 6px rgb(27 31 36 / 0.06);
+  /* Dlaždice kategorií (Duotón): síla pastelu nahoře/dole a posun ikony ke světlejšímu odstínu */
+  --cat-top: 26%;
+  --cat-bottom: 10%;
+  --cat-ic-mix: 0%;
   color-scheme: light;
 }
 
@@ -52,6 +56,9 @@
   --logo-b: var(--brand);
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-pop: 0 12px 40px rgb(0 0 0 / 0.5);
+  --cat-top: 32%;
+  --cat-bottom: 16%;
+  --cat-ic-mix: 75%;
   color-scheme: dark;
 }
 
@@ -118,6 +125,19 @@ body { background: var(--paper); color: var(--ink); font-feature-settings: 'ss01
   .region-map a[data-active] path { fill: var(--brand); }
   .region-map text { font-size: 28px; font-weight: 700; fill: var(--ink-2); pointer-events: none; }
   .region-map a[data-active] text { fill: #fff; }
+  /* Dlaždice kategorie „Duotón“ (úvodní stránka): barvy --c1 (sytá) a --c2 (světlá) nastavuje CategoryTile */
+  .cat-tile {
+    display: grid; place-items: center; border-radius: 18px;
+    color: color-mix(in srgb, var(--c2) var(--cat-ic-mix), var(--c1));
+    background: linear-gradient(165deg, color-mix(in srgb, var(--c2) var(--cat-top), var(--surface)), color-mix(in srgb, var(--c2) var(--cat-bottom), var(--surface)));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c1) 16%, transparent), 0 1px 2px color-mix(in srgb, var(--c1) 12%, transparent);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .cat-tile svg { fill: currentColor; fill-opacity: .22; }
+  .group:hover .cat-tile, .group:focus-visible .cat-tile {
+    transform: translateY(-3px);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c1) 26%, transparent), 0 10px 20px -10px color-mix(in srgb, var(--c1) 60%, transparent);
+  }
 }
 
 @keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
