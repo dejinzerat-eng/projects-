@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import { can, ROLE_PERMISSIONS, ROLES } from '@dej/shared';
+import { DEFAULT_REASON, ModerateDto, moderationReason, PromoteDto, StaffEditDto, StatusDto } from './admin-dto';
 import { AUDIT_TEXT_MAX, compactValue, diff, validIco } from './audit';
 import { groupReports } from './reports.service';
 import { envDefaults, HomeSeoDto, mergeSettings, SettingsSchema, SystemSettingsDto } from './settings.service';
@@ -156,4 +157,34 @@ describe('pomocné funkce', () => {
     assert.equal(compactValue('krátký'), 'krátký');
     assert.equal(compactValue(undefined), null);
   });
+});
+
+describe('důvod u zásahů administrace je nepovinný', () => {
+  it('topování / zvýraznění / posunutí projde bez důvodu', () => {
+    for (const body of [{ topDays: 7 }, { highlightDays: 7 }, { topDays: 0 }, { bump: true }]) {
+      const r = PromoteDto.safeParse(body);
+      assert.ok(r.success, JSON.stringify(body));
+      assert.equal(r.data.reason, undefined);
+    }
+  });
+  it('prázdný důvod (i z mezer) se bere jako žádný', () => {
+    assert.equal(PromoteDto.parse({ topDays: 7, reason: '   ' }).reason, undefined);
+    assert.equal(StaffEditDto.parse({ title: 'Nový název', reason: '' }).reason, undefined);
+    assert.equal(StaffEditDto.parse({ title: 'Nový název', reason: '  oprava  ' }).reason, 'oprava');
+  });
+  it('úprava cizího inzerátu projde bez důvodu', () => assert.ok(StaffEditDto.safeParse({ price: 1000 }).success));
+  it('zamítnutí i smazání inzerátu projde bez důvodu', () => {
+    assert.ok(ModerateDto.safeParse({ action: 'reject' }).success);
+    assert.ok(ModerateDto.safeParse({ action: 'delete', reason: '' }).success);
+  });
+  it('autor bez vyplněného důvodu dostane obecný text, s důvodem ten vyplněný', () => {
+    assert.equal(moderationReason('reject'), DEFAULT_REASON.reject);
+    assert.equal(moderationReason('delete'), DEFAULT_REASON.delete);
+    assert.equal(moderationReason('reject', 'Kontakt v názvu'), 'Kontakt v názvu');
+    assert.equal(moderationReason('approve', 'cokoliv'), null);
+  });
+  it('blokace i omezení účtu projde bez důvodu', () => {
+    for (const status of ['BLOCKED', 'RESTRICTED', 'ACTIVE'] as const) assert.ok(StatusDto.safeParse({ status }).success, status);
+  });
+  it('příliš dlouhý důvod se odmítne', () => assert.ok(!PromoteDto.safeParse({ bump: true, reason: 'x'.repeat(501) }).success));
 });

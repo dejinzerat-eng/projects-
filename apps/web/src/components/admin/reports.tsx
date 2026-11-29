@@ -50,13 +50,13 @@ export function Reports({ data, perms }: { data: { status: string; groups: Group
     if (note !== null) await act(() => resolve(g.reports[0].id, status, note || undefined), 'Vyřízeno');
   }
   async function takeDown(g: Group) {
-    const reason = await ask({ title: 'Stáhnout inzerát', label: 'Důvod (uvidí ho autor i oznamovatelé)', initial: g.reports[0].reason, confirm: 'Stáhnout', danger: true });
-    if (reason !== null) await act(() => call(`/admin/listings/${g.listing!.id}/moderate`, 'POST', { action: 'reject', reason }).then(() => resolve(g.reports[0].id, 'RESOLVED', `Inzerát byl stažen: ${reason}`)), 'Inzerát stažen');
+    const reason = await ask({ title: 'Stáhnout inzerát', label: 'Důvod pro autora a oznamovatele', initial: g.reports[0].reason, confirm: 'Stáhnout', danger: true });
+    if (reason !== null) await act(() => call(`/admin/listings/${g.listing!.id}/moderate`, 'POST', { action: 'reject', reason: reason || undefined }).then(() => resolve(g.reports[0].id, 'RESOLVED', reason ? `Inzerát byl stažen: ${reason}` : 'Inzerát byl stažen.')), 'Inzerát stažen');
   }
   async function setUser(g: Group, status: 'BLOCKED' | 'RESTRICTED') {
     const p = owner(g)!;
     const reason = await ask({ title: status === 'BLOCKED' ? `Zablokovat účet ${p.name}` : `Omezit účet ${p.name}`, hint: status === 'BLOCKED' ? 'Účet se odhlásí a jeho aktivní inzeráty budou staženy.' : 'Účet nebude moci zveřejňovat inzeráty ani psát zprávy, dokud omezení nezrušíte.', initial: g.reports[0].reason, confirm: status === 'BLOCKED' ? 'Zablokovat' : 'Omezit', danger: true });
-    if (reason !== null) await act(() => call(`/admin/users/${p.id}/status`, 'POST', { status, reason }).then(() => resolve(g.reports[0].id, 'RESOLVED', status === 'BLOCKED' ? 'Účet byl zablokován.' : 'Účet byl omezen.')), status === 'BLOCKED' ? 'Účet zablokován' : 'Účet omezen');
+    if (reason !== null) await act(() => call(`/admin/users/${p.id}/status`, 'POST', { status, reason: reason || undefined }).then(() => resolve(g.reports[0].id, 'RESOLVED', status === 'BLOCKED' ? 'Účet byl zablokován.' : 'Účet byl omezen.')), status === 'BLOCKED' ? 'Účet zablokován' : 'Účet omezen');
   }
 
   const tabs = [['OPEN', 'Otevřená'], ['RESOLVED', 'Vyřízená'], ['DISMISSED', 'Zamítnutá']];
