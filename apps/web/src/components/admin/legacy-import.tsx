@@ -208,7 +208,7 @@ export function LegacyInvites({ initial, preview }: { initial: InviteStatus; pre
       )}
 
       {!st.mailReady ? (
-        <p className="rounded-lg bg-surface-2 p-3 text-sm">Rozeslání bude možné po přepnutí na ostrou doménu a nastavení odesílání e-mailů (Resend). Do té doby se nic neodešle.</p>
+        <p className="rounded-lg bg-surface-2 p-3 text-sm">Odesílání e-mailů není na serveru zapnuté (chybí klíč <code>RESEND_API_KEY</code>), proto tu zatím nejsou tlačítka pro zkoušku ani rozeslání. Do té doby se nic neodešle.</p>
       ) : (
         <div className="space-y-3">
           <div>
@@ -221,6 +221,13 @@ export function LegacyInvites({ initial, preview }: { initial: InviteStatus; pre
               <label className={`flex items-start gap-2 text-sm ${testTo ? '' : 'opacity-60'}`}><input type="checkbox" className="mt-0.5" checked={textOk} disabled={!testTo} onChange={(e) => setTextOk(e.target.checked)} /><span>Zkušební e-mail mi přišel a text je v pořádku.{!testTo && ' (nejdřív pošlete zkušební e-mail)'}</span></label>
               <button className="btn btn-primary" onClick={send} disabled={!domainOk || !textOk || !!busy}>{busy === 'send' ? 'Odesílám… nechte stránku otevřenou' : `Rozeslat přístupy (${st.pending})`}</button>
             </>
+          )}
+          {st.pending === 0 && (
+            <p className="rounded-xl bg-surface-2 px-3.5 py-2.5 text-sm">
+              {st.legacy === 0
+                ? 'Zatím tu nejsou žádní prodejci ze starého webu – nejdřív spusťte import (krok 2).'
+                : `Nikdo nečeká na pozvánku: ze ${st.legacy} prodejců ze starého webu ji ${st.invited} už dostalo, ${st.claimed} si účet převzalo a ${st.withoutEmail} nemá e-mail.`}
+            </p>
           )}
           {error && <p role="alert" className="rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm font-medium text-danger">{error}</p>}
         </div>
