@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { isAdminRole, Permission, Role, ROLE_LABEL, ROLES } from '@dej/shared';
 import { call } from '@/lib/client';
-import { ago, listingUrl, STATUS_LABEL } from '@/lib/format';
+import { ago, dateTime, listingUrl, STATUS_LABEL } from '@/lib/format';
 import { useAct, useReasonDialog } from './dialog';
 
 interface U {
@@ -57,7 +57,7 @@ export function UsersTable({ rows, perms, meId }: { rows: U[]; perms: Permission
                   {u.isBusiness && <span className="badge bg-surface-2">Firma</span>}
                 </div>
                 <div className="truncate text-sm text-muted">{u.email}{u.emailVerifiedAt ? '' : ' · e-mail neověřen'}{u.phoneVerifiedAt && ' · telefon ověřen'}</div>
-                <div className="text-xs text-muted">Registrace {ago(u.createdAt)} · aktivní {u.lastActiveAt ? ago(u.lastActiveAt) : 'nikdy'} · {u._count.listings} inzerátů</div>
+                <div className="text-xs text-muted">Registrace {dateTime(u.createdAt)} ({ago(u.createdAt)}) · aktivní {u.lastActiveAt ? ago(u.lastActiveAt) : 'nikdy'} · {u._count.listings} inzerátů</div>
                 {u.restriction && <p className="mt-1 text-sm text-danger">Omezení ({u.restriction.source === 'auto' ? 'automaticky' : 'ručně'}, {ago(u.restriction.createdAt)}): {u.restriction.reason}</p>}
               </div>
               <div className="flex flex-wrap items-center gap-2 sm:justify-end">

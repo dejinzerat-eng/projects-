@@ -26,3 +26,10 @@ export function plural(n: number, one: string, few: string, many: string) {
 }
 
 export const listingUrl = (l: { id: string; slug: string }) => `/inzerat/${l.id}/${l.slug}`;
+
+const PRAGUE = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Prague', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+/** Přesné datum a čas v pražském čase, např. „29. 11. 2026 14:05“ (stejně na serveru i v prohlížeči). */
+export function dateTime(ts: string | Date) {
+  const p = Object.fromEntries(PRAGUE.formatToParts(new Date(ts)).map((x) => [x.type, x.value]));
+  return `${Number(p.day)}. ${Number(p.month)}. ${p.year} ${p.hour}:${p.minute}`;
+}

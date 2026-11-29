@@ -12,6 +12,7 @@ import { DEFAULT_REASON, StatusDto } from './admin-dto';
 import { audit, diff, validIco } from './audit';
 import { checkRoleChange, checkStatusChange } from './staff-policy';
 import { TrustService } from './trust.service';
+import { adminUserList, USERS_PAGE_SIZE, UsersQuery } from './user-list';
 import { adminUserWhere } from './user-search';
 
 const USER_SELECT = {
@@ -52,17 +53,18 @@ export class AdminUsersController {
 
   @Can('users.read')
   @Get('users')
-  async users(@Query('q') q?: string, @Query('stav') stav?: string) {
-    const filter = z.enum(['ACTIVE', 'BLOCKED', 'RESTRICTED', 'STAFF', 'ALL']).catch('ALL').parse(stav ?? 'ALL');
-    const rows = await this.prisma.user.findMany({
-      where: {
-        ...(adminUserWhere(q) ?? {}),
-        ...(filter === 'STAFF' ? { role: { not: 'USER' } } : filter !== 'ALL' ? { status: filter } : {}),
-      },
-      select: USER_SELECT, orderBy: { createdAt: 'desc' }, take: 100,
-    });
+  async users(@Query() raw: Record<string, string>) {
+    const query = UsersQuery.parse(raw);
+    const args = adminUserList(query);
+    const [rows, total] = await Promise.all([
+      this.prisma.user.findMany({ ...args, select: USER_SELECT }),
+      this.prisma.user.count({ where: args.where }),
+    ]);
     const restrictions = await this.prisma.userRestriction.findMany({ where: { userId: { in: rows.filter((r) => r.status === 'RESTRICTED').map((r) => r.id) }, liftedAt: null }, orderBy: { createdAt: 'desc' } });
-    return rows.map((r) => ({ ...r, restriction: restrictions.find((x) => x.userId === r.id) ?? null }));
+    return {
+      rows: rows.map((r) => ({ ...r, restriction: restrictions.find((x) => x.userId === r.id) ?? null })),
+      total, page: query.strana, pages: Math.max(1, Math.ceil(total / USERS_PAGE_SIZE)), pageSize: USERS_PAGE_SIZE,
+    };
   }
 
   /** Detail pro podporu: inzeráty, nahlášení, historie omezení, relace. */
