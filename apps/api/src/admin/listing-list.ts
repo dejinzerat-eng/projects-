@@ -1,0 +1,36 @@
+import { Prisma } from '@prisma/client';
+import { z } from 'zod';
+import { optionalPeriod, since } from './period';
+import { adminUserWhere } from './user-search';
+
+/** Kolik inzerátů se v administraci ukáže na jedné stránce. */
+export const LISTINGS_PAGE_SIZE = 100;
+export const LISTING_STATUSES = ['DRAFT', 'PENDING', 'ACTIVE', 'RESERVED', 'SOLD', 'EXPIRED', 'REJECTED', 'DELETED'] as const;
+
+export const ListingsQuery = z.object({
+  status: z.enum([...LISTING_STATUSES, 'ALL']).catch('PENDING').default('PENDING'),
+  q: z.string().optional(),
+  /** Nové inzeráty: jen vložené za posledních 1 / 7 / 30 dní (dlaždice „Nové inzeráty“), seřazené od nejnovějších. */
+  dni: optionalPeriod(),
+  strana: z.coerce.number().int().min(1).max(10_000).catch(1).default(1),
+});
+export type ListingsQuery = z.infer<typeof ListingsQuery>;
+
+/**
+ * Podmínky a řazení seznamu Inzeráty v administraci.
+ * Bez období: nejrizikovější nahoře (fronta ke schválení). S obdobím (`dni`): nejnovější nahoře.
+ * Poslední klíč řazení je vždy `id`, aby se při stránkování nic neopakovalo.
+ */
+export function adminListingList(query: ListingsQuery, now = new Date()) {
+  const { status, q, dni, strana } = query;
+  const and: Prisma.ListingWhereInput[] = [];
+  if (status !== 'ALL') and.push({ status });
+  if (dni) and.push({ createdAt: { gte: since(dni, now) } });
+  const text = q?.trim();
+  if (text) and.push({ OR: [{ title: { contains: text, mode: 'insensitive' } }, { id: text }, { user: adminUserWhere(text) }] });
+  const where: Prisma.ListingWhereInput = and.length === 0 ? {} : and.length === 1 ? and[0] : { AND: and };
+  const orderBy: Prisma.ListingOrderByWithRelationInput[] = dni
+    ? [{ createdAt: 'desc' }, { id: 'desc' }]
+    : [{ spamScore: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }];
+  return { where, orderBy, skip: (strana - 1) * LISTINGS_PAGE_SIZE, take: LISTINGS_PAGE_SIZE };
+}

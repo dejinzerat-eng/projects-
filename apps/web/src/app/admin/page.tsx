@@ -1,6 +1,8 @@
 import Link from 'next/link';
+import { ChevronRight } from 'lucide-react';
 import { api } from '@/lib/api';
 import { price, STATUS_LABEL } from '@/lib/format';
+import type { Permission } from '@dej/shared';
 import { access, NoAccess } from './_access';
 
 interface Stats {
@@ -16,21 +18,24 @@ const STATUS_ORDER = ['ACTIVE', 'PENDING', 'RESERVED', 'SOLD', 'EXPIRED', 'REJEC
 
 
 export default async function Page() {
-  const { ok } = await access('stats.read');
+  const { ok, perms } = await access('stats.read');
   if (!ok) return <NoAccess />;
   const s = await api<Stats>('/admin/stats');
   const max = Math.max(1, ...s.daily.map((d) => Math.max(d.listings, d.users)));
   const catMax = Math.max(1, ...s.byCategory.map((c) => c.count));
+  /** Odkaz jen pro role, které cílový seznam smí otevřít (jinak by se ukázalo „Sem nemáte přístup“). */
+  const link = (perm: Permission, href: string) => (perms.includes(perm) ? href : undefined);
+  // Každá klikací dlaždice otevře seznam se stejným filtrem, ze kterého je spočítané číslo na ní (docs/PREHLED-DLAZDICE.md)
   const tiles: { label: string; value: string; sub: string; href?: string; alert?: boolean }[] = [
-    { label: 'Aktivní uživatelé', value: n(s.mau), sub: `za 30 dní · ${n(s.dau)} dnes · ${n(s.wau)} za 7 dní` },
-    { label: 'Uživatelé celkem', value: n(s.users), sub: `${n(s.users7)} registrací za 7 dní · ${n(s.users30)} za 30 dní` },
+    { label: 'Aktivní uživatelé', value: n(s.mau), sub: `za 30 dní · ${n(s.dau)} dnes · ${n(s.wau)} za 7 dní`, href: link('users.read', '/admin/uzivatele?stav=AKTIVNI&razeni=aktivita') },
+    { label: 'Uživatelé celkem', value: n(s.users), sub: `${n(s.users7)} registrací za 7 dní · ${n(s.users30)} za 30 dní`, href: link('users.read', '/admin/uzivatele') },
     { label: 'Všechny inzeráty', value: n(s.listings), sub: `${n(s.active)} aktivních` },
-    { label: 'Nové inzeráty', value: n(s.listings7), sub: `${n(s.listings24)} za 24 h · ${n(s.listings30)} za 30 dní` },
+    { label: 'Nové inzeráty', value: n(s.listings7), sub: `za 7 dní · ${n(s.listings24)} za 24 h · ${n(s.listings30)} za 30 dní`, href: link('listings.read', '/admin/inzeraty?status=ALL&dni=7') },
     { label: 'Ke schválení', value: n(s.pending), sub: 'inzerátů čeká', href: '/admin/inzeraty?status=PENDING', alert: s.pending > 0 },
     { label: 'Nahlášení', value: n(s.reports), sub: `otevřených · ${n(s.reportTargets)} různých cílů`, href: '/admin/nahlaseni', alert: s.reports > 0 },
     { label: 'Aktivní firmy', value: n(s.businessesActive), sub: `s aktivním inzerátem · ${n(s.businessesTotal)} celkem, ${n(s.businessesVerified)} ověřených` },
     { label: 'Omezené účty', value: n(s.restricted), sub: 'čekají na kontrolu', href: '/admin/uzivatele?stav=RESTRICTED', alert: s.restricted > 0 },
-    { label: 'Zprávy', value: n(s.messages7), sub: 'za 7 dní' },
+    { label: 'Zprávy', value: n(s.messages7), sub: 'za 7 dní', href: link('reports.read', '/admin/zpravy') },
     { label: 'Doba vložení (medián)', value: s.composeTime?.median != null ? `${s.composeTime.median} s` : '–', sub: s.composeTime?.count ? `p90 ${s.composeTime.p90} s · do 60 s ${Math.round((s.composeTime.under60Share ?? 0) * 100)} % z ${n(s.composeTime.count)}` : 'cíl do 60 s, zatím bez dat' },
     { label: 'Tržby (30 dní)', value: price(s.revenue30), sub: 'platby ve fázi 2' },
   ];
@@ -40,7 +45,7 @@ export default async function Page() {
       <h1 className="h-display text-3xl font-bold">Přehled</h1>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
         {tiles.map((t) => {
-          const body = <><div className="text-sm text-muted">{t.label}</div><div className={`mt-1 text-3xl font-bold tracking-tight ${t.alert ? 'text-danger' : ''}`}>{t.value}</div><div className="text-xs text-muted">{t.sub}</div></>;
+          const body = <><div className="flex items-start justify-between gap-2 text-sm text-muted">{t.label}{t.href && <ChevronRight className="size-4 shrink-0" aria-hidden />}</div><div className={`mt-1 text-3xl font-bold tracking-tight ${t.alert ? 'text-danger' : ''}`}>{t.value}</div><div className="text-xs text-muted">{t.sub}</div></>;
           return t.href ? <Link key={t.label} href={t.href} className="card block p-4 hover:shadow-pop">{body}</Link> : <div key={t.label} className="card p-4">{body}</div>;
         })}
       </div>
