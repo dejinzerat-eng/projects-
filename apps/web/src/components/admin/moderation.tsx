@@ -6,6 +6,7 @@ import type { Permission } from '@dej/shared';
 import { call } from '@/lib/client';
 import { ago, listingUrl, price, STATUS_LABEL } from '@/lib/format';
 import { useAct, useReasonDialog } from './dialog';
+import { PhotoButton } from '../lightbox';
 
 interface Row {
   id: string; slug: string; title: string; price: number | null; priceNegotiable: boolean; image: string | null; status: string; spamScore: number;
@@ -58,7 +59,7 @@ export function ModerationList({ rows, perms }: { rows: Row[]; perms: Permission
             {r.images.length > 0 ? (
               <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={`Fotografie (${r.images.length})`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {r.images.map((i, k) => <a key={i.id} href={i.url} target="_blank" rel="noreferrer" className="shrink-0"><img src={i.thumbUrl} alt={`Fotografie ${k + 1}`} loading="lazy" className="h-24 w-32 rounded-xl object-cover" /></a>)}
+                {r.images.map((i, k) => <PhotoButton key={i.id} images={r.images.map((x, j) => ({ url: x.url, alt: `${r.title} – fotka ${j + 1}` }))} start={k} label={`Fotografie ${k + 1} – zobrazit přes celou obrazovku`} className="shrink-0"><img src={i.thumbUrl} alt={`Fotografie ${k + 1}`} loading="lazy" className="h-24 w-32 rounded-xl object-cover" /></PhotoButton>)}
               </div>
             ) : <div className="text-xs text-muted">Bez fotografií</div>}
             <div className="min-w-0">
