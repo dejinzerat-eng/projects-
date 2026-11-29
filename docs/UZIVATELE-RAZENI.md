@@ -6,6 +6,8 @@
 - **Filtr „Nejnovější (7 dní)“** – jen účty založené za posledních 7 dní (noví zájemci, kteří se právě registrovali
   nebo vložili inzerát bez registrace). Účty převzaté ze starého webu mají datum registrace ze starého webu, takže
   se sem nepletou.
+- **Filtr „Aktivní“** – přihlášení uživatelé, kteří web použili za posledních 30 dní (přepnout jde na Dnes (24 h) /
+  Za 7 dní). Otevře ho i dlaždice „Aktivní uživatelé“ v Přehledu – viz [PREHLED-DLAZDICE.md](PREHLED-DLAZDICE.md).
 - **Řadit:** Nejnovější registrace (výchozí) · Nejstarší registrace · Naposledy aktivní · Nejvíc inzerátů · Jméno A–Z.
 - **Počet** – nad seznamem je vidět, kolik uživatelů odpovídá filtru a hledání („74 uživatelů · strana 1 z 2“).
 - **Stránkování** – 50 uživatelů na stránku, tlačítka Předchozí / Další (dřív se ukázalo jen prvních 100 a dál nic).
@@ -23,7 +25,7 @@ např. `/admin/uzivatele?stav=NEW` nebo `/admin/uzivatele?razeni=inzeraty&strana
 
 ## Technicky
 
-- API `GET /admin/users?q=&stav=ALL|NEW|ACTIVE|BLOCKED|RESTRICTED|STAFF&razeni=nejnovejsi|nejstarsi|aktivita|inzeraty|jmeno&strana=1`
+- API `GET /admin/users?q=&stav=ALL|NEW|AKTIVNI|ACTIVE|BLOCKED|RESTRICTED|STAFF&dni=1|7|30&razeni=nejnovejsi|nejstarsi|aktivita|inzeraty|jmeno&strana=1`
   vrací `{ rows, total, page, pages, pageSize }`. Neplatné hodnoty spadnou na výchozí.
 - Podmínky a řazení: `apps/api/src/admin/user-list.ts` (testy `user-list.spec.ts`). Každé řazení končí klíčem `id`,
   aby pořadí bylo stabilní a při stránkování se nikdo neopakoval.

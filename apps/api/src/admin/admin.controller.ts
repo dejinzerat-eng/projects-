@@ -11,11 +11,12 @@ import { priceInCzk } from '../listings/price';
 import { LISTING_INCLUDE, SearchService } from '../search/search.service';
 import { ModerateDto, moderationReason, PromoteDto, StaffEditDto } from './admin-dto';
 import { audit, diff } from './audit';
+import { adminListingList, LISTING_STATUSES, LISTINGS_PAGE_SIZE, ListingsQuery } from './listing-list';
+import { adminMessageList, CONVERSATIONS_PAGE_SIZE, MessagesQuery } from './message-list';
 import { AuditQuery, auditWhere, encodeCursor } from './audit-query';
 import { ListingPolicyService } from './listing-policy.service';
-import { adminUserWhere } from './user-search';
 
-const STATUSES = ['DRAFT', 'PENDING', 'ACTIVE', 'RESERVED', 'SOLD', 'EXPIRED', 'REJECTED', 'DELETED'] as const;
+const STATUSES = LISTING_STATUSES;
 /** Administrace: přehled, moderace inzerátů, auditní log. Oprávnění podle mapy rolí (@Can). */
 @Controller('admin')
 export class AdminController {
@@ -69,27 +70,75 @@ export class AdminController {
     return { count: n, median: r?.median != null ? Math.round(r.median) : null, p90: r?.p90 != null ? Math.round(r.p90) : null, under60Share: n ? Number(r.under60) / n : null };
   }
 
+  /** Seznam inzerátů: ?status=&q=&dni=1|7|30 (jen nové za období, od nejnovějších)&strana= → { rows, total, page, pages }. */
   @Can('listings.read')
   @Get('listings')
-  async listings(@Query('status') status = 'PENDING', @Query('q') q?: string) {
-    const st = z.enum([...STATUSES, 'ALL']).catch('PENDING').parse(status);
-    const rows = await this.prisma.listing.findMany({
-      where: { ...(st !== 'ALL' ? { status: st } : {}), ...(q?.trim() ? { OR: [{ title: { contains: q.trim(), mode: 'insensitive' } }, { id: q.trim() }, { user: adminUserWhere(q) }] } : {}) },
-      include: { ...LISTING_INCLUDE, images: { orderBy: { position: 'asc' } }, user: { select: { id: true, name: true, email: true, status: true, phoneVerifiedAt: true, emailVerifiedAt: true, isBusiness: true, companyName: true, companyVerifiedAt: true } } },
-      orderBy: [{ spamScore: 'desc' }, { createdAt: 'desc' }], take: 100,
-    });
+  async listings(@Query() raw: Record<string, string>) {
+    const query = ListingsQuery.parse(raw);
+    const args = adminListingList(query);
+    const [rows, total] = await Promise.all([
+      this.prisma.listing.findMany({
+        ...args,
+        include: { ...LISTING_INCLUDE, images: { orderBy: { position: 'asc' } }, user: { select: { id: true, name: true, email: true, status: true, phoneVerifiedAt: true, emailVerifiedAt: true, isBusiness: true, companyName: true, companyVerifiedAt: true } } },
+      }),
+      this.prisma.listing.count({ where: args.where }),
+    ]);
     const reportCounts = await this.prisma.report.groupBy({ by: ['targetId'], where: { targetType: 'LISTING', status: 'OPEN', targetId: { in: rows.map((r) => r.id) } }, _count: true });
-    return rows.map((l) => {
-      const risk = assessListingDetailed({ title: l.title, description: l.description, price: l.price, categorySlug: l.category.parent?.slug ?? l.category.slug });
-      return {
-        ...this.search.toCard(l), spamScore: l.spamScore, riskReasons: [...new Set([...(Array.isArray(l.riskReasons) ? (l.riskReasons as string[]) : []), ...risk.reasons])], riskLabels: risk.labels,
-        images: l.images.map((i) => ({ id: i.id, url: i.url, thumbUrl: i.thumbUrl })),
-        userEmail: l.user.email, userName: l.user.name, userId: l.userId, userStatus: l.user.status,
-        description: l.description, rejectReason: l.rejectReason, topUntil: l.topUntil, highlightedUntil: l.highlightedUntil,
-        openReports: reportCounts.find((r) => r.targetId === l.id)?._count ?? 0,
-      };
-    });
+    return {
+      rows: rows.map((l) => {
+        const risk = assessListingDetailed({ title: l.title, description: l.description, price: l.price, categorySlug: l.category.parent?.slug ?? l.category.slug });
+        return {
+          ...this.search.toCard(l), spamScore: l.spamScore, riskReasons: [...new Set([...(Array.isArray(l.riskReasons) ? (l.riskReasons as string[]) : []), ...risk.reasons])], riskLabels: risk.labels,
+          images: l.images.map((i) => ({ id: i.id, url: i.url, thumbUrl: i.thumbUrl })),
+          userEmail: l.user.email, userName: l.user.name, userId: l.userId, userStatus: l.user.status,
+          description: l.description, rejectReason: l.rejectReason, topUntil: l.topUntil, highlightedUntil: l.highlightedUntil,
+          openReports: reportCounts.find((r) => r.targetId === l.id)?._count ?? 0,
+        };
+      }),
+      total, page: query.strana, pages: Math.max(1, Math.ceil(total / LISTINGS_PAGE_SIZE)), pageSize: LISTINGS_PAGE_SIZE,
+    };
+  }
 
+  /**
+   * Přehled zpráv (dlaždice „Zprávy“): konverzace s novou zprávou za období, kdo s kým a kolik zpráv.
+   * Obsah zpráv se tu nevrací – soukromé konverzace zůstávají soukromé; nahlášené jdou otevřít přes /admin/conversations/:id.
+   */
+  @Can('reports.read')
+  @Get('messages')
+  async messages(@Query() raw: Record<string, string>) {
+    const query = MessagesQuery.parse(raw);
+    const reported = await this.prisma.report.findMany({ where: { conversationId: { not: null } }, select: { conversationId: true, status: true } });
+    const reportedIds = [...new Set(reported.map((r) => r.conversationId!))];
+    const args = adminMessageList(query, query.nahlasene ? reportedIds : null);
+    const person = { select: { id: true, name: true, email: true, status: true } };
+    const [rows, total, messages, conversationsNew] = await Promise.all([
+      this.prisma.conversation.findMany({
+        where: args.where, orderBy: args.orderBy, skip: args.skip, take: args.take,
+        include: {
+          listing: { select: { id: true, slug: true, title: true, status: true } }, buyer: person, seller: person,
+          _count: { select: { messages: true } },
+        },
+      }),
+      this.prisma.conversation.count({ where: args.where }),
+      this.prisma.message.count({ where: { ...args.messageWhere, conversation: args.where } }),
+      this.prisma.conversation.count({ where: { AND: [args.where, { createdAt: { gte: args.from } }] } }),
+    ]);
+    const inPeriod = rows.length
+      ? await this.prisma.message.groupBy({ by: ['conversationId'], where: { ...args.messageWhere, conversationId: { in: rows.map((r) => r.id) } }, _count: true })
+      : [];
+    return {
+      rows: rows.map((c) => {
+        const reports = reported.filter((r) => r.conversationId === c.id);
+        return {
+          id: c.id, createdAt: c.createdAt, lastMessageAt: c.lastMessageAt,
+          listing: c.listing, buyer: c.buyer, seller: c.seller,
+          messagesInPeriod: inPeriod.find((m) => m.conversationId === c.id)?._count ?? 0, messagesTotal: c._count.messages,
+          reports: reports.length, openReports: reports.filter((r) => r.status === 'OPEN').length,
+        };
+      }),
+      summary: { messages, conversations: total, conversationsNew, days: query.dni },
+      total, page: query.strana, pages: Math.max(1, Math.ceil(total / CONVERSATIONS_PAGE_SIZE)), pageSize: CONVERSATIONS_PAGE_SIZE,
+    };
   }
 
   @Can('listings.moderate')

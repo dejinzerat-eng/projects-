@@ -44,3 +44,17 @@ describe('seznam uživatelů v administraci', () => {
     assert.equal(list({ strana: '3' }).skip, 2 * USERS_PAGE_SIZE);
   });
 });
+
+describe('filtr Aktivní uživatelé (dlaždice v Přehledu)', () => {
+  it('výchozí = web použili za posledních 30 dní (stejně jako číslo na dlaždici)', () => {
+    assert.deepEqual(list({ stav: 'AKTIVNI' }).where, { lastActiveAt: { gte: new Date('2026-10-30T15:00:00Z') } });
+  });
+  it('dnes (24 h) a 7 dní', () => {
+    assert.deepEqual(list({ stav: 'AKTIVNI', dni: '1' }).where, { lastActiveAt: { gte: new Date('2026-11-28T15:00:00Z') } });
+    assert.deepEqual(list({ stav: 'AKTIVNI', dni: '7' }).where, { lastActiveAt: { gte: new Date('2026-11-22T15:00:00Z') } });
+  });
+  it('neplatné období spadne na 30 dní; u ostatních filtrů se období nepoužije', () => {
+    assert.deepEqual(list({ stav: 'AKTIVNI', dni: '5' }).where, { lastActiveAt: { gte: new Date('2026-10-30T15:00:00Z') } });
+    assert.deepEqual(list({ stav: 'ALL', dni: '1' }).where, {});
+  });
+});

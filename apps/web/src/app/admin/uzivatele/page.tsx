@@ -7,25 +7,32 @@ import { api } from '@/lib/api';
 import { plural } from '@/lib/format';
 import { access, NoAccess } from '../_access';
 
-const FILTERS = [['ALL', 'Všichni'], ['NEW', 'Nejnovější (7 dní)'], ['RESTRICTED', 'Omezení'], ['BLOCKED', 'Zablokovaní'], ['STAFF', 'Tým']] as const;
+const FILTERS = [['ALL', 'Všichni'], ['NEW', 'Nejnovější (7 dní)'], ['AKTIVNI', 'Aktivní'], ['RESTRICTED', 'Omezení'], ['BLOCKED', 'Zablokovaní'], ['STAFF', 'Tým']] as const;
 const SORTS = ['nejnovejsi', 'nejstarsi', 'aktivita', 'inzeraty', 'jmeno'];
+/** Období pro filtr Aktivní – stejné jako na dlaždici „Aktivní uživatelé“ v Přehledu. */
+const ACTIVE_PERIODS = [['1', 'Dnes (24 h)'], ['7', 'Za 7 dní'], ['30', 'Za 30 dní']] as const;
 
 interface UsersPage { rows: any[]; total: number; page: number; pages: number }
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; stav?: string; razeni?: string; strana?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; stav?: string; razeni?: string; strana?: string; dni?: string }> }) {
   const { ok, perms, me } = await access('users.read');
   if (!ok || !me) return <NoAccess />;
   const sp = await searchParams;
   const q = sp.q ?? ''; const stav = sp.stav ?? 'ALL';
   const razeni = SORTS.includes(sp.razeni ?? '') ? sp.razeni! : 'nejnovejsi';
-  const res = await api<UsersPage>(`/admin/users?${new URLSearchParams({ q, stav, razeni, strana: sp.strana ?? '1' })}`);
+  const dni = ACTIVE_PERIODS.some(([k]) => k === sp.dni) ? sp.dni! : '30';
+  const res = await api<UsersPage>(`/admin/users?${new URLSearchParams({ q, stav, razeni, dni, strana: sp.strana ?? '1' })}`);
   /** Odkaz se zachovaným hledáním a řazením; výchozí hodnoty se do adresy nepíšou. */
-  const href = (o: { stav?: string; strana?: number }) => {
+  const href = (o: { stav?: string; strana?: number; dni?: string }) => {
     const u = new URLSearchParams();
     const s = o.stav ?? stav;
     if (s !== 'ALL') u.set('stav', s);
+    const d = o.dni ?? dni;
+    if (s === 'AKTIVNI' && d !== '30') u.set('dni', d);
     if (q) u.set('q', q);
-    if (razeni !== 'nejnovejsi') u.set('razeni', razeni);
+    // Aktivní uživatele dává smysl řadit podle poslední aktivity (při přepnutí z jiného filtru)
+    const r = s === 'AKTIVNI' && stav !== 'AKTIVNI' ? 'aktivita' : razeni;
+    if (r !== 'nejnovejsi') u.set('razeni', r);
     if (o.strana && o.strana > 1) u.set('strana', String(o.strana));
     return `/admin/uzivatele${u.size ? `?${u}` : ''}`;
   };
@@ -37,9 +44,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
         <form className="w-full sm:ml-auto sm:w-auto">
           {stav !== 'ALL' && <input type="hidden" name="stav" value={stav} />}
           {razeni !== 'nejnovejsi' && <input type="hidden" name="razeni" value={razeni} />}
+          {stav === 'AKTIVNI' && dni !== '30' && <input type="hidden" name="dni" value={dni} />}
           <input name="q" defaultValue={q} placeholder="Hledat e-mail, jméno, firmu, IČO" aria-label="Hledat uživatele" className="input h-9 w-full text-sm sm:w-64" />
         </form>
       </div>
+      {stav === 'AKTIVNI' && (
+        <div className="mb-3 flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-sm text-muted">Web použili:</span>
+          {ACTIVE_PERIODS.map(([k, l]) => <Link key={k} href={href({ dni: k })} className={`chip ${dni === k ? 'chip-active' : ''}`}>{l}</Link>)}
+        </div>
+      )}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted">{plural(res.total, 'uživatel', 'uživatelé', 'uživatelů')}{res.pages > 1 ? ` · strana ${res.page} z ${res.pages}` : ''}</p>
         <Suspense><UsersSort value={razeni} /></Suspense>
