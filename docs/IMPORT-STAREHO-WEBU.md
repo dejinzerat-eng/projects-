@@ -58,6 +58,13 @@ Komu pozvánka odejde: účtům převzatým ze starého webu, které ještě nem
 Google/Apple, nejsou zablokované, mají skutečný e-mail a pozvánku ještě nedostaly. Kdo si mezitím
 nastavil heslo sám, pozvánku nedostane. Každý ji dostane jen jednou – opakované kliknutí nic neodešle znovu.
 
+**Poslat znovu těm, kdo účet nepřevzali.** Když už nikdo nečeká na první pozvánku, ale někteří prodejci si účet
+pořád nepřevzali (nemají heslo ani Google/Apple), sekce ukáže žlutou poznámku, seznam **Komu pozvánka odejde znovu**
+(s datem poslední pozvánky) a tlačítko **Poslat znovu těm, kdo účet nepřevzali (počet)** – opět až po zkušebním e-mailu
+a dvou potvrzeních. Každý dostane nový odkaz (starý přestane platit). Znovu se posílá jen těm, komu poslední pozvánka
+odešla před víc než 10 minutami (`REINVITE_MIN_AGE_MS`), takže dvojí kliknutí nic nezopakuje. Hodí se hlavně proto, že starší
+verze stránky (před 29. 11. 2026) označila pozvánku jako odeslanou, i když ji Resend odmítl.
+
 **Když Resend e-mail odmítne** (např. neexistující adresa nebo výpadek), rozesílání se zastaví, na stránce se
 ukáže, u koho a proč, a dotyčný zůstane v řadě. Po opravě stačí kliknout znovu – pokračuje se od něj,
 nikdo nedostane e-mail dvakrát. Při krátkém překročení limitu (chyba 429) to systém sám zkusí znovu.

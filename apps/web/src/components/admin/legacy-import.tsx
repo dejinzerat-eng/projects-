@@ -13,7 +13,7 @@ type Scan = {
   missing: { id: string; listingId: string; title: string; status: string }[];
 };
 type Result = { id: string; result: 'created' | 'updated' | 'unchanged' | 'edited' | 'gone' | 'error'; message?: string; listingId?: string; status?: string; warnings?: string[] };
-export type InviteStatus = { legacy: number; pending: number; invited: number; claimed: number; withoutEmail: number; mailReady: boolean; webOrigin: string };
+export type InviteStatus = { legacy: number; pending: number; invited: number; claimed: number; notClaimed: number; withoutEmail: number; lastInvitedAt: string | null; mailReady: boolean; webOrigin: string };
 
 const RESULT_LABEL: Record<Result['result'], string> = { created: 'Přeneseno', updated: 'Aktualizováno', unchanged: 'Beze změny', edited: 'Upraveno v novém webu – nepřepsáno', gone: 'Na starém webu už není', error: 'Chyba' };
 const ACTION_LABEL: Record<Item['action'], string> = { new: 'Nový', changed: 'Změněný', unchanged: 'Beze změny' };
@@ -136,7 +136,8 @@ export function LegacyImport() {
   );
 }
 
-export type InvitePreview = { subject: string; html: string; validDays: number; from: string; recipients: { name: string; email: string; listings: number }[] };
+type Recipient = { name: string; email: string; listings: number; invitedAt: string | null };
+export type InvitePreview = { subject: string; html: string; validDays: number; from: string; recipients: Recipient[]; recipientsAgain: Recipient[] };
 type SendResult = { sent: number; remaining: number; error?: string };
 
 export function LegacyInvites({ initial, preview }: { initial: InviteStatus; preview: InvitePreview | null }) {
@@ -147,6 +148,7 @@ export function LegacyInvites({ initial, preview }: { initial: InviteStatus; pre
   const [testTo, setTestTo] = useState<string | null>(null);
   const [busy, setBusy] = useState<'test' | 'send' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<number | null>(null);
   const sendTest = async () => {
     setBusy('test');
     try {
@@ -156,24 +158,32 @@ export function LegacyInvites({ initial, preview }: { initial: InviteStatus; pre
     } catch (e) { toast((e as Error).message, 'error'); }
     setBusy(null);
   };
+  // new = ještě nedostali pozvánku; again = podle záznamu ji dostali, ale účet nepřevzali (poslat znovu)
+  const mode: 'new' | 'again' | null = st.pending > 0 ? 'new' : (st.notClaimed ?? 0) > 0 ? 'again' : null;
+  const count = mode === 'new' ? st.pending : mode === 'again' ? st.notClaimed : 0;
   const send = async () => {
     setBusy('send');
     setError(null);
     let total = 0;
+    const before = new Date().toISOString();
     try {
       for (let i = 0; i < 50; i++) {
-        const r = await call<SendResult>('/admin/legacy/invites', 'POST', { confirm: true });
+        const r = await call<SendResult>('/admin/legacy/invites', 'POST', mode === 'again' ? { confirm: true, again: true, before } : { confirm: true });
         total += r.sent;
         if (r.error) { setError(r.error); break; }
         if (!r.remaining || !r.sent) break;
       }
       toast(`Odesláno ${total} pozvánek`);
+      setDone(total);
     } catch (e) { setError((e as Error).message); }
     try { setSt(await call<InviteStatus>('/admin/legacy/invites')); } catch { /* stav se obnoví po načtení stránky */ }
+    setDomainOk(false);
+    setTextOk(false);
     setBusy(null);
   };
   const site = st.webOrigin.replace(/^https?:\/\//, '');
-  const recipients = preview?.recipients ?? [];
+  const recipients = (mode === 'again' ? preview?.recipientsAgain : preview?.recipients) ?? [];
+  const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString('cs-CZ', { dateStyle: 'short', timeStyle: 'short' }) : '–');
   return (
     <section className="card space-y-4 p-5">
       <h2 className="text-lg font-bold">3. Rozeslat přístupy prodejcům</h2>
@@ -195,11 +205,11 @@ export function LegacyInvites({ initial, preview }: { initial: InviteStatus; pre
           <iframe title="Náhled pozvánky" srcDoc={preview.html} sandbox="" className="h-[640px] w-full rounded-lg border border-line bg-white" />
           {recipients.length > 0 && (
             <details className="rounded-lg border border-line p-3 text-sm">
-              <summary className="cursor-pointer font-medium">Komu pozvánka odejde ({recipients.length})</summary>
+              <summary className="cursor-pointer font-medium">{mode === 'again' ? 'Komu pozvánka odejde znovu' : 'Komu pozvánka odejde'} ({recipients.length})</summary>
               <div className="mt-2 max-h-80 overflow-auto">
                 <table className="w-full text-left">
-                  <thead className="text-muted"><tr><th className="py-1 pr-3 font-normal">Jméno</th><th className="py-1 pr-3 font-normal">E-mail</th><th className="py-1 text-right font-normal">Inzeráty</th></tr></thead>
-                  <tbody>{recipients.map((r) => <tr key={r.email} className="border-t border-line"><td className="py-1 pr-3">{r.name || '–'}</td><td className="py-1 pr-3 break-all">{r.email}</td><td className="py-1 text-right tabular-nums">{r.listings}</td></tr>)}</tbody>
+                  <thead className="text-muted"><tr><th className="py-1 pr-3 font-normal">Jméno</th><th className="py-1 pr-3 font-normal">E-mail</th><th className="py-1 text-right font-normal">Inzeráty</th>{mode === 'again' && <th className="py-1 pl-3 text-right font-normal">Poslední pozvánka</th>}</tr></thead>
+                  <tbody>{recipients.map((r) => <tr key={r.email} className="border-t border-line"><td className="py-1 pr-3">{r.name || '–'}</td><td className="py-1 pr-3 break-all">{r.email}</td><td className="py-1 text-right tabular-nums">{r.listings}</td>{mode === 'again' && <td className="py-1 pl-3 text-right tabular-nums">{fmt(r.invitedAt)}</td>}</tr>)}</tbody>
                 </table>
               </div>
             </details>
@@ -215,14 +225,24 @@ export function LegacyInvites({ initial, preview }: { initial: InviteStatus; pre
             <button className="btn btn-outline" onClick={sendTest} disabled={!!busy}>{busy === 'test' ? 'Odesílám…' : 'Poslat zkušební e-mail mně'}</button>
             {testTo && <p className="mt-1 text-sm text-muted">Zkušební e-mail odešel na <b>{testTo}</b>. Zkontrolujte ho (i ve složce Spam).</p>}
           </div>
-          {st.pending > 0 && (
+          {done !== null && <p role="status" className="rounded-xl bg-brand-soft px-3.5 py-2.5 text-sm font-medium text-brand-ink">Hotovo: odesláno {done} pozvánek.</p>}
+          {mode === 'again' && (
+            <p className="rounded-xl bg-top-soft px-3.5 py-2.5 text-sm">
+              Všichni prodejci mají pozvánku podle záznamu odeslanou (naposledy {fmt(st.lastInvitedAt)}), ale <b>{st.notClaimed}</b> z nich si účet zatím nepřevzalo.
+              Starší verze stránky označila pozvánku jako odeslanou i tehdy, když e-mail ve skutečnosti neodešel. Můžete ji těmto prodejcům poslat znovu –
+              dostanou nový odkaz (starý přestane platit). Kdo si heslo už nastavil, e-mail nedostane.
+            </p>
+          )}
+          {mode && (
             <>
               <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={domainOk} onChange={(e) => setDomainOk(e.target.checked)} /><span>Web už běží na ostré doméně <b>{site}</b> a odkazy v e-mailu povedou sem.</span></label>
               <label className={`flex items-start gap-2 text-sm ${testTo ? '' : 'opacity-60'}`}><input type="checkbox" className="mt-0.5" checked={textOk} disabled={!testTo} onChange={(e) => setTextOk(e.target.checked)} /><span>Zkušební e-mail mi přišel a text je v pořádku.{!testTo && ' (nejdřív pošlete zkušební e-mail)'}</span></label>
-              <button className="btn btn-primary" onClick={send} disabled={!domainOk || !textOk || !!busy}>{busy === 'send' ? 'Odesílám… nechte stránku otevřenou' : `Rozeslat přístupy (${st.pending})`}</button>
+              <button className="btn btn-primary" onClick={send} disabled={!domainOk || !textOk || !!busy}>
+                {busy === 'send' ? 'Odesílám… nechte stránku otevřenou' : mode === 'again' ? `Poslat znovu těm, kdo účet nepřevzali (${count})` : `Rozeslat přístupy (${count})`}
+              </button>
             </>
           )}
-          {st.pending === 0 && (
+          {!mode && (
             <p className="rounded-xl bg-surface-2 px-3.5 py-2.5 text-sm">
               {st.legacy === 0
                 ? 'Zatím tu nejsou žádní prodejci ze starého webu – nejdřív spusťte import (krok 2).'
