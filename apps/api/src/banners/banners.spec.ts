@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { BannerFields, validBannerLink } from './banners.logic';
+import { BannerFields, moveInList, validBannerLink, variantsOf } from './banners.logic';
 
 describe('validBannerLink', () => {
   it('přijme https/http adresu a cestu na našem webu', () => {
@@ -25,5 +25,28 @@ describe('BannerFields', () => {
   });
   it('úprava (partial) smí poslat jen část polí', () => {
     assert.deepEqual(BannerFields.partial().parse({ active: 'true' }), { active: true });
+  });
+});
+
+describe('střídání variant', () => {
+  it('rotateSeconds z formuláře převede na číslo a pustí jen volby z nabídky', () => {
+    assert.equal(BannerFields.parse({ alt: 'Akce', rotateSeconds: '8' }).rotateSeconds, 8);
+    assert.equal(BannerFields.parse({ alt: 'Akce', rotateSeconds: '0' }).rotateSeconds, 0);
+    assert.equal(BannerFields.parse({ alt: 'Akce' }).rotateSeconds, undefined);
+    assert.equal(BannerFields.parse({ alt: 'Akce', rotateSeconds: '' }).rotateSeconds, undefined, 'prázdné pole nesmí nastavit 0');
+    for (const v of ['7', '-1', '1000', 'abc', '6.5']) assert.equal(BannerFields.safeParse({ alt: 'Akce', rotateSeconds: v }).success, false, v);
+    assert.deepEqual(BannerFields.partial().parse({ rotateSeconds: '15' }), { rotateSeconds: 15 });
+  });
+  it('variantsOf: varianty v pořadí, banner ze starší verze bez variant má jednu – svůj obrázek', () => {
+    assert.deepEqual(variantsOf({ imageUrl: '/a.webp', images: [{ id: 'x', imageUrl: '/b.webp' }, { id: 'y', imageUrl: '/c.webp' }] }), [{ id: 'x', imageUrl: '/b.webp' }, { id: 'y', imageUrl: '/c.webp' }]);
+    assert.deepEqual(variantsOf({ imageUrl: '/a.webp', images: [] }), [{ id: null, imageUrl: '/a.webp' }]);
+    assert.deepEqual(variantsOf({ imageUrl: '/a.webp' }), [{ id: null, imageUrl: '/a.webp' }]);
+  });
+  it('moveInList prohodí se sousedem, na kraji nic nezmění, neznámé id = null', () => {
+    assert.deepEqual(moveInList(['a', 'b', 'c'], 'b', 'up'), ['b', 'a', 'c']);
+    assert.deepEqual(moveInList(['a', 'b', 'c'], 'b', 'down'), ['a', 'c', 'b']);
+    assert.deepEqual(moveInList(['a', 'b', 'c'], 'a', 'up'), ['a', 'b', 'c']);
+    assert.deepEqual(moveInList(['a', 'b', 'c'], 'c', 'down'), ['a', 'b', 'c']);
+    assert.equal(moveInList(['a'], 'z', 'up'), null);
   });
 });

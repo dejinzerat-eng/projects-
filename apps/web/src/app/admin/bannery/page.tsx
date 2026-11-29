@@ -10,7 +10,8 @@ export default async function Page() {
       <p className="mb-5 max-w-3xl text-muted">
         Na úvodní stránce se zobrazí první 3 aktivní bannery vedle sebe (na mobilu pod sebou). Pořadí změníte šipkami.
         Doporučený rozměr obrázku je <strong className="text-ink-2">1200 × 600 px</strong> (poměr 2 : 1), formát JPG, PNG, WebP nebo GIF do 4 MB.
-        Bez aktivního banneru se řada vůbec nezobrazí.
+        Každý banner může mít <strong className="text-ink-2">až 10 variant</strong> (obrázků): návštěvník nejdřív uvidí náhodnou
+        a pak se na webu plynule střídají (výchozí každých 6 sekund, při najetí myší se zastaví). Bez aktivního banneru se řada vůbec nezobrazí.
       </p>
       <BannersEditor rows={await api<AdminBanner[]>('/admin/banners')} />
     </div>

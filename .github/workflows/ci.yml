@@ -73,6 +73,9 @@ jobs:
       - name: Inzerát bez registrace (celý průběh s e-mailem)
         run: pnpm --filter @dej/api guest:e2e
 
+      - name: Reklamní bannery s více variantami (celý průběh)
+        run: pnpm --filter @dej/api banners:e2e
+
       - name: Zabalení API pro Vercel
         working-directory: apps/api
         run: node scripts/bundle.mjs
