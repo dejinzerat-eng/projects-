@@ -3,8 +3,9 @@
 ## Reklamní bannery
 
 Na úvodní stránce je pod „Doporučenými nabídkami“ řada až **3 reklamních bannerů** vedle sebe
-(na mobilu pod sebou). Každý banner může mít až 10 variant (obrázků), které se střídají. Nahradila dřívější sekci „Nabídky v okolí“. Každý banner má v rohu štítek
-„Reklama“ (obchodní sdělení musí být rozpoznatelné).
+(na mobilu pod sebou). Je-li aktivních bannerů víc než 3, v těchto 3 místech se **střídají**. Každý banner
+může mít navíc až 10 variant (obrázků), které se také střídají. Nahradila dřívější sekci „Nabídky v okolí“.
+Každý banner má v levém dolním rohu malý štítek „Reklama“ (obchodní sdělení musí být rozpoznatelné).
 
 ### Správa (Administrace › Reklamní bannery, `/admin/bannery`)
 
@@ -24,9 +25,19 @@ poslední variantu smazat nejde – smaže se celý banner košem nahoře). Dla�
 nahraje další obrázky (i víc najednou). Dále lze změnit popis, odkaz, střídání, zapnout/vypnout
 („Aktivní“), posunout banner šipkami ↑ ↓ v pořadí a smazat ho i se všemi obrázky.
 
-Zobrazují se **první 3 aktivní** bannery v pořadí; ostatní aktivní čekají („Čeká – zobrazují se jen
-první 3“). Bez aktivního banneru se řada vůbec nezobrazí. Změny se na webu projeví do půl minuty
+Na webu jsou **všechny aktivní** bannery (štítek „Na webu“). Je-li jich víc než 3, administrace to nahoře
+oznámí a u bannerů je „Na webu – střídá se“. Bez aktivního banneru se řada vůbec nezobrazí. Změny se na webu projeví do půl minuty
 (krátká mezipaměť).
+
+### Víc než 3 bannery – střídání ve 3 místech
+
+- Na stránce jsou vždy jen **3 místa**. Ostatní aktivní bannery čekají ve frontě v pořadí z administrace (šipky ↑ ↓).
+- Když místo ukáže svůj banner – u banneru s více variantami **všechny jeho varianty**, u banneru s jedním
+  obrázkem (nebo s volbou „nestřídat“) po **6 sekundách** – předá ho na konec fronty a plynule ukáže první čekající.
+- Žádný banner není nikdy vidět ve dvou místech zároveň a všechny se dostanou na řadu stejně často.
+- Každý návštěvník začíná na **náhodném místě pořadí**, takže i bannery na konci seznamu jsou vidět hned.
+- Při „omezit pohyb“ v systému se nestřídá – návštěvník při každém načtení uvidí jinou náhodnou trojici.
+- Logika je v `packages/shared/src/banner-rotation.ts` (`startRotation`, `stepRotation`), testy v `banners.spec.ts`.
 
 ### Jak se varianty střídají
 
@@ -34,7 +45,7 @@ první 3“). Bez aktivního banneru se řada vůbec nezobrazí. Změny se na we
   jinou a varianty dostanou zhruba stejně zobrazení).
 - Potom se varianty **plynule prolínají** (0,7 s) v pořadí z administrace, výchozí **každých 6 sekund**.
   Volby: 4, 6, 8, 10, 15, 30 s, nebo **„nestřídat – jen náhodně při načtení stránky“**.
-- Bannery vedle sebe se nemění naráz (každý další začíná o 2 s později).
+- Místa vedle sebe se nemění naráz (každé další začíná o 2 s později).
 - Střídání se **zastaví**, když na banner návštěvník najede myší nebo na něj přejde klávesnicí, když
   banner není na obrazovce vidět a když je karta prohlížeče na pozadí.
 - Má-li návštěvník v systému zapnuté **omezení pohybu**, varianty se nestřídají (jen náhodná při načtení).
@@ -56,7 +67,7 @@ Všechny změny se zapisují do auditního logu (`banner.create`, `banner.update
 - `Banner.imageUrl` zůstává a drží obrázek **první varianty** (kvůli zpětné kompatibilitě). Banner
   bez řádku v `BannerImage` (vytvořený starší verzí) má jednu variantu – svůj `imageUrl`; administrace
   mu řádek při načtení doplní.
-- Veřejně: `GET /banners` (aktivní, max. 3, každý s `images[]` a `rotateSeconds`),
+- Veřejně: `GET /banners` (všechny aktivní v pořadí, max. 30, každý s `images[]` a `rotateSeconds`),
   `POST /banners/:id/click?v=<id varianty>` (počítadlo banneru i varianty).
 - Správa: `GET/POST /admin/banners`, `PUT/DELETE /admin/banners/:id`, `POST /admin/banners/:id/move`
   (formulář multipart: `file`, `alt`, `linkUrl`, `active`, `rotateSeconds`; `PUT` s `file` vymění první variantu).
@@ -64,7 +75,7 @@ Všechny změny se zapisují do auditního logu (`banner.create`, `banner.update
   `POST /admin/banners/:id/images/:imageId/move` (`{ direction: 'up' | 'down' }`). Obrázky se nahrávají
   po jednom (limit velikosti požadavku na Vercelu), zmenší se na max. 1200 px a uloží jako WebP.
   Nastavení: `MAX_BANNER_IMAGES` (10), `ROTATE_CHOICES`, `DEFAULT_ROTATE_SECONDS` v `banners.logic.ts`.
-- Web: `components/home-banners.tsx` (střídání), `components/admin/banners.tsx` (správa).
+- Web: `components/home-banners.tsx` (3 místa, střídání bannerů i variant), `components/admin/banners.tsx` (správa).
 - Testy: `apps/api/src/banners/banners.spec.ts` (odkazy, pole formuláře, volby střídání, pořadí) a
   `apps/api/scripts/banners-e2e.mjs` – celý průběh proti databázi (`pnpm --filter @dej/api banners:e2e`,
   pouští ho i GitHub kontrola).

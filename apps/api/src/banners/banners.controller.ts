@@ -21,7 +21,8 @@ export class BannersController {
   constructor(private prisma: PrismaService) {}
 
   /**
-   * Aktivní bannery v pořadí (nejvýše 3), každý se svými variantami (obrázky), které web střídá.
+   * Všechny aktivní bannery v pořadí (nejvýše 30), každý se svými variantami (obrázky). Web je ukazuje
+   * ve 3 místech vedle sebe; je-li jich víc než 3, místa si je postupně předávají.
    * Prázdné pole = řada se na webu nezobrazí. `imageUrl` = první varianta (pro starší verzi webu).
    */
   @Get()

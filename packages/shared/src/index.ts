@@ -10,3 +10,4 @@ export * from './permissions';
 export * from './ico';
 export * from './legacy';
 export * from './seller-query';
+export * from './banner-rotation';

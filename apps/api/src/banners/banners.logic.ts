@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-/** Kolik bannerů se na úvodní stránce zobrazí vedle sebe. */
-export const PUBLIC_BANNERS = 3;
+/** Nejvíc aktivních bannerů, které API pošle na úvodní stránku (střídají se ve 3 místech – BANNER_SLOTS v @dej/shared). */
+export const PUBLIC_BANNERS = 30;
 /** Největší soubor obrázku banneru (limit požadavku na Vercelu je 4,5 MB). */
 export const MAX_BANNER_BYTES = 4 * 1024 * 1024;
 /** Nejvíc variant (obrázků) jednoho banneru. */
