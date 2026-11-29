@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Plus, Zap } from 'lucide-react';
 import { HomeSection as Section } from '@/components/home-section';
-import { CategoryTile } from '@/components/icons';
+import { CategoryArt } from '@/components/icons';
 import { ListingGrid } from '@/components/listing-card';
 import { HomeBanners, type Banner } from '@/components/home-banners';
 import { RecommendedListings } from '@/components/recommended-listings';
@@ -15,7 +15,7 @@ import { organization, website } from '@/lib/jsonld';
 import { getOperator } from '@/lib/operator';
 import { HOME_DESCRIPTION, HOME_TITLE, social } from '@/lib/seo';
 
-// Kanonická adresa bez parametrů (varianta ?ikony=b je jen náhled). Titulek a popis lze upravit ve Správě SEO.
+// Kanonická adresa bez parametrů. Titulek a popis lze upravit ve Správě SEO.
 export async function generateMetadata(): Promise<Metadata> {
   const s = await api<{ homeTitle?: unknown; homeDescription?: unknown }>('/settings/public', { revalidate: 300, auth: false }).catch(() => null);
   const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
@@ -30,8 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const POPULAR = ['iPhone 15', 'Byt 2+kk Praha', 'Kočárek', 'Horské kolo do 15 000 Kč', 'Škoda Octavia'];
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ ikony?: string }> }) {
-  const variant = (await searchParams).ikony === 'b' ? 'solid' : 'soft';
+export default async function Home() {
   const [cats, premium, featured, latest, me, favorites, operator, banners] = await Promise.all([
     api<Category[]>('/categories', { revalidate: 60, auth: false }).catch(() => [] as Category[]),
     api<ListingCard[]>('/search/premium?limit=8', { auth: false }).catch(() => [] as ListingCard[]),
@@ -62,11 +61,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ i
       </section>
 
       <Section id="kat" title="Kategorie" compact>
-        <div className="grid grid-cols-4 gap-x-2 gap-y-5 sm:grid-cols-5 lg:grid-cols-10">
+        {/* Karty kategorií s 3D ilustrací (vybráno 29. 11. 2026, docs/IKONY-KATEGORII.md) */}
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5 lg:gap-3">
           {cats.map((c) => (
-            <Link key={c.slug} href={`/kategorie/${c.slug}`} className="group flex flex-col items-center gap-2 text-center">
-              <CategoryTile slug={c.slug} icon={c.icon} variant={variant} />
-              <span className="text-[12.5px] leading-tight text-ink-2 group-hover:text-ink">{c.name}</span>
+            <Link key={c.slug} href={`/kategorie/${c.slug}`} className="cat-card">
+              <CategoryArt slug={c.slug} icon={c.icon} className="size-11 sm:size-[52px]" />
+              <span className="min-w-0 text-[13.5px] font-semibold leading-snug text-ink sm:text-sm">{c.name}</span>
             </Link>
           ))}
         </div>

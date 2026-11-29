@@ -1,4 +1,5 @@
 import { Baby, Bike, BookOpen, Palette, Wheat, Briefcase, Car, Drill, Flower2, Gem, House, Laptop, Music, PawPrint, Shapes, Shirt, Smartphone, Sofa, Tv, Wrench, type LucideIcon } from 'lucide-react';
+import type { CSSProperties } from 'react';
 
 const MAP: Record<string, LucideIcon> = { car: Car, house: House, tv: Tv, smartphone: Smartphone, laptop: Laptop, sofa: Sofa, flower: Flower2, shirt: Shirt, baby: Baby, bike: Bike, 'paw-print': PawPrint, briefcase: Briefcase, wrench: Wrench, drill: Drill, music: Music, gem: Gem, shapes: Shapes, 'book-open': BookOpen, palette: Palette, wheat: Wheat };
 
@@ -16,15 +17,17 @@ const HUES: Record<string, [string, string]> = {
   'knihy-a-ucebnice': ['#1d4ed8', '#93c5fd'], 'hobby-a-volny-cas': ['#be185d', '#f9a8d4'], 'potraviny-a-zemedelstvi': ['#65a30d', '#a3e635'], ostatni: ['#475569', '#94a3b8'],
 };
 
-/** Barevná dlaždice kategorie. Varianta „soft“: pastelové pozadí a barevná ikona; „solid“: barevný přechod a bílá ikona. */
-export function CategoryTile({ slug, icon, variant = 'soft', className = 'size-14' }: { slug: string; icon: string; variant?: 'soft' | 'solid'; className?: string }) {
+/** 3D ilustrace kategorií (Microsoft Fluent Emoji, licence MIT) v public/img/kategorie, podle názvu ikony kategorie. */
+const ART = new Set(Object.keys(MAP));
+
+/** Barevná dlaždice s 3D ilustrací kategorie (úvodní stránka, karty kategorií). Barva pozadí podle HUES, vzhled v .cat-art v globals.css. */
+export function CategoryArt({ slug, icon, className = 'size-[52px]' }: { slug: string; icon: string; className?: string }) {
   const [c1, c2] = HUES[slug] ?? ['#475569', '#94a3b8'];
-  const style = variant === 'solid'
-    ? { background: `linear-gradient(145deg, ${c2}, ${c1})`, color: '#fff', boxShadow: `0 6px 16px -6px ${c1}99` }
-    : { background: `color-mix(in srgb, ${c2} 16%, var(--surface))`, color: c1 };
+  const file = ART.has(icon) ? icon : 'shapes';
   return (
-    <span className={`grid place-items-center rounded-2xl transition-transform group-hover:-translate-y-0.5 ${className}`} style={style}>
-      <CategoryIcon name={icon} className="size-[26px]" strokeWidth={variant === 'solid' ? 2 : 1.9} />
+    <span className={`cat-art ${className}`} style={{ '--c1': c1, '--c2': c2 } as CSSProperties}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- malý statický obrázek 128 px, bez optimalizace */}
+      <img src={`/img/kategorie/${file}.webp`} alt="" width={128} height={128} decoding="async" />
     </span>
   );
 }
