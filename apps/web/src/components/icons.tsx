@@ -17,20 +17,17 @@ const HUES: Record<string, [string, string]> = {
   'knihy-a-ucebnice': ['#1d4ed8', '#93c5fd'], 'hobby-a-volny-cas': ['#be185d', '#f9a8d4'], 'potraviny-a-zemedelstvi': ['#65a30d', '#a3e635'], ostatni: ['#475569', '#94a3b8'],
 };
 
-/** Barevná dlaždice kategorie. Varianta „soft“ (výchozí, „Duotón“): pastelový přechod, tenký rámeček a ikona s jemnou barevnou výplní,
- *  vzhled je ve třídě .cat-tile v globals.css; „solid“: barevný přechod a bílá ikona (náhled ?ikony=b). */
-export function CategoryTile({ slug, icon, variant = 'soft', className = 'size-[60px]' }: { slug: string; icon: string; variant?: 'soft' | 'solid'; className?: string }) {
+/** 3D ilustrace kategorií (Microsoft Fluent Emoji, licence MIT) v public/img/kategorie, podle názvu ikony kategorie. */
+const ART = new Set(Object.keys(MAP));
+
+/** Barevná dlaždice s 3D ilustrací kategorie (úvodní stránka, karty kategorií). Barva pozadí podle HUES, vzhled v .cat-art v globals.css. */
+export function CategoryArt({ slug, icon, className = 'size-[52px]' }: { slug: string; icon: string; className?: string }) {
   const [c1, c2] = HUES[slug] ?? ['#475569', '#94a3b8'];
-  if (variant === 'solid') {
-    return (
-      <span className={`grid place-items-center rounded-2xl transition-transform group-hover:-translate-y-0.5 ${className}`} style={{ background: `linear-gradient(145deg, ${c2}, ${c1})`, color: '#fff', boxShadow: `0 6px 16px -6px ${c1}99` }}>
-        <CategoryIcon name={icon} className="size-[26px]" strokeWidth={2} />
-      </span>
-    );
-  }
+  const file = ART.has(icon) ? icon : 'shapes';
   return (
-    <span className={`cat-tile ${className}`} style={{ '--c1': c1, '--c2': c2 } as CSSProperties}>
-      <CategoryIcon name={icon} className="size-7" strokeWidth={1.8} />
+    <span className={`cat-art ${className}`} style={{ '--c1': c1, '--c2': c2 } as CSSProperties}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- malý statický obrázek 128 px, bez optimalizace */}
+      <img src={`/img/kategorie/${file}.webp`} alt="" width={128} height={128} decoding="async" />
     </span>
   );
 }
