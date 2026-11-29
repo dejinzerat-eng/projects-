@@ -136,43 +136,94 @@ export function LegacyImport() {
   );
 }
 
-export function LegacyInvites({ initial }: { initial: InviteStatus }) {
+export type InvitePreview = { subject: string; html: string; validDays: number; from: string; recipients: { name: string; email: string; listings: number }[] };
+type SendResult = { sent: number; remaining: number; error?: string };
+
+export function LegacyInvites({ initial, preview }: { initial: InviteStatus; preview: InvitePreview | null }) {
   const toast = useToast();
   const [st, setSt] = useState(initial);
-  const [ok, setOk] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const send = async () => {
-    setBusy(true);
+  const [domainOk, setDomainOk] = useState(false);
+  const [textOk, setTextOk] = useState(false);
+  const [testTo, setTestTo] = useState<string | null>(null);
+  const [busy, setBusy] = useState<'test' | 'send' | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const sendTest = async () => {
+    setBusy('test');
     try {
-      let total = 0;
+      const r = await call<{ to: string }>('/admin/legacy/invites/test', 'POST', {});
+      setTestTo(r.to);
+      toast(`Zkušební e-mail odešel na ${r.to}`);
+    } catch (e) { toast((e as Error).message, 'error'); }
+    setBusy(null);
+  };
+  const send = async () => {
+    setBusy('send');
+    setError(null);
+    let total = 0;
+    try {
       for (let i = 0; i < 50; i++) {
-        const r = await call<{ sent: number; remaining: number }>('/admin/legacy/invites', 'POST', { confirm: true });
+        const r = await call<SendResult>('/admin/legacy/invites', 'POST', { confirm: true });
         total += r.sent;
+        if (r.error) { setError(r.error); break; }
         if (!r.remaining || !r.sent) break;
       }
       toast(`Odesláno ${total} pozvánek`);
-      setSt(await call<InviteStatus>('/admin/legacy/invites'));
-    } catch (e) { toast((e as Error).message, 'error'); }
-    setBusy(false);
+    } catch (e) { setError((e as Error).message); }
+    try { setSt(await call<InviteStatus>('/admin/legacy/invites')); } catch { /* stav se obnoví po načtení stránky */ }
+    setBusy(null);
   };
   const site = st.webOrigin.replace(/^https?:\/\//, '');
+  const recipients = preview?.recipients ?? [];
   return (
-    <section className="card space-y-3 p-5">
+    <section className="card space-y-4 p-5">
       <h2 className="text-lg font-bold">3. Rozeslat přístupy prodejcům</h2>
-      <p className="text-sm text-muted">Každý prodejce ze starého webu dostane e-mail s odkazem, přes který si nastaví nové heslo (platí 14 dní, jen jednou). Hesla e-mailem neposíláme. Pozvánku dostane jen ten, kdo ji ještě nedostal a účet si zatím nepřevzal.</p>
+      <p className="text-sm text-muted">Každý prodejce ze starého webu dostane e-mail s odkazem, přes který si nastaví nové heslo (platí {preview?.validDays ?? 14} dní, jen jednou). Hesla e-mailem neposíláme. Pozvánku dostane jen ten, kdo ji ještě nedostal a účet si zatím nepřevzal. Odeslané e-maily nejde vzít zpět, proto nejdřív pošlete zkušební e-mail sobě.</p>
       <div className="grid gap-3 sm:grid-cols-4">
         <Stat label="Čeká na pozvánku" value={st.pending} />
         <Stat label="Pozvánka odeslána" value={st.invited} />
         <Stat label="Účet převzali" value={st.claimed} />
         <Stat label="Bez e-mailu" value={st.withoutEmail} hint="nelze pozvat" />
       </div>
+
+      {preview && (
+        <div className="space-y-3">
+          <h3 className="font-semibold">Náhled e-mailu</h3>
+          <dl className="grid gap-1 text-sm sm:grid-cols-[8rem_1fr]">
+            <dt className="text-muted">Předmět</dt><dd className="font-medium">{preview.subject}</dd>
+            <dt className="text-muted">Odesílatel</dt><dd>{preview.from}</dd>
+          </dl>
+          <iframe title="Náhled pozvánky" srcDoc={preview.html} sandbox="" className="h-[640px] w-full rounded-lg border border-line bg-white" />
+          {recipients.length > 0 && (
+            <details className="rounded-lg border border-line p-3 text-sm">
+              <summary className="cursor-pointer font-medium">Komu pozvánka odejde ({recipients.length})</summary>
+              <div className="mt-2 max-h-80 overflow-auto">
+                <table className="w-full text-left">
+                  <thead className="text-muted"><tr><th className="py-1 pr-3 font-normal">Jméno</th><th className="py-1 pr-3 font-normal">E-mail</th><th className="py-1 text-right font-normal">Inzeráty</th></tr></thead>
+                  <tbody>{recipients.map((r) => <tr key={r.email} className="border-t border-line"><td className="py-1 pr-3">{r.name || '–'}</td><td className="py-1 pr-3 break-all">{r.email}</td><td className="py-1 text-right tabular-nums">{r.listings}</td></tr>)}</tbody>
+                </table>
+              </div>
+            </details>
+          )}
+        </div>
+      )}
+
       {!st.mailReady ? (
         <p className="rounded-lg bg-surface-2 p-3 text-sm">Rozeslání bude možné po přepnutí na ostrou doménu a nastavení odesílání e-mailů (Resend). Do té doby se nic neodešle.</p>
       ) : (
-        <>
-          <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={ok} onChange={(e) => setOk(e.target.checked)} /><span>Web už běží na ostré doméně <b>{site}</b> a odkazy v e-mailu povedou sem.</span></label>
-          <button className="btn btn-primary" onClick={send} disabled={!ok || busy || !st.pending}>{busy ? 'Odesílám…' : `Rozeslat přístupy (${st.pending})`}</button>
-        </>
+        <div className="space-y-3">
+          <div>
+            <button className="btn btn-outline" onClick={sendTest} disabled={!!busy}>{busy === 'test' ? 'Odesílám…' : 'Poslat zkušební e-mail mně'}</button>
+            {testTo && <p className="mt-1 text-sm text-muted">Zkušební e-mail odešel na <b>{testTo}</b>. Zkontrolujte ho (i ve složce Spam).</p>}
+          </div>
+          {st.pending > 0 && (
+            <>
+              <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={domainOk} onChange={(e) => setDomainOk(e.target.checked)} /><span>Web už běží na ostré doméně <b>{site}</b> a odkazy v e-mailu povedou sem.</span></label>
+              <label className={`flex items-start gap-2 text-sm ${testTo ? '' : 'opacity-60'}`}><input type="checkbox" className="mt-0.5" checked={textOk} disabled={!testTo} onChange={(e) => setTextOk(e.target.checked)} /><span>Zkušební e-mail mi přišel a text je v pořádku.{!testTo && ' (nejdřív pošlete zkušební e-mail)'}</span></label>
+              <button className="btn btn-primary" onClick={send} disabled={!domainOk || !textOk || !!busy}>{busy === 'send' ? 'Odesílám… nechte stránku otevřenou' : `Rozeslat přístupy (${st.pending})`}</button>
+            </>
+          )}
+          {error && <p role="alert" className="rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm font-medium text-danger">{error}</p>}
+        </div>
       )}
     </section>
   );

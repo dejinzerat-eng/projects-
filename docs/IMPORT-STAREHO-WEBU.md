@@ -14,6 +14,7 @@ inzeráty, jejich fotky a prodejce. Nepotřebuje přístup do administrace ani d
 4. Inzeráty, které na starém webu mezitím zmizely, nabídne stránka ke stažení (stav „vypršelý“).
 5. **Rozeslat přístupy** – až po přepnutí na ostrou doménu a nastavení e-mailů (Resend). Každý prodejce
    dostane odkaz na nastavení hesla (platí 14 dní, jen jednou). Hesla se e-mailem neposílají.
+   Postup je popsaný níže v části [Rozeslání přístupů prodejcům](#rozeslání-přístupů-prodejcům).
 
 Import lze opakovat kdykoli. **Poslední import spusťte těsně před přepnutím domény**, dokud starý web
 ještě běží na www.dejinzerat.cz. Pokud by starý web potom běžel jinde, nastavte ve Vercelu proměnnou
@@ -39,6 +40,34 @@ ještě běží na www.dejinzerat.cz. Pokud by starý web potom běžel jinde, n
 - **Staré odkazy:** `/produkt?id=…` vede na nový inzerát; staré adresy kategorií a stránek (`/kategorie/auto-moto-lode`,
   `/login`, `/podminky`…) mají trvalé přesměrování (`packages/shared/src/legacy.ts`). Začnou se používat po přepnutí domény.
 
+## Rozeslání přístupů prodejcům
+
+V **Administrace › Import ze starého webu**, sekce **3. Rozeslat přístupy prodejcům**:
+
+1. **Náhled e-mailu** – předmět, odesílatel a celý text pozvánky přesně tak, jak ho prodejci dostanou.
+   Pod ním rozbalovací seznam **Komu pozvánka odejde** (jméno, e-mail, počet inzerátů). Nic se neodesílá.
+2. **Poslat zkušební e-mail mně** – pošle pozvánku na e-mail přihlášeného administrátora (předmět začíná
+   „[ZKOUŠKA]“, nahoře žluté upozornění). Odkaz ve zkoušce je jen ukázkový a nic nenastaví; prodejce se
+   neoznačí a žádný skutečný odkaz nevznikne.
+3. Zaškrtnout **Web už běží na ostré doméně** a **Zkušební e-mail mi přišel a text je v pořádku**
+   (druhé jde až po odeslání zkoušky).
+4. **Rozeslat přístupy (počet)** – odesílá postupně (asi 1,5 e-mailu za sekundu kvůli limitu Resendu),
+   nechte stránku otevřenou. 64 e-mailů trvá zhruba minutu.
+
+Komu pozvánka odejde: účtům převzatým ze starého webu, které ještě nemají heslo ani přihlášení přes
+Google/Apple, nejsou zablokované, mají skutečný e-mail a pozvánku ještě nedostaly. Kdo si mezitím
+nastavil heslo sám, pozvánku nedostane. Každý ji dostane jen jednou – opakované kliknutí nic neodešle znovu.
+
+**Když Resend e-mail odmítne** (např. neexistující adresa nebo výpadek), rozesílání se zastaví, na stránce se
+ukáže, u koho a proč, a dotyčný zůstane v řadě. Po opravě stačí kliknout znovu – pokračuje se od něj,
+nikdo nedostane e-mail dvakrát. Při krátkém překročení limitu (chyba 429) to systém sám zkusí znovu.
+
+Text pozvánky je v `apps/api/src/legacy/legacy-invite.ts`. Oslovuje „Dobrý den,“ bez jména (na starém webu
+bývají přezdívky), uvádí e-mail pro přihlášení, počet přenesených inzerátů, tlačítko **Nastavit heslo**,
+co jde po přihlášení dělat, co dělat po vypršení odkazu (Zapomenuté heslo) a jak účet smazat.
+Pauzu mezi e-maily lze změnit proměnnou `MAIL_INTERVAL_MS` (výchozí 600 ms).
+Každé rozeslání i zkouška se zapíše do auditního logu (`legacy.invite`, `legacy.invite_test`).
+
 ## Osobní údaje (GDPR)
 
 Provozovatel obou webů je stejný a účel (inzerce) se nemění, proto jde o přenos údajů v rámci jedné služby.
@@ -50,4 +79,6 @@ webu se nepřenáší. Pozvánka prodejce informuje o přenosu a o tom, že úč
 
 - `apps/api/src/legacy/legacy-map.spec.ts` – převod kategorií, textů, ceny, místa, telefonů, formát dat starého webu.
 - `pnpm --filter @dej/api legacy:e2e` – celý průběh proti falešnému starému webu a skutečné databázi
-  (náhled, import s fotkami, opakování, změny, zmizelé inzeráty, přesměrování, pozvánky). Běží i v GitHub kontrole.
+  (náhled, import s fotkami, opakování, změny, zmizelé inzeráty, přesměrování, pozvánky: náhled, zkušební e-mail,
+  zastavení při odmítnutí, opakování při limitu 429, nastavení hesla odkazem z pozvánky). Běží i v GitHub kontrole.
+- `apps/api/src/legacy/legacy-invite.spec.ts` – text pozvánky (odkaz, platnost, české tvary počtu inzerátů, escapování, zkušební verze).
