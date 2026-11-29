@@ -272,7 +272,7 @@ try {
     } finally { resendFail = null; }
   });
 
-  await check('pozvánky: jen převzaté účty bez hesla, odkaz na nastavení hesla, podruhé už ne', async () => {
+  await check('pozvánky: jen převzaté účty bez hesla, odkaz na nastavení hesla, podruhé už ne, „poslat znovu“ jen nepřevzatým', async () => {
     const st = await call('/admin/legacy/invites');
     assert.equal(st.body.mailReady, true);
     assert.equal((await call('/admin/legacy/invites', 'POST', {})).status, 400);
@@ -290,12 +290,35 @@ try {
     const again = await call('/admin/legacy/invites', 'POST', { confirm: true });
     assert.ok(!mails.slice(sentBefore + r.body.sent).some((m) => m.to === 'pepa.legacy-e2e@example.cz'), 'pozvánka odešla dvakrát');
     assert.equal(again.body.remaining, 0);
-    // odkaz z pozvánky opravdu nastaví heslo (prodejce si tím účet převezme)
-    const token = mine[0].html.match(/obnova-hesla\?token=([\w-]+)/)[1];
+
+    // poslat znovu těm, kdo pozvánku dostali, ale účet nepřevzali – každému jen jednou za běh, starý odkaz přestane platit
+    const st1 = await call('/admin/legacy/invites');
+    assert.ok(st1.body.notClaimed >= 1, JSON.stringify(st1.body));
+    assert.ok(st1.body.lastInvitedAt);
+    const pv = await call('/admin/legacy/invites/preview');
+    assert.ok(pv.body.recipientsAgain.some((x) => x.email === 'pepa.legacy-e2e@example.cz' && x.invitedAt));
+    const before = new Date().toISOString();
+    const beforeAgain = mails.length;
+    const re = await call('/admin/legacy/invites', 'POST', { confirm: true, again: true, before });
+    assert.equal(re.status, 201, JSON.stringify(re.body));
+    assert.equal(re.body.remaining, 0);
+    const re2 = await call('/admin/legacy/invites', 'POST', { confirm: true, again: true, before });
+    assert.equal(re2.body.sent, 0, 'stejný běh poslal pozvánku dvakrát');
+    const second = mails.slice(beforeAgain).filter((m) => m.to === 'pepa.legacy-e2e@example.cz');
+    assert.equal(second.length, 1);
+    const oldToken = mine[0].html.match(/obnova-hesla\?token=([\w-]+)/)[1];
+    const oldReset = await call('/auth/password/reset', 'POST', { token: oldToken, password: 'NoveHeslo-2026' });
+    assert.equal(oldReset.status, 400, 'starý odkaz po novém rozeslání pořád platí');
+
+    // odkaz z nové pozvánky opravdu nastaví heslo (prodejce si tím účet převezme)
+    const token = second[0].html.match(/obnova-hesla\?token=([\w-]+)/)[1];
     const reset = await call('/auth/password/reset', 'POST', { token, password: 'NoveHeslo-2026' });
     assert.ok(reset.status === 201 || reset.status === 200, `nastavení hesla: ${reset.status} ${JSON.stringify(reset.body)}`);
     const st2 = await call('/admin/legacy/invites');
     assert.ok(st2.body.claimed >= 1);
+    // kdo účet převzal, tomu už nic nepůjde ani při „poslat znovu“
+    const pv2 = await call('/admin/legacy/invites/preview');
+    assert.ok(!pv2.body.recipientsAgain.some((x) => x.email === 'pepa.legacy-e2e@example.cz'));
   });
 } catch (e) {
   checks.push(`FAIL příprava: ${e.message}`);

@@ -9,7 +9,13 @@ import { LEGACY_LISTING_ID } from './legacy-map';
 const Uuid = z.string().regex(LEGACY_LISTING_ID, 'Neplatné ID inzerátu.');
 const RunDto = z.object({ ids: z.array(Uuid).min(1).max(500) });
 const ArchiveDto = z.object({ ids: z.array(Uuid).min(1).max(5000) });
-const InviteDto = z.object({ confirm: z.literal(true, { error: 'Potvrďte rozeslání.' }) });
+const InviteDto = z.object({
+  confirm: z.literal(true, { error: 'Potvrďte rozeslání.' }),
+  /** again = znovu těm, kdo pozvánku podle záznamu dostali, ale účet nepřevzali */
+  again: z.boolean().optional(),
+  /** čas začátku opakovaného rozeslání (ISO) – kdo dostal pozvánku po něm, ten se znovu nepošle */
+  before: z.string().datetime().optional(),
+});
 
 /** Import ze starého webu www.dejinzerat.cz – jen hlavní administrátor (settings.manage). */
 @Controller('admin/legacy')
@@ -42,7 +48,9 @@ export class LegacyAdminController {
 
   @Can('settings.manage')
   @Post('invites')
-  sendInvites(@CurrentUser() u: AuthUser, @Body(new ZodPipe(InviteDto)) _dto: z.infer<typeof InviteDto>) { return this.legacy.sendInvites(u.id); }
+  sendInvites(@CurrentUser() u: AuthUser, @Body(new ZodPipe(InviteDto)) dto: z.infer<typeof InviteDto>) {
+    return this.legacy.sendInvites(u.id, { mode: dto.again ? 'again' : 'new', before: dto.before ? new Date(dto.before) : undefined });
+  }
 }
 
 /** Veřejné: stará adresa inzerátu /produkt?id=… → nový inzerát. */

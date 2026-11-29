@@ -23,8 +23,11 @@ import { LegacySource } from './legacy-source';
 
 /** Jedna dávka importu smí běžet nejvýše tolik (funkce na Vercelu má limit 60 s). */
 const BATCH_BUDGET_MS = 30_000;
+/** Opakovanou pozvánku dostane jen ten, komu poslední odešla před víc než 10 minutami. */
+const REINVITE_MIN_AGE_MS = Number(process.env.REINVITE_MIN_AGE_MS ?? 10 * 60_000);
 const VISIBLE: ListingStatus[] = ['ACTIVE', 'PENDING', 'RESERVED'];
 
+export type InviteMode = 'new' | 'again';
 export type ScanAction = 'new' | 'changed' | 'unchanged';
 export interface ScanItem {
   id: string; title: string; oldCategory: string; newCategory: string; price: number | null; place: string; images: number;
@@ -247,40 +250,58 @@ export class LegacyImportService {
     return { archived: rows.length };
   }
 
-  private inviteWhere(): Prisma.UserWhereInput {
-    return { legacyId: { not: null }, legacyInvitedAt: null, passwordHash: null, googleId: null, appleId: null, status: { not: 'BLOCKED' }, NOT: { email: { endsWith: '.invalid' } } };
+  /**
+   * Komu pozvánka půjde. `new` = ještě ji nedostal. `again` = podle záznamu ji dostal (před `before`),
+   * ale účet pořád nepřevzal – opakované poslání (např. když dřívější rozeslání ve skutečnosti neodešlo).
+   */
+  private inviteWhere(mode: InviteMode = 'new', before?: Date): Prisma.UserWhereInput {
+    // „poslat znovu“ jen těm, kdo poslední pozvánku dostali před víc než REINVITE_MIN_AGE_MS – omylem dvojí kliknutí nic nezopakuje
+    const cutoff = new Date(Math.min(before?.getTime() ?? Infinity, Date.now() - REINVITE_MIN_AGE_MS));
+    return {
+      legacyId: { not: null }, passwordHash: null, googleId: null, appleId: null, status: { not: 'BLOCKED' }, NOT: { email: { endsWith: '.invalid' } },
+      legacyInvitedAt: mode === 'new' ? null : { not: null, lt: cutoff },
+    };
   }
 
   /** Stav rozesílání přístupů prodejcům ze starého webu. */
   async inviteStatus() {
-    const [legacy, pending, invited, claimed] = await Promise.all([
+    const [legacy, pending, invited, claimed, notClaimed, withoutEmail, last] = await Promise.all([
       this.prisma.user.count({ where: { legacyId: { not: null } } }),
       this.prisma.user.count({ where: this.inviteWhere() }),
       this.prisma.user.count({ where: { legacyId: { not: null }, legacyInvitedAt: { not: null } } }),
       this.prisma.user.count({ where: { legacyId: { not: null }, OR: [{ passwordHash: { not: null } }, { googleId: { not: null } }, { appleId: { not: null } }] } }),
+      this.prisma.user.count({ where: this.inviteWhere('again') }),
+      this.prisma.user.count({ where: { legacyId: { not: null }, email: { endsWith: '.invalid' } } }),
+      this.prisma.user.aggregate({ where: { legacyId: { not: null } }, _max: { legacyInvitedAt: true } }),
     ]);
-    const withoutEmail = await this.prisma.user.count({ where: { legacyId: { not: null }, email: { endsWith: '.invalid' } } });
-    return { legacy, pending, invited, claimed, withoutEmail, mailReady: !!config.resendKey, webOrigin: config.webOrigin };
+    return {
+      legacy, pending, invited, claimed, notClaimed, withoutEmail,
+      lastInvitedAt: last._max.legacyInvitedAt?.toISOString() ?? null,
+      mailReady: !!config.resendKey, webOrigin: config.webOrigin,
+    };
   }
 
-  private inviteRecipients(take?: number) {
+  private inviteRecipients(mode: InviteMode = 'new', take?: number, before?: Date) {
     return this.prisma.user.findMany({
-      where: this.inviteWhere(), take, orderBy: { createdAt: 'asc' },
-      select: { id: true, email: true, name: true, _count: { select: { listings: { where: { status: { in: VISIBLE } } } } } },
+      where: this.inviteWhere(mode, before), take, orderBy: { createdAt: 'asc' },
+      select: { id: true, email: true, name: true, legacyInvitedAt: true, _count: { select: { listings: { where: { status: { in: VISIBLE } } } } } },
     });
   }
 
-  /** Náhled pozvánky (předmět + celý e-mail) a seznam, komu odejde – nic se neodesílá. */
+  /** Náhled pozvánky (předmět + celý e-mail) a seznamy, komu odejde – nic se neodesílá. */
   async invitePreview() {
-    const rows = await this.inviteRecipients();
-    const recipients = rows.map((u) => ({ name: u.name, email: u.email, listings: u._count.listings }));
-    const s = recipients[0] ?? { name: 'Jan Novák', email: 'jan.novak@example.cz', listings: 3 };
+    const map = (rows: Awaited<ReturnType<LegacyImportService['inviteRecipients']>>) =>
+      rows.map((u) => ({ name: u.name, email: u.email, listings: u._count.listings, invitedAt: u.legacyInvitedAt?.toISOString() ?? null }));
+    const recipients = map(await this.inviteRecipients('new'));
+    const recipientsAgain = map(await this.inviteRecipients('again'));
+    const s = recipients[0] ?? recipientsAgain[0] ?? { name: 'Jan Novák', email: 'jan.novak@example.cz', listings: 3 };
     return {
       subject: INVITE_SUBJECT,
       html: emailLayout(legacyInviteSampleHtml({ name: s.name, email: s.email, listingCount: s.listings, origin: config.webOrigin })),
       validDays: INVITE_TTL_MIN / 60 / 24,
       from: config.mailFrom,
       recipients,
+      recipientsAgain,
     };
   }
 
@@ -288,7 +309,7 @@ export class LegacyImportService {
   async sendInviteTest(actorId: string) {
     if (!config.resendKey) throw new BadRequestException('Odesílání e-mailů zatím není nastavené (chybí klíč Resend).');
     const me = await this.prisma.user.findUniqueOrThrow({ where: { id: actorId }, select: { email: true } });
-    const [first] = await this.inviteRecipients(1);
+    const [first] = [...(await this.inviteRecipients('new', 1)), ...(await this.inviteRecipients('again', 1))];
     const sample = first ? { name: first.name, email: first.email, listingCount: first._count.listings } : { name: 'Jan Novák', email: 'jan.novak@example.cz', listingCount: 3 };
     try {
       await this.auth.sendLegacyInviteSample(me.email, sample);
@@ -300,18 +321,23 @@ export class LegacyImportService {
   }
 
   /**
-   * Rozešle pozvánky s odkazem na nastavení hesla (jen těm, kdo ji ještě nedostali a účet nepřevzali).
+   * Rozešle pozvánky s odkazem na nastavení hesla. `new` = jen těm, kdo ji ještě nedostali;
+   * `again` = znovu těm, kdo ji dostali před `before` a účet nepřevzali (klient pošle čas začátku,
+   * takže kdo právě dostal novou, se ve stejném běhu neopakuje). Starý odkaz novým přestane platit.
    * Mezi e-maily krátká pauza kvůli limitu Resendu. Když Resend e-mail odmítne, rozesílání se zastaví
    * a prodejce zůstane v řadě (nic se neoznačí jako odeslané) – stačí ho spustit znovu.
    */
-  async sendInvites(actorId: string, budgetMs = BATCH_BUDGET_MS) {
+  async sendInvites(actorId: string, opts: { mode?: InviteMode; before?: Date } = {}, budgetMs = BATCH_BUDGET_MS) {
     if (!config.resendKey) throw new BadRequestException('Odesílání e-mailů zatím není nastavené (chybí klíč Resend). Pozvánky rozešlete až po připojení domény a e-mailu.');
+    const mode = opts.mode ?? 'new';
+    const before = opts.before && opts.before.getTime() <= Date.now() ? opts.before : new Date();
+    // (inviteWhere navíc vynechá ty, kdo pozvánku dostali před méně než 10 minutami)
     const started = Date.now();
     let sent = 0;
     let error: string | undefined;
     outer: for (;;) {
       if (Date.now() - started > budgetMs) break;
-      const batch = await this.inviteRecipients(10);
+      const batch = await this.inviteRecipients(mode, 10, before);
       if (!batch.length) break;
       for (const u of batch) {
         if (Date.now() - started > budgetMs) break outer;
@@ -327,8 +353,8 @@ export class LegacyImportService {
         sent++;
       }
     }
-    await this.prisma.auditLog.create({ data: { actorId, action: 'legacy.invite', targetType: 'system', targetId: 'legacy-import', meta: { sent, ...(error ? { error } : {}) } } });
-    return { sent, remaining: await this.prisma.user.count({ where: this.inviteWhere() }), ...(error ? { error } : {}) };
+    await this.prisma.auditLog.create({ data: { actorId, action: 'legacy.invite', targetType: 'system', targetId: 'legacy-import', meta: { sent, mode, ...(error ? { error } : {}) } } });
+    return { sent, remaining: await this.prisma.user.count({ where: this.inviteWhere(mode, before) }), ...(error ? { error } : {}) };
   }
 
   /** Nová adresa inzerátu podle ID ze starého webu (přesměrování /produkt?id=…). */
