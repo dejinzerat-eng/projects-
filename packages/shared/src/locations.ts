@@ -77,6 +77,9 @@ export const CITIES: City[] = [
   { name: 'Košice', region: 'KE', lat: 48.7164, lng: 21.2611, zip: '04001' },
 ];
 
+/** Hlavní kategorie, ve kterých se nad výsledky zobrazuje klikací mapa krajů. */
+export const REGION_MAP_CATEGORIES = ['reality'];
+
 export function regionName(code: string): string {
   return REGIONS.find((r) => r.code === code)?.name ?? code;
 }

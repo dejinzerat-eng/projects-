@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Fragment } from 'react';
 import { redirect } from 'next/navigation';
 import { ChevronLeft, ChevronRight, SearchX, Sparkles, SpellCheck } from 'lucide-react';
-import { filtersFor, toSearchString, type SearchParams } from '@dej/shared';
+import { filtersFor, REGION_MAP_CATEGORIES, regionName, toSearchString, type SearchParams } from '@dej/shared';
 import { api } from '@/lib/api';
 import { getFavoriteIds, getSavedSearches, savedSearchKey } from '@/lib/favorites';
 import { plural } from '@/lib/format';
@@ -10,22 +10,28 @@ import type { Category, SearchResult } from '@/lib/types';
 import { CompareBar } from './compare';
 import { Filters } from './filters';
 import { ListingGrid } from './listing-card';
+import { RegionMap } from './region-map';
 import { SaveSearch } from './save-search';
 import { SortSelect } from './sort-select';
 
 type SP = Record<string, string | string[] | undefined>;
 
-/** `crumbs` = drobečková navigace vstupní stránky (Domů / Kategorie / Město); bez ní se odvodí z kategorie. */
-export async function SearchView({ searchParams, category, sub, basePath, heading, crumbs }: { searchParams: SP; category?: string; sub?: string; basePath: string; heading?: string; crumbs?: { name: string; path: string }[] }) {
+/**
+ * `crumbs` = drobečková navigace vstupní stránky (Domů / Kategorie / Město); bez ní se odvodí z kategorie.
+ * `regionMap={false}` skryje mapu krajů (stránky konkrétního města mají lokalitu danou adresou).
+ */
+export async function SearchView({ searchParams, category, sub, basePath, heading, crumbs, regionMap = true }: { searchParams: SP; category?: string; sub?: string; basePath: string; heading?: string; crumbs?: { name: string; path: string }[]; regionMap?: boolean }) {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(searchParams)) if (typeof v === 'string') qs.set(k, v);
   if (category) qs.set('kategorie', category);
   if (sub) qs.set('pod', sub);
-  const [cats, res, favorites, saved] = await Promise.all([
+  const mapCat = regionMap && REGION_MAP_CATEGORIES.includes(qs.get('kategorie') ?? '') ? qs.get('kategorie')! : null;
+  const [cats, res, favorites, saved, regionCounts] = await Promise.all([
     api<Category[]>('/categories', { revalidate: 60, auth: false }),
     api<SearchResult & { params: SearchParams }>(`/search?${qs}`, { auth: false }),
     getFavoriteIds(),
     getSavedSearches(),
+    mapCat ? api<{ region: string; count: number }[]>(`/seo/regions?kategorie=${encodeURIComponent(mapCat)}${qs.get('pod') ? `&pod=${encodeURIComponent(qs.get('pod')!)}` : ''}`, { revalidate: 300, auth: false }).catch(() => []) : null,
   ]);
   const p = res.params;
   // Chytré hledání: přesměrujeme na URL s rozpoznanými filtry, ať je panel filtrů vyplněný a odkaz sdílitelný
@@ -63,7 +69,7 @@ export async function SearchView({ searchParams, category, sub, basePath, headin
           <h1 className="h-display text-2xl font-bold sm:text-3xl">{title}</h1>
           <p className="mt-0.5 text-sm text-muted">{plural(res.total, 'inzerát', 'inzeráty', 'inzerátů')}</p>
         </div>
-        <SaveSearch key={savedSearchKey(p)} params={p} savedId={saved.get(savedSearchKey(p)) ?? null} label={[p.q, subCat?.name ?? cat?.name, p.city ?? (p.lat != null ? 'v okolí mé polohy' : ''), p.priceMax ? `do ${p.priceMax} Kč` : ''].filter(Boolean).join(', ') || 'Všechny inzeráty'} />
+        <SaveSearch key={savedSearchKey(p)} params={p} savedId={saved.get(savedSearchKey(p)) ?? null} label={[p.q, subCat?.name ?? cat?.name, p.city ?? (p.lat != null ? 'v okolí mé polohy' : p.region ? regionName(p.region) : ''), p.priceMax ? `do ${p.priceMax} Kč` : ''].filter(Boolean).join(', ') || 'Všechny inzeráty'} />
       </div>
       {recognized.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-brand-soft bg-brand-soft/50 px-4 py-2.5 text-sm">
@@ -77,9 +83,12 @@ export async function SearchView({ searchParams, category, sub, basePath, headin
         </div>
       )}
       <div className="mt-4 grid gap-6 lg:grid-cols-[248px_1fr]">
-        <div className="flex items-center justify-between gap-3 lg:block">
-          <Filters categories={cats} filters={filters} fixedCategory={basePath !== '/hledat'} />
-          <div className="lg:hidden"><SortSelect hasGeo={hasGeo} /></div>
+        <div className="space-y-4">
+          {regionCounts && <div className="max-w-sm lg:max-w-none"><RegionMap counts={regionCounts} /></div>}
+          <div className="flex items-center justify-between gap-3 lg:block">
+            <Filters categories={cats} filters={filters} fixedCategory={basePath !== '/hledat'} />
+            <div className="lg:hidden"><SortSelect hasGeo={hasGeo} /></div>
+          </div>
         </div>
         <section aria-label="Výsledky" className="-mt-4 lg:mt-0">
           <div className="mb-3 hidden items-center justify-end gap-3 lg:flex">

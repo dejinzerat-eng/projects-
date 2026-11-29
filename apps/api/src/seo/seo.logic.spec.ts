@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { categoryRedirects, isGone, normalizePath, PageMetaDto, redirectCandidates, RedirectDto } from './seo.logic';
+import { REGION_SHAPES, REGIONS } from '@dej/shared';
+import { categoryRedirects, isGone, normalizePath, PageMetaDto, redirectCandidates, RedirectDto, regionCounts } from './seo.logic';
 
 const now = new Date('2026-06-01T12:00:00Z');
 const days = (n: number) => new Date(now.getTime() - n * 864e5);
@@ -82,5 +83,26 @@ describe('přesměrování kategorií', () => {
     const long = redirectCandidates(`/kategorie/a${'/x'.repeat(200)}`);
     assert.equal(long.length, 4);
     assert.deepEqual(long.slice(1).map((c) => c.prefix), ['/kategorie/a/x/x', '/kategorie/a/x', '/kategorie/a']);
+  });
+});
+
+describe('mapa krajů', () => {
+  it('počty: všech 14 krajů ČR, chybějící s nulou, SK a prázdný kraj vynechá', () => {
+    const out = regionCounts([{ region: 'JHM', count: 5 }, { region: 'PHA', count: 2 }, { region: '', count: 9 }, { region: 'BA', count: 3 }]);
+    assert.equal(out.length, 14);
+    assert.deepEqual(out.find((r) => r.region === 'JHM'), { region: 'JHM', count: 5 });
+    assert.equal(out.find((r) => r.region === 'MSK')?.count, 0);
+    assert.equal(out.some((r) => r.region === 'BA' || r.region === ''), false);
+  });
+  it('každý kraj ČR má na mapě právě jeden platný obrys', () => {
+    const cz = REGIONS.filter((r) => r.country === 'CZ').map((r) => r.code).sort();
+    assert.deepEqual(REGION_SHAPES.map((s) => s.code).sort(), cz);
+    for (const s of REGION_SHAPES) {
+      assert.match(s.d, /^(M[\d. L]+Z)+$/, s.code);
+      assert.ok(s.d.split('L').length > 8, `${s.code}: obrys je příliš hrubý`);
+      assert.ok(s.cx > 0 && s.cx < 600 && s.cy > 0 && s.cy < 342, `${s.code}: popisek mimo mapu`);
+    }
+    // Středočeský kraj obepíná Prahu → dva obrysy (vnější + otvor)
+    assert.equal(REGION_SHAPES.find((s) => s.code === 'STC')!.d.split('M').length - 1, 2);
   });
 });
