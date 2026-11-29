@@ -6,4 +6,6 @@ export interface ListingCard {
 }
 export interface FilterDef { key: string; label: string; type: 'select' | 'multiselect' | 'range' | 'boolean'; options?: string[]; unit?: string; min?: number; max?: number }
 export interface Category { id: string; slug: string; name: string; icon: string; count: number; filters: FilterDef[]; seoTitle?: string; seoDescription?: string; children: { id: string; slug: string; name: string; count: number; filters: FilterDef[]; seoTitle?: string; seoDescription?: string }[] }
-export interface SearchResult { hits: ListingCard[]; total: number; page: number; pages: number; facets: Record<string, Record<string, number>>; recognized: string[]; engine: string; fuzzy?: boolean; origin?: { lat: number; lng: number; name?: string } }
+export interface SearchResult { hits: ListingCard[]; total: number; page: number; pages: number; facets: Record<string, Record<string, number>>; recognized: string[]; engine: string; fuzzy?: boolean; origin?: { lat: number; lng: number; name?: string };
+  /** Dotaz byl e-mail nebo IČO – hledalo se podle prodejce */
+  seller?: { type: 'email' | 'ico'; value: string; sellers: number } }

@@ -12,6 +12,7 @@ import { LISTING_INCLUDE, SearchService } from '../search/search.service';
 import { audit, diff } from './audit';
 import { AuditQuery, auditWhere, encodeCursor } from './audit-query';
 import { ListingPolicyService } from './listing-policy.service';
+import { adminUserWhere } from './user-search';
 
 const STATUSES = ['DRAFT', 'PENDING', 'ACTIVE', 'RESERVED', 'SOLD', 'EXPIRED', 'REJECTED', 'DELETED'] as const;
 const reason = z.string({ error: 'Uveďte důvod úpravy.' }).trim().min(3, 'Uveďte důvod (alespoň 3 znaky).').max(500);
@@ -85,7 +86,7 @@ export class AdminController {
   async listings(@Query('status') status = 'PENDING', @Query('q') q?: string) {
     const st = z.enum([...STATUSES, 'ALL']).catch('PENDING').parse(status);
     const rows = await this.prisma.listing.findMany({
-      where: { ...(st !== 'ALL' ? { status: st } : {}), ...(q ? { OR: [{ title: { contains: q, mode: 'insensitive' } }, { id: q }, { user: { email: { contains: q, mode: 'insensitive' } } }] } : {}) },
+      where: { ...(st !== 'ALL' ? { status: st } : {}), ...(q?.trim() ? { OR: [{ title: { contains: q.trim(), mode: 'insensitive' } }, { id: q.trim() }, { user: adminUserWhere(q) }] } : {}) },
       include: { ...LISTING_INCLUDE, images: { orderBy: { position: 'asc' } }, user: { select: { id: true, name: true, email: true, status: true, phoneVerifiedAt: true, emailVerifiedAt: true, isBusiness: true, companyName: true, companyVerifiedAt: true } } },
       orderBy: [{ spamScore: 'desc' }, { createdAt: 'desc' }], take: 100,
     });

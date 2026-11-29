@@ -11,6 +11,7 @@ import { SearchService } from '../search/search.service';
 import { audit, diff, validIco } from './audit';
 import { checkRoleChange, checkStatusChange } from './staff-policy';
 import { TrustService } from './trust.service';
+import { adminUserWhere } from './user-search';
 
 const USER_SELECT = {
   id: true, email: true, name: true, role: true, status: true, createdAt: true, lastSeenAt: true, lastActiveAt: true,
@@ -56,7 +57,7 @@ export class AdminUsersController {
     const filter = z.enum(['ACTIVE', 'BLOCKED', 'RESTRICTED', 'STAFF', 'ALL']).catch('ALL').parse(stav ?? 'ALL');
     const rows = await this.prisma.user.findMany({
       where: {
-        ...(q ? { OR: [{ email: { contains: q, mode: 'insensitive' } }, { name: { contains: q, mode: 'insensitive' } }, { id: q }, { companyId: q }] } : {}),
+        ...(adminUserWhere(q) ?? {}),
         ...(filter === 'STAFF' ? { role: { not: 'USER' } } : filter !== 'ALL' ? { status: filter } : {}),
       },
       select: USER_SELECT, orderBy: { createdAt: 'desc' }, take: 100,
@@ -144,7 +145,7 @@ export class AdminUsersController {
       where: {
         OR: [{ isBusiness: true }, { companyId: { not: null } }],
         ...(overeni === 'ano' ? { companyVerifiedAt: { not: null } } : overeni === 'ne' ? { companyVerifiedAt: null } : {}),
-        ...(q ? { AND: [{ OR: [{ email: { contains: q, mode: 'insensitive' } }, { name: { contains: q, mode: 'insensitive' } }, { companyName: { contains: q, mode: 'insensitive' } }, { companyId: q }] }] } : {}),
+        ...(adminUserWhere(q) ? { AND: [adminUserWhere(q)!] } : {}),
       },
       select: { id: true, email: true, name: true, status: true, isBusiness: true, companyName: true, companyId: true, companyVerifiedAt: true, createdAt: true, _count: { select: { listings: { where: { status: 'ACTIVE' } } } } },
       orderBy: { createdAt: 'desc' }, take: 200,
