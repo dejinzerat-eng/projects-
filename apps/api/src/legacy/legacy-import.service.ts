@@ -6,6 +6,7 @@ import sharp from 'sharp';
 import { ListingPolicyService } from '../admin/listing-policy.service';
 import { AuthService } from '../auth/auth.service';
 import { config } from '../common/config';
+import { emailLayout } from '../common/mailer.service';
 import { PrismaService } from '../common/prisma.service';
 import { contentHash } from '../listings/duplicates';
 import { REVIEW_SCORE } from '../listings/lifecycle';
@@ -17,6 +18,7 @@ import {
   cleanDescription, cleanEmail, cleanPrice, cleanTitle, imageNames, joinLegacyHash, LEGACY_CATEGORIES, type LegacyListing, type LegacyUser,
   legacyUserId, mapCategory, mapLocation, mapOfferType, normalizePhone, sellerName, sourceHash, splitLegacyHash, writtenHash,
 } from './legacy-map';
+import { INVITE_SUBJECT, INVITE_TTL_MIN, legacyInviteSampleHtml } from './legacy-invite';
 import { LegacySource } from './legacy-source';
 
 /** Jedna dávka importu smí běžet nejvýše tolik (funkce na Vercelu má limit 60 s). */
@@ -261,23 +263,72 @@ export class LegacyImportService {
     return { legacy, pending, invited, claimed, withoutEmail, mailReady: !!config.resendKey, webOrigin: config.webOrigin };
   }
 
-  /** Rozešle pozvánky s odkazem na nastavení hesla (jen těm, kdo ji ještě nedostali a účet nepřevzali). */
+  private inviteRecipients(take?: number) {
+    return this.prisma.user.findMany({
+      where: this.inviteWhere(), take, orderBy: { createdAt: 'asc' },
+      select: { id: true, email: true, name: true, _count: { select: { listings: { where: { status: { in: VISIBLE } } } } } },
+    });
+  }
+
+  /** Náhled pozvánky (předmět + celý e-mail) a seznam, komu odejde – nic se neodesílá. */
+  async invitePreview() {
+    const rows = await this.inviteRecipients();
+    const recipients = rows.map((u) => ({ name: u.name, email: u.email, listings: u._count.listings }));
+    const s = recipients[0] ?? { name: 'Jan Novák', email: 'jan.novak@example.cz', listings: 3 };
+    return {
+      subject: INVITE_SUBJECT,
+      html: emailLayout(legacyInviteSampleHtml({ name: s.name, email: s.email, listingCount: s.listings, origin: config.webOrigin })),
+      validDays: INVITE_TTL_MIN / 60 / 24,
+      from: config.mailFrom,
+      recipients,
+    };
+  }
+
+  /** Zkušební pozvánka na e-mail přihlášeného administrátora (s údaji prvního prodejce v řadě). */
+  async sendInviteTest(actorId: string) {
+    if (!config.resendKey) throw new BadRequestException('Odesílání e-mailů zatím není nastavené (chybí klíč Resend).');
+    const me = await this.prisma.user.findUniqueOrThrow({ where: { id: actorId }, select: { email: true } });
+    const [first] = await this.inviteRecipients(1);
+    const sample = first ? { name: first.name, email: first.email, listingCount: first._count.listings } : { name: 'Jan Novák', email: 'jan.novak@example.cz', listingCount: 3 };
+    try {
+      await this.auth.sendLegacyInviteSample(me.email, sample);
+    } catch (e) {
+      throw new BadRequestException(`Zkušební e-mail se nepodařilo odeslat: ${(e as Error).message}`);
+    }
+    await this.prisma.auditLog.create({ data: { actorId, action: 'legacy.invite_test', targetType: 'system', targetId: 'legacy-import', meta: { to: me.email } } });
+    return { to: me.email };
+  }
+
+  /**
+   * Rozešle pozvánky s odkazem na nastavení hesla (jen těm, kdo ji ještě nedostali a účet nepřevzali).
+   * Mezi e-maily krátká pauza kvůli limitu Resendu. Když Resend e-mail odmítne, rozesílání se zastaví
+   * a prodejce zůstane v řadě (nic se neoznačí jako odeslané) – stačí ho spustit znovu.
+   */
   async sendInvites(actorId: string, budgetMs = BATCH_BUDGET_MS) {
     if (!config.resendKey) throw new BadRequestException('Odesílání e-mailů zatím není nastavené (chybí klíč Resend). Pozvánky rozešlete až po připojení domény a e-mailu.');
     const started = Date.now();
     let sent = 0;
-    for (;;) {
+    let error: string | undefined;
+    outer: for (;;) {
       if (Date.now() - started > budgetMs) break;
-      const batch = await this.prisma.user.findMany({ where: this.inviteWhere(), select: { id: true, email: true, name: true, _count: { select: { listings: { where: { status: { in: VISIBLE } } } } } }, take: 10, orderBy: { createdAt: 'asc' } });
+      const batch = await this.inviteRecipients(10);
       if (!batch.length) break;
       for (const u of batch) {
-        await this.auth.sendLegacyInvite(u, u._count.listings);
+        if (Date.now() - started > budgetMs) break outer;
+        if (sent && config.mailIntervalMs > 0) await new Promise((ok) => setTimeout(ok, config.mailIntervalMs));
+        try {
+          await this.auth.sendLegacyInvite(u, u._count.listings);
+        } catch (e) {
+          error = `Pozvánku pro ${u.email} se nepodařilo odeslat, rozesílání jsem zastavil. ${(e as Error).message}`;
+          this.log.error(error);
+          break outer;
+        }
         await this.prisma.user.update({ where: { id: u.id }, data: { legacyInvitedAt: new Date() } });
         sent++;
       }
     }
-    await this.prisma.auditLog.create({ data: { actorId, action: 'legacy.invite', targetType: 'system', targetId: 'legacy-import', meta: { sent } } });
-    return { sent, remaining: await this.prisma.user.count({ where: this.inviteWhere() }) };
+    await this.prisma.auditLog.create({ data: { actorId, action: 'legacy.invite', targetType: 'system', targetId: 'legacy-import', meta: { sent, ...(error ? { error } : {}) } } });
+    return { sent, remaining: await this.prisma.user.count({ where: this.inviteWhere() }), ...(error ? { error } : {}) };
   }
 
   /** Nová adresa inzerátu podle ID ze starého webu (přesměrování /produkt?id=…). */

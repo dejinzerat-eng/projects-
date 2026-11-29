@@ -33,6 +33,14 @@ export class LegacyAdminController {
   invites() { return this.legacy.inviteStatus(); }
 
   @Can('settings.manage')
+  @Get('invites/preview')
+  invitePreview() { return this.legacy.invitePreview(); }
+
+  @Can('settings.manage')
+  @Post('invites/test')
+  inviteTest(@CurrentUser() u: AuthUser) { return this.legacy.sendInviteTest(u.id); }
+
+  @Can('settings.manage')
   @Post('invites')
   sendInvites(@CurrentUser() u: AuthUser, @Body(new ZodPipe(InviteDto)) _dto: z.infer<typeof InviteDto>) { return this.legacy.sendInvites(u.id); }
 }

@@ -10,6 +10,7 @@ import { RedisService } from '../common/redis.service';
 import { ClientInfo, SecurityAction, writeAudit } from './audit';
 import { describeDevice } from './device';
 import { escapeHtml } from './html';
+import { INVITE_SUBJECT, INVITE_TTL_MIN, legacyInviteHtml, legacyInviteSampleHtml } from '../legacy/legacy-invite';
 import type { CompanyUpdate } from '../users/company';
 import { keepsPhoneConsent } from '../users/phone-consent';
 import { checkIdTokenClaims, verifyRs256 } from './jwt';
@@ -317,17 +318,16 @@ export class AuthService {
    * Pozvánka prodejci převzatému ze starého webu: odkaz na nastavení hesla (platí 14 dní, jen jednou).
    * Heslo e-mailem neposíláme – odkaz po použití neplatí a heslo zná jen sám uživatel.
    */
+  /** Pozvánka prodejci ze starého webu: odkaz na nastavení hesla (14 dní, jednou). Chybu odeslání vyhodí. */
   async sendLegacyInvite(user: { id: string; email: string; name: string }, listingCount: number) {
-    const token = await this.issueToken(user.id, 'PASSWORD_RESET', 60 * 24 * 14);
+    const token = await this.issueToken(user.id, 'PASSWORD_RESET', INVITE_TTL_MIN);
     const link = `${config.webOrigin}/obnova-hesla?token=${token}`;
-    const site = config.webOrigin.replace(/^https?:\/\//, '');
-    await this.send(user.email, 'Váš účet na novém DEJINZERAT.cz',
-      `<p>Dobrý den, ${escapeHtml(user.name)},</p>` +
-      `<p>web DEJINZERAT.cz běží v nové verzi. Vaše inzeráty ze starého webu${listingCount ? ` (${listingCount})` : ''} jsme přenesli a založili jsme vám účet pro e-mail <b>${escapeHtml(user.email)}</b>.</p>` +
-      `<p>Heslo ze starého webu z bezpečnostních důvodů nepřenášíme. Nové heslo si nastavíte zde (odkaz platí 14 dní a lze ho použít jen jednou):</p>` +
-      `<p><a href="${link}">${link}</a></p>` +
-      `<p>Po přihlášení můžete inzeráty upravit, prodloužit nebo smazat. Pokud účet nechcete, můžete ho v Nastavení účtu smazat i se všemi údaji, nebo nám napište a smažeme ho za vás.</p>` +
-      `<p>Když odkaz vyprší, použijte na ${escapeHtml(site)} „Zapomenuté heslo“.</p>`);
+    await this.mail.send(user.email, INVITE_SUBJECT, legacyInviteHtml({ ...user, listingCount, link, origin: config.webOrigin }), { strict: true });
+  }
+
+  /** Zkušební pozvánka na adresu administrátora – stejný text, ale bez skutečného odkazu. */
+  async sendLegacyInviteSample(to: string, sample: { name: string; email: string; listingCount: number }) {
+    await this.mail.send(to, `[ZKOUŠKA] ${INVITE_SUBJECT}`, legacyInviteSampleHtml({ ...sample, origin: config.webOrigin }), { strict: true });
   }
 
   async forgotPassword(email: string) {

@@ -23,13 +23,28 @@ export function emailLayout(content: string, origin = config.webOrigin) {
 @Injectable()
 export class MailerService {
   private log = new Logger('Mailer');
-  async send(to: string, subject: string, html: string) {
+  /**
+   * Odešle e-mail. Při překročení limitu Resendu (429) to po chvíli zkusí znovu.
+   * Běžně chybu jen zapíše do logu; se `strict: true` ji vyhodí (hromadné rozesílání ji musí poznat).
+   */
+  async send(to: string, subject: string, html: string, opts: { strict?: boolean } = {}) {
     if (!config.resendKey) { this.log.log(`[DEV e-mail] ${to} | ${subject}\n${html.replace(/<[^>]+>/g, ' ')}`); return; }
-    const r = await fetch(`${config.resendUrl}/emails`, {
-      method: 'POST', headers: { Authorization: `Bearer ${config.resendKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: config.mailFrom, to, subject, html: emailLayout(html) }),
-    });
-    if (!r.ok) this.log.error(`E-mail se nepodařilo odeslat: ${r.status} ${await r.text()}`);
+    for (let attempt = 1; ; attempt++) {
+      const r = await fetch(`${config.resendUrl}/emails`, {
+        method: 'POST', headers: { Authorization: `Bearer ${config.resendKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: config.mailFrom, to, subject, html: emailLayout(html) }),
+      });
+      if (r.ok) return;
+      const text = await r.text();
+      if (r.status === 429 && attempt < 4) {
+        const wait = Math.min(5, Number(r.headers.get('retry-after')) || attempt);
+        await new Promise((ok) => setTimeout(ok, wait * 1000));
+        continue;
+      }
+      this.log.error(`E-mail se nepodařilo odeslat: ${r.status} ${text}`);
+      if (opts.strict) throw new Error(`Resend odmítl e-mail pro ${to} (${r.status}): ${text.slice(0, 300)}`);
+      return;
+    }
   }
 }
 

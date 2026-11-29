@@ -57,12 +57,21 @@ const legacy = createServer((req, res) => {
   if (u.pathname.startsWith('/inzeraty_images/')) { imageHits++; res.setHeader('content-type', 'image/webp'); return res.end(img); }
   res.statusCode = 404; res.end();
 });
-// falešné API Resend – zachytí odeslané pozvánky
+// falešné API Resend – zachytí odeslané pozvánky; resendFail = adresa, kterou odmítne, resendThrottle = kolikrát vrátí 429
 const mails = [];
+let resendFail = null;
+let resendThrottle = 0;
 const resend = createServer((req, res) => {
   let body = '';
   req.on('data', (d) => (body += d));
-  req.on('end', () => { mails.push(JSON.parse(body)); res.setHeader('content-type', 'application/json'); res.end('{"id":"test"}'); });
+  req.on('end', () => {
+    const m = JSON.parse(body);
+    res.setHeader('content-type', 'application/json');
+    if (resendThrottle > 0) { resendThrottle--; res.statusCode = 429; res.setHeader('retry-after', '1'); return res.end('{"message":"Too many requests"}'); }
+    if (resendFail && m.to === resendFail) { res.statusCode = 422; return res.end('{"message":"Invalid to address"}'); }
+    mails.push(m);
+    res.end('{"id":"test"}');
+  });
 });
 await new Promise((ok) => legacy.listen(0, '127.0.0.1', ok));
 await new Promise((ok) => resend.listen(0, '127.0.0.1', ok));
@@ -95,6 +104,7 @@ async function cleanup() {
   await prisma.listingImage.deleteMany({ where: { listingId: { in: ls.map((l) => l.id) } } });
   await prisma.listing.deleteMany({ where: { id: { in: ls.map((l) => l.id) } } });
   await prisma.verificationToken.deleteMany({ where: { user: { legacyId: { in: ['dejinzerat:9001', 'dejinzerat:9002'] } } } });
+  await prisma.auditLog.deleteMany({ where: { actor: { legacyId: 'dejinzerat:9001' } } });
   await prisma.user.deleteMany({ where: { legacyId: 'dejinzerat:9001' } });
   await prisma.user.updateMany({ where: { legacyId: 'dejinzerat:9002' }, data: { legacyId: null, legacyInvitedAt: null } });
 }
@@ -219,6 +229,49 @@ try {
     assert.equal((await call('/legacy/listing/nesmysl')).status, 404);
   });
 
+  await check('pozvánky: náhled ukáže text a příjemce, nic neodešle', async () => {
+    const before = mails.length;
+    const r = await call('/admin/legacy/invites/preview');
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.match(r.body.subject, /DEJINZERAT\.cz/);
+    assert.equal(r.body.validDays, 14);
+    assert.ok(r.body.recipients.some((x) => x.email === 'pepa.legacy-e2e@example.cz' && x.listings >= 1));
+    assert.ok(!r.body.recipients.some((x) => x.email === 'demo2@dejinzerat.cz'), 'účet s heslem v příjemcích');
+    assert.match(r.body.html, /Zkušební e-mail/);
+    assert.match(r.body.html, /logo\.png/);
+    assert.equal(mails.length, before);
+  });
+
+  await check('pozvánky: zkušební e-mail jde jen adminovi, s ukázkovým odkazem, a nikoho neoznačí', async () => {
+    const before = mails.length;
+    resendThrottle = 1; // první pokus Resend odmítne kvůli limitu – e-mail musí odejít na druhý pokus
+    const r = await call('/admin/legacy/invites/test', 'POST', {});
+    assert.equal(r.status, 201, JSON.stringify(r.body));
+    assert.equal(r.body.to, 'admin@dejinzerat.cz');
+    const sent = mails.slice(before);
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].to, 'admin@dejinzerat.cz');
+    assert.match(sent[0].subject, /^\[ZKOUŠKA\]/);
+    assert.match(sent[0].html, /obnova-hesla\?token=ZKUSEBNI-ODKAZ/);
+    assert.match(sent[0].html, /pepa\.legacy-e2e@example\.cz/);
+    const pepa = await prisma.user.findUnique({ where: { legacyId: 'dejinzerat:9001' }, select: { legacyInvitedAt: true, id: true } });
+    assert.equal(pepa.legacyInvitedAt, null);
+    assert.equal(await prisma.verificationToken.count({ where: { userId: pepa.id } }), 0, 'zkouška vytvořila skutečný odkaz');
+  });
+
+  await check('pozvánky: když Resend e-mail odmítne, rozesílání se zastaví a prodejce zůstane v řadě', async () => {
+    resendFail = 'pepa.legacy-e2e@example.cz';
+    try {
+      const r = await call('/admin/legacy/invites', 'POST', { confirm: true });
+      assert.equal(r.status, 201, JSON.stringify(r.body));
+      assert.equal(r.body.sent, 0);
+      assert.match(r.body.error, /pepa\.legacy-e2e@example\.cz/);
+      assert.ok(r.body.remaining >= 1);
+      const pepa = await prisma.user.findUnique({ where: { legacyId: 'dejinzerat:9001' }, select: { legacyInvitedAt: true } });
+      assert.equal(pepa.legacyInvitedAt, null, 'neodeslaná pozvánka označená jako odeslaná');
+    } finally { resendFail = null; }
+  });
+
   await check('pozvánky: jen převzaté účty bez hesla, odkaz na nastavení hesla, podruhé už ne', async () => {
     const st = await call('/admin/legacy/invites');
     assert.equal(st.body.mailReady, true);
@@ -229,12 +282,20 @@ try {
     const mine = mails.slice(sentBefore).filter((m) => m.to === 'pepa.legacy-e2e@example.cz');
     assert.equal(mine.length, 1);
     assert.match(mine[0].html, /obnova-hesla\?token=/);
+    assert.doesNotMatch(mine[0].html, /ZKUSEBNI-ODKAZ|Zkušební e-mail/);
     assert.doesNotMatch(mine[0].html, /heslo je:/i);
+
     // demo2 už má heslo – pozvánku nedostane
     assert.ok(!mails.slice(sentBefore).some((m) => m.to === 'demo2@dejinzerat.cz'));
     const again = await call('/admin/legacy/invites', 'POST', { confirm: true });
     assert.ok(!mails.slice(sentBefore + r.body.sent).some((m) => m.to === 'pepa.legacy-e2e@example.cz'), 'pozvánka odešla dvakrát');
     assert.equal(again.body.remaining, 0);
+    // odkaz z pozvánky opravdu nastaví heslo (prodejce si tím účet převezme)
+    const token = mine[0].html.match(/obnova-hesla\?token=([\w-]+)/)[1];
+    const reset = await call('/auth/password/reset', 'POST', { token, password: 'NoveHeslo-2026' });
+    assert.ok(reset.status === 201 || reset.status === 200, `nastavení hesla: ${reset.status} ${JSON.stringify(reset.body)}`);
+    const st2 = await call('/admin/legacy/invites');
+    assert.ok(st2.body.claimed >= 1);
   });
 } catch (e) {
   checks.push(`FAIL příprava: ${e.message}`);
