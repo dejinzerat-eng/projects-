@@ -1,5 +1,6 @@
 'use client';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ImagePlus, MousePointerClick, Plus, RefreshCw, Trash2, X } from 'lucide-react';
+import { BANNER_SLOTS } from '@dej/shared';
 import { useEffect, useState } from 'react';
 import { call } from '@/lib/client';
 import { shrinkImage } from '@/lib/image';
@@ -9,8 +10,8 @@ import { useAct } from './dialog';
 export interface AdminBannerImage { id: string; imageUrl: string; position: number; clicks: number }
 export interface AdminBanner { id: string; imageUrl: string; linkUrl: string | null; alt: string; active: boolean; position: number; clicks: number; rotateSeconds: number; images: AdminBannerImage[] }
 
-/** Kolik bannerů je na úvodní stránce vedle sebe (stejné číslo jako PUBLIC_BANNERS v API). */
-const SHOWN = 3;
+/** Kolik míst pro bannery je na úvodní stránce vedle sebe; při víc aktivních bannerech se v nich střídají. */
+const SHOWN = BANNER_SLOTS;
 /** Nejvíc variant jednoho banneru (stejné číslo jako MAX_BANNER_IMAGES v API). */
 const MAX_IMAGES = 10;
 /** Volby střídání (stejné jako ROTATE_CHOICES v API); 0 = jen náhodná varianta při načtení stránky. */
@@ -78,14 +79,21 @@ function RotateSelect({ id, value, onChange }: { id: string; value: number; onCh
 /** Správa reklamních bannerů úvodní stránky: přidání, varianty, úprava, zapnutí/vypnutí, pořadí, smazání. */
 export function BannersEditor({ rows }: { rows: AdminBanner[] }) {
   const act = useAct();
-  const live = new Set(rows.filter((r) => r.active).slice(0, SHOWN).map((r) => r.id));
+  const active = rows.filter((r) => r.active).length;
   return (
     <div className="space-y-4">
+      {active > SHOWN && (
+        <p className="card border-brand/30 bg-brand-soft/40 p-4 text-sm text-ink-2">
+          Aktivních bannerů je <strong>{active}</strong>, ale na úvodní stránce jsou jen {SHOWN} místa – bannery se v nich proto
+          <strong> střídají</strong>: každé místo po ukázání banneru (všech jeho variant) vezme další čekající v pořadí podle šipek.
+          Návštěvník začíná na náhodném místě pořadí, takže se na řadu dostanou všechny.
+        </p>
+      )}
       <NewBanner />
       {rows.length === 0 ? (
         <p className="card p-6 text-center text-muted">Zatím tu není žádný banner. Dokud nepřidáte aktivní banner, řada bannerů se na úvodní stránce nezobrazuje.</p>
       ) : rows.map((b, i) => (
-        <BannerRow key={b.id} b={b} live={live.has(b.id)}
+        <BannerRow key={b.id} b={b} rotating={active > SHOWN}
           up={i > 0 ? () => act(() => call(`/admin/banners/${b.id}/move`, 'POST', { direction: 'up' }), 'Pořadí změněno') : undefined}
           down={i < rows.length - 1 ? () => act(() => call(`/admin/banners/${b.id}/move`, 'POST', { direction: 'down' }), 'Pořadí změněno') : undefined}
         />
@@ -159,7 +167,7 @@ function NewBanner() {
   );
 }
 
-function BannerRow({ b, live, up, down }: { b: AdminBanner; live: boolean; up?: () => void; down?: () => void }) {
+function BannerRow({ b, rotating, up, down }: { b: AdminBanner; rotating: boolean; up?: () => void; down?: () => void }) {
   const act = useAct();
   const toast = useToast();
   const [alt, setAlt] = useState(b.alt);
@@ -185,12 +193,12 @@ function BannerRow({ b, live, up, down }: { b: AdminBanner; live: boolean; up?: 
   return (
     <div className="card grid gap-4 p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        {live ? <span className="badge bg-brand-soft text-brand-ink">Na webu</span> : b.active ? <span className="badge bg-surface-2 text-muted">Čeká – zobrazují se jen první {SHOWN}</span> : <span className="badge bg-surface-2 text-muted">Vypnutý</span>}
+        {b.active ? <span className="badge bg-brand-soft text-brand-ink">{rotating ? 'Na webu – střídá se' : 'Na webu'}</span> : <span className="badge bg-surface-2 text-muted">Vypnutý</span>}
         <span className="inline-flex items-center gap-1 text-muted"><MousePointerClick className="size-4" />{b.clicks} kliknutí</span>
         <span className="text-muted">· {variants(images.length)}</span>
         <span className="ml-auto flex gap-1">
-          <button type="button" onClick={up} disabled={!up} className="btn btn-ghost btn-sm px-2" aria-label="Posunout banner výš (na webu víc vlevo)"><ArrowUp className="size-4" /></button>
-          <button type="button" onClick={down} disabled={!down} className="btn btn-ghost btn-sm px-2" aria-label="Posunout banner níž (na webu víc vpravo)"><ArrowDown className="size-4" /></button>
+          <button type="button" onClick={up} disabled={!up} className="btn btn-ghost btn-sm px-2" aria-label="Posunout banner výš (na webu dřív / víc vlevo)"><ArrowUp className="size-4" /></button>
+          <button type="button" onClick={down} disabled={!down} className="btn btn-ghost btn-sm px-2" aria-label="Posunout banner níž (na webu později / víc vpravo)"><ArrowDown className="size-4" /></button>
           <button type="button" onClick={() => confirm('Smazat celý banner včetně všech obrázků?') && act(() => call(`/admin/banners/${b.id}`, 'DELETE'), 'Banner smazán')} className="btn btn-ghost btn-sm px-2 text-danger" aria-label="Smazat banner"><Trash2 className="size-4" /></button>
         </span>
       </div>

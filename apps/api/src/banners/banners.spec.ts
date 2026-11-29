@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
+import { canRotate, DEFAULT_BANNER_SECONDS, type RotationState, slotDelay, startRotation, stepRotation } from '@dej/shared';
 import { BannerFields, moveInList, validBannerLink, variantsOf } from './banners.logic';
 
 describe('validBannerLink', () => {
@@ -48,5 +49,84 @@ describe('střídání variant', () => {
     assert.deepEqual(moveInList(['a', 'b', 'c'], 'a', 'up'), ['a', 'b', 'c']);
     assert.deepEqual(moveInList(['a', 'b', 'c'], 'c', 'down'), ['a', 'b', 'c']);
     assert.equal(moveInList(['a'], 'z', 'up'), null);
+  });
+});
+
+describe('střídání bannerů ve 3 místech (víc než 3 aktivní)', () => {
+  const one = (rotateSeconds = 6) => ({ variants: 1, rotateSeconds });
+  const shown = (s: RotationState) => s.slots.map((x) => x.banner);
+
+  it('start: první 3 v místech, zbytek ve frontě; offset posune začátek', () => {
+    const banners = [one(), one(), one(), one(), one()];
+    assert.deepEqual(startRotation(banners), { slots: [0, 1, 2].map((banner) => ({ banner, variant: 0, seen: 1 })), queue: [3, 4] });
+    const s = startRotation(banners, 3);
+    assert.deepEqual(shown(s), [3, 4, 0]);
+    assert.deepEqual(s.queue, [1, 2]);
+    assert.deepEqual(shown(startRotation([one(), one()])), [0, 1], 'méně bannerů než míst');
+  });
+
+  it('banner s jednou variantou se vymění za první čekající, odchozí jde na konec fronty', () => {
+    const banners = [one(), one(), one(), one(), one()];
+    let s = startRotation(banners);
+    s = stepRotation(s, 0, banners);
+    assert.deepEqual(shown(s), [3, 1, 2]);
+    assert.deepEqual(s.queue, [4, 0]);
+    s = stepRotation(s, 1, banners);
+    assert.deepEqual(shown(s), [3, 4, 2]);
+    assert.deepEqual(s.queue, [0, 1]);
+  });
+
+  it('nikdy neukáže stejný banner dvakrát naráz a všechny se dostanou na řadu stejně často', () => {
+    const banners = Array.from({ length: 7 }, () => one());
+    let s = startRotation(banners, 2);
+    const count = new Array(7).fill(0);
+    for (let t = 0; t < 700; t++) {
+      s = stepRotation(s, t % 3, banners);
+      assert.equal(new Set(shown(s)).size, 3, `krok ${t}`);
+      assert.equal(new Set([...shown(s), ...s.queue]).size, 7, 'banner se ztratil');
+      for (const b of shown(s)) count[b]++;
+    }
+    assert.ok(Math.max(...count) - Math.min(...count) <= 3, count.join(','));
+  });
+
+  it('banner s variantami nejdřív ukáže všechny své varianty, pak se vymění', () => {
+    const banners = [{ variants: 3, rotateSeconds: 6 }, one(), one(), one()];
+    let s = startRotation(banners, 0, () => 1);
+    assert.deepEqual(s.slots[0], { banner: 0, variant: 1, seen: 1 });
+    s = stepRotation(s, 0, banners);
+    assert.deepEqual(s.slots[0], { banner: 0, variant: 2, seen: 2 });
+    s = stepRotation(s, 0, banners);
+    assert.deepEqual(s.slots[0], { banner: 0, variant: 0, seen: 3 });
+    s = stepRotation(s, 0, banners);
+    assert.equal(s.slots[0].banner, 3);
+    assert.deepEqual(s.queue, [0]);
+  });
+
+  it('nestřídat varianty (0 s): banner ve frontě se po 6 s vymění; bez fronty se nic nemění', () => {
+    const banners = [{ variants: 4, rotateSeconds: 0 }, one(), one(), one()];
+    let s = startRotation(banners);
+    assert.equal(slotDelay(s, 0, banners), DEFAULT_BANNER_SECONDS);
+    s = stepRotation(s, 0, banners);
+    assert.equal(s.slots[0].banner, 3);
+    const three = [{ variants: 4, rotateSeconds: 0 }, one(), one()];
+    const t = startRotation(three);
+    assert.equal(canRotate(t, three), false);
+    assert.equal(stepRotation(t, 0, three), t);
+  });
+
+  it('jen 3 bannery: varianty se střídají dokola, bannery zůstávají na místě', () => {
+    const banners = [{ variants: 2, rotateSeconds: 8 }, one(), one()];
+    let s = startRotation(banners);
+    assert.equal(canRotate(s, banners), true);
+    assert.equal(slotDelay(s, 0, banners), 8);
+    for (let i = 0; i < 5; i++) s = stepRotation(s, 0, banners);
+    assert.equal(s.slots[0].banner, 0);
+    assert.equal(s.slots[0].variant, 1);
+    assert.equal(stepRotation(s, 1, banners), s);
+  });
+
+  it('pick mimo rozsah variant se ořízne', () => {
+    const s = startRotation([{ variants: 2, rotateSeconds: 6 }], 0, () => 9);
+    assert.equal(s.slots[0].variant, 1);
   });
 });

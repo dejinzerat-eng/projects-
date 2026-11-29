@@ -107,6 +107,20 @@ try {
     assert.deepEqual(Object.keys(pub).sort(), ['alt', 'id', 'imageUrl', 'images', 'linkUrl', 'rotateSeconds']);
   });
 
+  await check('víc než 3 aktivní bannery: veřejný seznam vrátí všechny v pořadí (web je střídá ve 3 místech)', async () => {
+    const extra = [];
+    for (let i = 0; i < 4; i++) {
+      const r = await call('/admin/banners', 'POST', await form({ alt: `E2E pool ${i}`, active: 'true' }, i + 1));
+      assert.equal(r.status, 201);
+      extra.push(r.body.id); created.push(r.body.id);
+    }
+    const off = await call(`/admin/banners/${extra[3]}`, 'PUT', await form({ active: 'false' }));
+    assert.equal(off.status, 200);
+    const pubIds = (await call('/banners')).body.map((b) => b.id);
+    assert.deepEqual(pubIds, [id, ...extra.slice(0, 3)], 'čekají se 4 aktivní, vypnutý ne');
+    for (const e of extra) { assert.equal((await call(`/admin/banners/${e}`, 'DELETE')).status, 200); created.splice(created.indexOf(e), 1); }
+  });
+
   await check('posun varianty: druhá dopředu → stane se hlavní (Banner.imageUrl)', async () => {
     const second = pub.images[1];
     const r = await call(`/admin/banners/${id}/images/${second.id}/move`, 'POST', { direction: 'up' });
