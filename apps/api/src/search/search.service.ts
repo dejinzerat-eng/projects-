@@ -1,12 +1,13 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { CATEGORIES, haversine, normalizeSearchText, queryWords, SearchParams, synonymMap } from '@dej/shared';
+import { CATEGORIES, haversine, normalizeSearchText, parseSellerQuery, queryWords, SearchParams, SellerQuery, synonymMap } from '@dej/shared';
 import { findMunicipality, suggestMunicipalities } from '@dej/shared/dist/municipalities';
 import { config } from '../common/config';
 import { PrismaService } from '../common/prisma.service';
+import { sellerSharesEmail } from '../users/phone-privacy';
 import {
   backfillSearchTextSql, buildTerms, distanceSql, rankAt, filterSql, FROM_SQL, FUZZY_THRESHOLD, fuzzyScoreSql, Geo, MAX_RADIUS_KM, NORM_TITLE, orderSql,
-  SEARCH_TEXT, setTrgmSchema, termsFuzzy, termsMatch, tierSql, wordPrefix, wordSimilar, wordSimilarity,
+  SEARCH_TEXT, sellerMatchSql, setTrgmSchema, termsFuzzy, termsMatch, tierSql, wordPrefix, wordSimilar, wordSimilarity,
 } from './search-query';
 
 export { haversine };
@@ -43,7 +44,12 @@ export interface SearchResponse {
   fuzzy?: boolean;
   /** Bod, od kterého se počítá vzdálenost (pro „Nejblíže“ a „v okolí“) */
   origin?: { lat: number; lng: number; name?: string };
+  /** Dotaz byl e-mail nebo IČO – hledalo se podle prodejce (sellers = kolik účtů odpovídá) */
+  seller?: SellerQuery & { sellers: number };
 }
+
+/** Hledání podle prodejce: dotaz (e-mail / IČO) a účty, které mu odpovídají. */
+export type SellerMatch = SellerQuery & { userIds: string[] };
 
 /**
  * Vyhledávání. S MEILI_URL přes Meilisearch, jinak (produkce) v PostgreSQL:
@@ -159,15 +165,40 @@ export class SearchService implements OnModuleInit {
   async search(p: SearchParams, opts: SearchOptions = {}): Promise<SearchResponse> {
     const page = Math.max(1, Math.min(200, Math.floor(Number(p.page) || 1)));
     const limit = Math.max(1, Math.min(60, opts.limit ?? PAGE));
+    const seller = await this.sellerMatch(p.q);
+    const sellerInfo = seller ? { seller: { type: seller.type, value: seller.value, sellers: seller.userIds.length } as SearchResponse['seller'] } : {};
     if (this.enabled) {
-      try { return await this.searchMeili(p, page, limit, opts.publishedAfter); } catch (e) { this.log.error((e as Error).message); }
+      try { return { ...(await this.searchMeili(p, page, limit, opts.publishedAfter, seller)), ...sellerInfo }; } catch (e) { this.log.error((e as Error).message); }
     }
     // Upozornění na uložená hledání posílají jen přesné shody, ne „podobné výsledky“
-    return this.searchDb(p, page, limit, opts.publishedAfter, opts.fuzzy ?? !opts.publishedAfter);
+    return { ...(await this.searchDb(p, page, limit, opts.publishedAfter, opts.fuzzy ?? !opts.publishedAfter, seller)), ...sellerInfo };
   }
 
-  private async searchMeili(p: SearchParams, page: number, limit: number, publishedAfter?: Date): Promise<SearchResponse> {
+  /**
+   * Dotaz je e-mail nebo IČO → účty prodejců, kterým odpovídá.
+   * E-mail jen celý a jen u prodejců, kteří ho u inzerátů zveřejňují (sellerSharesEmail) – skrytý e-mail
+   * hledání neprozradí. IČO je veřejný údaj z obchodního rejstříku (ukazuje se i na profilu firmy).
+   */
+  async sellerMatch(q: string | undefined): Promise<SellerMatch | null> {
+    const sq = parseSellerQuery(q);
+    if (!sq) return null;
+    if (sq.type === 'email') {
+      const users = await this.prisma.user.findMany({
+        where: { email: { equals: sq.value, mode: 'insensitive' }, showEmail: true, emailVerifiedAt: { not: null }, status: 'ACTIVE' },
+        select: { id: true, email: true, emailVerifiedAt: true, showEmail: true, status: true }, take: 5,
+      });
+      return { ...sq, userIds: users.filter(sellerSharesEmail).map((u) => u.id) };
+    }
+    const users = await this.prisma.user.findMany({ where: { companyId: sq.value, status: 'ACTIVE' }, select: { id: true }, take: 20 });
+    return { ...sq, userIds: users.map((u) => u.id) };
+  }
+
+  private async searchMeili(p: SearchParams, page: number, limit: number, publishedAfter?: Date, seller?: SellerMatch | null): Promise<SearchResponse> {
     const f: string[] = [];
+    // Podle prodejce: jeho inzeráty (bez textového dotazu), jinak e-mail / IČO jako přesná fráze v textu
+    let q = p.q ?? '';
+    if (seller?.userIds.length) { f.push(`userId IN [${seller.userIds.map((x) => JSON.stringify(x)).join(',')}]`); q = ''; }
+    else if (seller) q = `"${seller.value}"`;
     const esc = (s: string) => JSON.stringify(s);
     // Názvy podkategorií se mohou opakovat pod různými hlavními kategoriemi (např. „příslušenství“) – filtrujeme i podle hlavní
     if (p.category) f.push(`parentCategorySlug = ${esc(p.category)}`);
@@ -197,9 +228,9 @@ export class SearchService implements OnModuleInit {
     else if (p.sort === 'price_asc') sort.push('priceCzk:asc');
     else if (p.sort === 'price_desc') sort.push('priceCzk:desc');
     else if (p.sort === 'distance' && geo) sort.push(`_geoPoint(${geo.lat}, ${geo.lng}):asc`);
-    else if (!p.q) sort.push('rankAt:desc');
+    else if (!q) sort.push('rankAt:desc');
     const r = await this.meili('/indexes/listings/search', 'POST', {
-      q: p.q ?? '', filter: f, sort, hitsPerPage: limit, page,
+      q, filter: f, sort, hitsPerPage: limit, page,
       facets: ['parentCategorySlug', 'categorySlug', 'condition'],
       attributesToRetrieve: ['id', 'slug', 'title', 'price', 'priceNegotiable', 'currency', 'city', 'region', 'condition', 'offerType', 'image', 'createdAt', 'categorySlug', 'parentCategorySlug', 'categoryName', 'verified', 'isBusiness', 'topUntil', 'highlightedUntil', 'status', '_geo'],
     });
@@ -211,7 +242,7 @@ export class SearchService implements OnModuleInit {
     return { hits, total: r.totalHits as number, page, pages: r.totalPages as number, facets: r.facetDistribution as Record<string, Record<string, number>>, engine: 'meilisearch', ...(geo ? { origin: geo } : {}) };
   }
 
-  private async searchDb(p: SearchParams, page: number, limit: number, publishedAfter?: Date, allowFuzzy = true): Promise<SearchResponse> {
+  private async searchDb(p: SearchParams, page: number, limit: number, publishedAfter?: Date, allowFuzzy = true, seller?: SellerMatch | null): Promise<SearchResponse> {
     const now = new Date();
     const geo = this.geoOf(p);
     const cityKey = p.city && !(p.lat != null && p.lng != null) ? normalizeSearchText(geo?.name ?? p.city) : undefined;
@@ -248,7 +279,11 @@ export class SearchService implements OnModuleInit {
 
     let res: { rows: Row[]; total: number };
     let fuzzy = false;
-    if (!terms.length) {
+    if (seller) {
+      // E-mail / IČO: inzeráty prodejce nebo údaj v textu inzerátu; bez opravy překlepů (jde o přesný údaj)
+      const m = sellerMatchSql(seller.userIds, normalizeSearchText(seller.value));
+      res = await fetchPage([...where, m.where], orderSql(sort, { now, geo, quality: m.quality }));
+    } else if (!terms.length) {
       res = await fetchPage(where, orderSql(sort, { now, geo }));
     } else {
       res = await fetchPage([...where, termsMatch(SEARCH_TEXT, terms, true)], orderSql(sort, { now, geo, quality: tierSql(terms, phrase) }));

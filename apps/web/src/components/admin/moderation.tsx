@@ -41,7 +41,7 @@ export function ModerationList({ rows, perms }: { rows: Row[]; perms: Permission
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-1.5">
         {['PENDING', 'ACTIVE', 'REJECTED', 'EXPIRED', 'ALL'].map((s) => <Link key={s} href={`?status=${s}`} className={`chip ${status === s ? 'chip-active' : ''}`}>{s === 'ALL' ? 'Vše' : STATUS_LABEL[s]}</Link>)}
-        <form className="w-full sm:ml-auto sm:w-auto"><input type="hidden" name="status" value={status} /><input name="q" defaultValue={sp.get('q') ?? ''} placeholder="Hledat název, ID, e-mail…" aria-label="Hledat inzeráty" className="input h-9 w-full text-sm sm:w-60" /></form>
+        <form className="w-full sm:ml-auto sm:w-auto"><input type="hidden" name="status" value={status} /><input name="q" defaultValue={sp.get('q') ?? ''} placeholder="Hledat název, ID, e-mail, IČO…" aria-label="Hledat inzeráty" className="input h-9 w-full text-sm sm:w-60" /></form>
       </div>
       {!rows.length ? <div className="card p-10 text-center text-muted">Nic k zobrazení.</div> : (
         <ul className="space-y-3">{rows.map((r) => {

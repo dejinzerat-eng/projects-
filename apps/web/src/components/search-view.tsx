@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Fragment } from 'react';
 import { redirect } from 'next/navigation';
-import { ChevronLeft, ChevronRight, SearchX, Sparkles, SpellCheck } from 'lucide-react';
+import { ChevronLeft, ChevronRight, SearchX, Sparkles, SpellCheck, UserSearch } from 'lucide-react';
 import { filtersFor, REGION_MAP_CATEGORIES, regionName, toSearchString, type SearchParams } from '@dej/shared';
 import { api } from '@/lib/api';
 import { getFavoriteIds, getSavedSearches, savedSearchKey } from '@/lib/favorites';
@@ -94,6 +94,7 @@ export async function SearchView({ searchParams, category, sub, basePath, headin
           <div className="mb-3 hidden items-center justify-end gap-3 lg:flex">
             <SortSelect hasGeo={hasGeo} />
           </div>
+          {res.seller && <SellerNote seller={res.seller} />}
           {res.fuzzy && (
             <p className="mb-4 flex items-start gap-2 rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-ink-2">
               <SpellCheck className="mt-0.5 size-4 shrink-0 text-brand" />Přesnou shodu jsme nenašli, zobrazujeme podobné výsledky.
@@ -117,5 +118,18 @@ export async function SearchView({ searchParams, category, sub, basePath, headin
       </div>
       <CompareBar />
     </div>
+  );
+}
+
+/** Vysvětlení u hledání podle e-mailu / IČO – hlavně když nic nenajde (skrytý e-mail se nehledá). */
+function SellerNote({ seller }: { seller: NonNullable<SearchResult['seller']> }) {
+  const label = seller.type === 'ico' ? `IČO ${seller.value}` : `e-mailu ${seller.value}`;
+  const text = seller.type === 'ico'
+    ? (seller.sellers ? 'Zobrazujeme inzeráty firmy s tímto IČO a inzeráty, kde je IČO uvedené v textu.' : 'Žádný prodejce s tímto IČO u nás není, zobrazujeme inzeráty, kde je IČO uvedené v textu.')
+    : (seller.sellers ? 'Zobrazujeme inzeráty prodejce s tímto e-mailem a inzeráty, kde je e-mail uvedený v textu.' : 'Prodejce s tímto veřejným e-mailem jsme nenašli (skryté e-maily se nehledají), zobrazujeme inzeráty, kde je e-mail uvedený v textu.');
+  return (
+    <p className="mb-4 flex items-start gap-2 rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-ink-2">
+      <UserSearch className="mt-0.5 size-4 shrink-0 text-brand" /><span>Hledání podle {label}. {text}</span>
+    </p>
   );
 }
