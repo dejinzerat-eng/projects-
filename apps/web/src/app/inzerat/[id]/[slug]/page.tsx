@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect, redirect } from 'next/navigation';
-import { BadgeCheck, Building2, CalendarDays, ExternalLink, Eye, Heart, MapPin, Pencil, Star } from 'lucide-react';
+import { BadgeCheck, Building2, ShieldCheck, CalendarDays, ExternalLink, Eye, Heart, MapPin, Pencil, Star } from 'lucide-react';
 import { Avatar } from '@/components/avatar';
 import { CompareBar, CompareToggle } from '@/components/compare';
 import { ContactBox } from '@/components/contact-box';
@@ -11,7 +11,8 @@ import { ListingGrid } from '@/components/listing-card';
 import { ReportButton } from '@/components/report-button';
 import { SellerStatus } from '@/components/seller-status';
 import { ShareButton } from '@/components/share-button';
-import { parseVideoUrl } from '@dej/shared';
+import { can, parseVideoUrl } from '@dej/shared';
+import { PromoteSwitches } from '@/components/admin/promote-switches';
 import { TrackView } from '@/components/track-view';
 import { api, ApiError, getMe } from '@/lib/api';
 import { getFavoriteIds } from '@/lib/favorites';
@@ -31,6 +32,7 @@ interface Detail {
   sourceUrl?: string | null;
 }
 type Props = { params: Promise<{ id: string; slug: string }> };
+interface Promotion { id: string; status: string; topUntil: string | null; highlightedUntil: string | null }
 
 async function load(id: string) {
   let l: Detail;
@@ -66,7 +68,11 @@ export default async function Page({ params }: Props) {
   const { id, slug } = await params;
   const [l, me] = await Promise.all([load(id), getMe()]);
   if (slug !== l.slug) permanentRedirect(`/inzerat/${l.id}/${l.slug}`);
-  const similar = await api<ListingCard[]>(`/listings/${id}/similar`, { auth: false }).catch(() => []);
+  const [similar, promo] = await Promise.all([
+    api<ListingCard[]>(`/listings/${id}/similar`, { auth: false }).catch(() => []),
+    // Administrátor (oprávnění listings.promote) vidí přímo u inzerátu přepínače Topování a Zvýraznění
+    can(me?.role, 'listings.promote') ? api<Promotion>(`/admin/listings/${id}/promote`).catch(() => null) : Promise.resolve(null),
+  ]);
   const parent = l.category.parent ?? l.category;
   const params2 = l.filters.map((f) => ({ f, v: l.attributes[f.key] })).filter((x) => x.v !== undefined && x.v !== '');
   const fmt = (f: FilterDef, v: unknown) => f.type === 'boolean' ? 'Ano' : f.type === 'range' ? `${new Intl.NumberFormat('cs-CZ').format(Number(v))}${f.unit ? ` ${f.unit}` : ''}` : Array.isArray(v) ? v.join(', ') : String(v);
@@ -87,6 +93,16 @@ export default async function Page({ params }: Props) {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3 pl-4">
           <span className="text-sm">Toto je váš inzerát · stav: <b>{STATUS_LABEL[l.status]}</b> · {plural(l.views, 'zobrazení', 'zobrazení', 'zobrazení')} · {plural(l.favorites, 'uložení', 'uložení', 'uložení')}</span>
           <div className="flex gap-2"><Link href={`/inzerat/${l.id}/upravit`} className="btn btn-dark btn-sm"><Pencil className="size-4" />Upravit</Link><Link href="/muj-ucet/inzeraty" className="btn btn-outline btn-sm">Moje inzeráty</Link></div>
+        </div>
+      )}
+
+      {promo && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3 pl-4" aria-label="Administrace inzerátu">
+          <span className="inline-flex items-center gap-1.5 text-sm"><ShieldCheck className="size-4 text-brand" /><b>Administrace</b> · stav: {STATUS_LABEL[promo.status]}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <PromoteSwitches id={promo.id} topUntil={promo.topUntil} highlightedUntil={promo.highlightedUntil} />
+            <Link href={`/admin/inzeraty?status=ALL&q=${promo.id}`} className="btn btn-ghost btn-sm">V administraci</Link>
+          </div>
         </div>
       )}
 

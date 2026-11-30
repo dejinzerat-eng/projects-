@@ -12,6 +12,8 @@ export const ListingsQuery = z.object({
   q: z.string().optional(),
   /** Nové inzeráty: jen vložené za posledních 1 / 7 / 30 dní (dlaždice „Nové inzeráty“), seřazené od nejnovějších. */
   dni: optionalPeriod(),
+  /** Jen propagované: `top` = topované, `zvyrazneni` = zvýrazněné, `ano` = topované nebo zvýrazněné (právě běžící). */
+  propagace: z.enum(['ano', 'top', 'zvyrazneni']).optional().catch(undefined),
   strana: z.coerce.number().int().min(1).max(10_000).catch(1).default(1),
 });
 export type ListingsQuery = z.infer<typeof ListingsQuery>;
@@ -19,17 +21,25 @@ export type ListingsQuery = z.infer<typeof ListingsQuery>;
 /**
  * Podmínky a řazení seznamu Inzeráty v administraci.
  * Bez období: nejrizikovější nahoře (fronta ke schválení). S obdobím (`dni`): nejnovější nahoře.
+ * S filtrem propagace: nejdřív ty, kterým propagace skončí nejpozději.
  * Poslední klíč řazení je vždy `id`, aby se při stránkování nic neopakovalo.
  */
 export function adminListingList(query: ListingsQuery, now = new Date()) {
-  const { status, q, dni, strana } = query;
+  const { status, q, dni, propagace, strana } = query;
   const and: Prisma.ListingWhereInput[] = [];
   if (status !== 'ALL') and.push({ status });
   if (dni) and.push({ createdAt: { gte: since(dni, now) } });
+  if (propagace === 'top') and.push({ topUntil: { gt: now } });
+  if (propagace === 'zvyrazneni') and.push({ highlightedUntil: { gt: now } });
+  if (propagace === 'ano') and.push({ OR: [{ topUntil: { gt: now } }, { highlightedUntil: { gt: now } }] });
   const text = q?.trim();
   if (text) and.push({ OR: [{ title: { contains: text, mode: 'insensitive' } }, { id: text }, { user: adminUserWhere(text) }] });
   const where: Prisma.ListingWhereInput = and.length === 0 ? {} : and.length === 1 ? and[0] : { AND: and };
-  const orderBy: Prisma.ListingOrderByWithRelationInput[] = dni
+  const orderBy: Prisma.ListingOrderByWithRelationInput[] = propagace === 'zvyrazneni'
+    ? [{ highlightedUntil: { sort: 'desc', nulls: 'last' } }, { id: 'desc' }]
+    : propagace
+    ? [{ topUntil: { sort: 'desc', nulls: 'last' } }, { highlightedUntil: { sort: 'desc', nulls: 'last' } }, { id: 'desc' }]
+    : dni
     ? [{ createdAt: 'desc' }, { id: 'desc' }]
     : [{ spamScore: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }];
   return { where, orderBy, skip: (strana - 1) * LISTINGS_PAGE_SIZE, take: LISTINGS_PAGE_SIZE };

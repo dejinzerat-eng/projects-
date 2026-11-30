@@ -70,7 +70,7 @@ export class AdminController {
     return { count: n, median: r?.median != null ? Math.round(r.median) : null, p90: r?.p90 != null ? Math.round(r.p90) : null, under60Share: n ? Number(r.under60) / n : null };
   }
 
-  /** Seznam inzerátů: ?status=&q=&dni=1|7|30 (jen nové za období, od nejnovějších)&strana= → { rows, total, page, pages }. */
+  /** Seznam inzerátů: ?status=&q=&dni=1|7|30 (jen nové za období, od nejnovějších)&propagace=ano|top|zvyrazneni&strana= → { rows, total, page, pages }. */
   @Can('listings.read')
   @Get('listings')
   async listings(@Query() raw: Record<string, string>) {
@@ -189,7 +189,19 @@ export class AdminController {
     await this.prisma.listing.update({ where: { id }, data });
     await audit(this.prisma, u, 'listing.promote', 'listing', id, { owner: l.userId, ...dto, reason: dto.reason ?? null, changes: diff(l as unknown as Record<string, unknown>, data) });
     await this.search.index(id);
-    return { ok: true };
+    const now = Date.now();
+    const top = data.topUntil === undefined ? l.topUntil : data.topUntil, hl = data.highlightedUntil === undefined ? l.highlightedUntil : data.highlightedUntil;
+    return { ok: true, topUntil: top && top.getTime() > now ? top : null, highlightedUntil: hl && hl.getTime() > now ? hl : null };
+  }
+
+  /** Stav propagace jednoho inzerátu – pro panel „Administrace“ přímo na stránce inzerátu. */
+  @Can('listings.promote')
+  @Get('listings/:id/promote')
+  async promotion(@Param('id') id: string) {
+    const l = await this.prisma.listing.findUnique({ where: { id }, select: { id: true, status: true, topUntil: true, highlightedUntil: true, bumpedAt: true } });
+    if (!l || l.status === 'DELETED') throw new NotFoundException('Inzerát neexistuje.');
+    const now = Date.now(), live = (d: Date | null) => (d && d.getTime() > now ? d : null);
+    return { id: l.id, status: l.status, topUntil: live(l.topUntil), highlightedUntil: live(l.highlightedUntil), bumpedAt: l.bumpedAt };
   }
 
   /** Auditní log s filtry (akce, kdo, cíl, období) a stránkováním podle klíče (?cursor=). */

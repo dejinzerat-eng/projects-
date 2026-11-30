@@ -7,6 +7,7 @@ import { call } from '@/lib/client';
 import { ago, listingUrl, price, STATUS_LABEL } from '@/lib/format';
 import { useAct, useReasonDialog } from './dialog';
 import { PhotoButton } from '../lightbox';
+import { PromoteSwitches } from './promote-switches';
 
 interface Row {
   id: string; slug: string; title: string; price: number | null; priceNegotiable: boolean; image: string | null; status: string; spamScore: number;
@@ -32,17 +33,17 @@ export function ModerationList({ rows, perms }: { rows: Row[]; perms: Permission
     }
     await act(() => call(`/admin/listings/${r.id}/moderate`, 'POST', { action, reason }), action === 'approve' ? 'Schváleno' : action === 'reject' ? 'Zamítnuto' : 'Smazáno');
   }
-  /** Topování / zvýraznění / posunutí se provede hned – bez dotazu na důvod (do auditu se zapíše i tak). */
-  const promote = (r: Row, body: Record<string, unknown>, ok: string) => act(() => call(`/admin/listings/${r.id}/promote`, 'POST', body), ok);
 
   const status = sp.get('status') ?? 'PENDING';
   /** Období „Vloženo“ (24 h / 7 / 30 dní) se při přepnutí stavu nebo hledání zachová. */
   const dni = sp.get('dni') ?? '';
+  const propagace = sp.get('propagace') ?? '';
+  const keep = `${dni ? `&dni=${dni}` : ''}${propagace ? `&propagace=${propagace}` : ''}`;
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-1.5">
-        {['PENDING', 'ACTIVE', 'REJECTED', 'EXPIRED', 'ALL'].map((s) => <Link key={s} href={`?status=${s}${dni ? `&dni=${dni}` : ''}`} className={`chip ${status === s ? 'chip-active' : ''}`}>{s === 'ALL' ? 'Vše' : STATUS_LABEL[s]}</Link>)}
-        <form className="w-full sm:ml-auto sm:w-auto"><input type="hidden" name="status" value={status} />{dni && <input type="hidden" name="dni" value={dni} />}<input name="q" defaultValue={sp.get('q') ?? ''} placeholder="Hledat název, ID, e-mail, IČO…" aria-label="Hledat inzeráty" className="input h-9 w-full text-sm sm:w-60" /></form>
+        {['PENDING', 'ACTIVE', 'REJECTED', 'EXPIRED', 'ALL'].map((s) => <Link key={s} href={`?status=${s}${keep}`} className={`chip ${status === s ? 'chip-active' : ''}`}>{s === 'ALL' ? 'Vše' : STATUS_LABEL[s]}</Link>)}
+        <form className="w-full sm:ml-auto sm:w-auto"><input type="hidden" name="status" value={status} />{dni && <input type="hidden" name="dni" value={dni} />}{propagace && <input type="hidden" name="propagace" value={propagace} />}<input name="q" defaultValue={sp.get('q') ?? ''} placeholder="Hledat název, ID, e-mail, IČO…" aria-label="Hledat inzeráty" className="input h-9 w-full text-sm sm:w-60" /></form>
       </div>
       {!rows.length ? <div className="card p-10 text-center text-muted">Nic k zobrazení.</div> : (
         <ul className="space-y-3">{rows.map((r) => {
@@ -71,15 +72,11 @@ export function ModerationList({ rows, perms }: { rows: Row[]; perms: Permission
               {(r.riskLabels.length > 0 || r.riskReasons.length > 0) && <p className="mt-1 text-xs text-danger">Automat: {[...r.riskReasons.filter((x) => !x.startsWith('Možný') && !x.startsWith('Znaky')), ...r.riskLabels].join(' · ')}</p>}
               {r.rejectReason && <p className="mt-1 text-xs text-danger">Důvod zamítnutí: {r.rejectReason}</p>}
             </div>
+            {canPromote && <PromoteSwitches id={r.id} topUntil={r.topUntil} highlightedUntil={r.highlightedUntil} />}
             <div className="flex flex-wrap gap-2">
               {canModerate && r.status !== 'ACTIVE' && <button onClick={() => moderate(r, 'approve')} className="btn btn-sm bg-trust text-white">Schválit</button>}
               {canModerate && r.status !== 'REJECTED' && <button onClick={() => moderate(r, 'reject')} className="btn btn-outline btn-sm">Zamítnout</button>}
               {canEdit && <button onClick={() => setEdit(r)} className="btn btn-outline btn-sm">Upravit</button>}
-              {canPromote && <button onClick={() => promote(r, { topDays: 7 }, 'Topováno na 7 dní')} className="btn btn-outline btn-sm">Topovat 7 dní</button>}
-              {canPromote && isTop && <button onClick={() => promote(r, { topDays: 0 }, 'Topování zrušeno')} className="btn btn-ghost btn-sm">Zrušit topování</button>}
-              {canPromote && <button onClick={() => promote(r, { highlightDays: 7 }, 'Zvýrazněno na 7 dní')} className="btn btn-outline btn-sm">Zvýraznit 7 dní</button>}
-              {canPromote && isHighlighted && <button onClick={() => promote(r, { highlightDays: 0 }, 'Zvýraznění zrušeno')} className="btn btn-ghost btn-sm">Zrušit zvýraznění</button>}
-              {canPromote && <button onClick={() => promote(r, { bump: true }, 'Posunuto na začátek')} className="btn btn-outline btn-sm">Posunout</button>}
               {canModerate && <button onClick={() => moderate(r, 'delete')} className="btn btn-danger btn-sm">Smazat</button>}
 
             </div>
