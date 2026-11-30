@@ -17,10 +17,12 @@ const config: NextConfig = {
     return legacyRedirects().map((r) => ({ source: r.from, destination: r.to, permanent: true }));
   },
   async rewrites() {
-    if (embeddedApi) return [{ source: '/uploads/:path*', destination: '/api/uploads/:path*' }];
+    // Veřejný XML export inzerátů: /xml/<klíč>.xml (administrace › XML export)
+    if (embeddedApi) return [{ source: '/uploads/:path*', destination: '/api/uploads/:path*' }, { source: '/xml/:file', destination: '/api/export/:file' }];
     return [
       { source: '/api/:path*', destination: `${api}/:path*` },
       { source: '/uploads/:path*', destination: `${api}/uploads/:path*` },
+      { source: '/xml/:file', destination: `${api}/export/:file` },
     ];
   },
   async headers() {
