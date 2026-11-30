@@ -17,7 +17,7 @@ export interface FeedSettings {
 export interface FeedRun { id: string; trigger: string; startedAt: string; finishedAt: string | null; status: string; items: number; created: number; updated: number; unchanged: number; removed: number; skipped: number; errors: number; message: string | null; problems: { id: string; title?: string; message: string }[] }
 export interface FeedDetail extends FeedSettings {
   id: string; lastSyncAt: string | null; lastStatus: string | null; lastMessage: string | null; nextSyncAt: string | null; currentRunId: string | null;
-  user: { id: string; email: string; name: string; companyName: string | null; companyId: string | null; companyVerifiedAt: string | null; partnerInvitedAt: string | null; status: string; claimed: boolean; invalidEmail: boolean; partnerKind: string | null; website: string | null; partnerPromoUntil: string | null };
+  user: { id: string; email: string; name: string; companyName: string | null; companyId: string | null; companyVerifiedAt: string | null; partnerInvitedAt: string | null; status: string; claimed: boolean; invalidEmail: boolean; partnerKind: string | null; website: string | null; partnerPromoUntil: string | null; phone: string | null; showPhone: boolean };
   counts: Record<string, number>; runs: FeedRun[];
 }
 interface PreviewItem {
@@ -92,11 +92,16 @@ function CompanyListing({ feed }: { feed: FeedDetail }) {
   const toast = useToast();
   const [kind, setKind] = useState(feed.user.partnerKind ?? '');
   const [web, setWeb] = useState(feed.user.website ?? '');
+  const [phone, setPhone] = useState(feed.user.phone ?? '');
+  const [hidePhone, setHidePhone] = useState(!feed.user.showPhone);
   const [busy, setBusy] = useState(false);
-  const dirty = kind !== (feed.user.partnerKind ?? '') || web !== (feed.user.website ?? '');
+  const dirty = kind !== (feed.user.partnerKind ?? '') || web !== (feed.user.website ?? '') || phone !== (feed.user.phone ?? '') || hidePhone !== !feed.user.showPhone;
   const save = async () => {
     setBusy(true);
-    try { await call(`/admin/feeds/${feed.id}/company`, 'PATCH', { partnerKind: kind || null, website: web.trim() || null }); toast('Uloženo'); router.refresh(); } catch (e) { toast((e as Error).message, 'error'); }
+    try {
+      await call(`/admin/feeds/${feed.id}/company`, 'PATCH', { partnerKind: kind || null, website: web.trim() || null, phone: phone.trim() || null, showPhone: !!phone.trim() && !hidePhone });
+      toast('Uloženo'); router.refresh();
+    } catch (e) { toast((e as Error).message, 'error'); }
     setBusy(false);
   };
   const k = kind && PARTNER_KINDS[kind as keyof typeof PARTNER_KINDS];
@@ -105,6 +110,8 @@ function CompanyListing({ feed }: { feed: FeedDetail }) {
       <div className="grid gap-3 sm:grid-cols-2">
         <div><label className="label" htmlFor="pc-kind">Veřejný seznam firem</label><KindSelect id="pc-kind" value={kind} onChange={setKind} /></div>
         <div><label className="label" htmlFor="pc-web">Web firmy (na profilu, nepovinné)</label><input id="pc-web" className="input" inputMode="url" placeholder="www.partner.cz" value={web} onChange={(e) => setWeb(e.target.value)} /></div>
+        <div><label className="label" htmlFor="pc-phone">Telefon firmy</label><input id="pc-phone" className="input" type="tel" placeholder="777 123 456" value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
+        <label className="flex items-start gap-3 text-sm sm:pt-7"><input type="checkbox" className="mt-0.5 size-5 shrink-0" checked={hidePhone || !phone.trim()} disabled={!phone.trim()} onChange={(e) => setHidePhone(e.target.checked)} /><span><span className="font-medium">Neukazovat telefon</span><span className="block text-muted">Jinak ho zákazníci uvidí u nabídek a v profilu firmy.</span></span></label>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button className="btn btn-outline btn-sm" onClick={save} disabled={busy || !dirty}>{busy ? 'Ukládám…' : 'Uložit'}</button>
@@ -122,7 +129,7 @@ export function NewPartner({ meta }: { meta: FeedMeta }) {
   const toast = useToast();
   const [v, setV] = useState<FeedSettings>(EMPTY_SETTINGS);
   const [mode, setMode] = useState<'new' | 'existing'>('new');
-  const [acc, setAcc] = useState({ email: '', companyName: '', companyId: '', phone: '', partnerKind: '', website: '' });
+  const [acc, setAcc] = useState({ email: '', companyName: '', companyId: '', phone: '', hidePhone: false, partnerKind: '', website: '' });
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
 
@@ -130,7 +137,7 @@ export function NewPartner({ meta }: { meta: FeedMeta }) {
     setBusy(true);
     try {
       const extra = { partnerKind: acc.partnerKind || null, website: acc.website || null };
-      const account = mode === 'existing' ? { mode, email: acc.email, ...extra } : { mode, email: acc.email, companyName: acc.companyName || v.name, companyId: acc.companyId || undefined, phone: acc.phone || undefined, ...extra };
+      const account = mode === 'existing' ? { mode, email: acc.email, ...extra } : { mode, email: acc.email, companyName: acc.companyName || v.name, companyId: acc.companyId || undefined, phone: acc.phone || undefined, showPhone: !!acc.phone && !acc.hidePhone, ...extra };
       const r = await call<{ id: string }>('/admin/feeds', 'POST', { ...settingsBody(v), account });
       toast('Partner založen');
       router.push(`/admin/partneri/${r.id}`);
@@ -155,6 +162,7 @@ export function NewPartner({ meta }: { meta: FeedMeta }) {
             <div><label className="label" htmlFor="pa-company">Název firmy</label><input id="pa-company" className="input" value={acc.companyName} placeholder={v.name || 'Autobazar Novák s.r.o.'} onChange={(e) => setAcc({ ...acc, companyName: e.target.value })} /></div>
             <div><label className="label" htmlFor="pa-ico">IČO (nepovinné)</label><input id="pa-ico" className="input" inputMode="numeric" maxLength={10} value={acc.companyId} onChange={(e) => setAcc({ ...acc, companyId: e.target.value })} /></div>
             <div><label className="label" htmlFor="pa-phone">Telefon (nepovinné)</label><input id="pa-phone" className="input" type="tel" value={acc.phone} onChange={(e) => setAcc({ ...acc, phone: e.target.value })} /></div>
+            <label className="flex items-start gap-3 text-sm sm:pt-7"><input type="checkbox" className="mt-0.5 size-5 shrink-0" checked={acc.hidePhone} onChange={(e) => setAcc({ ...acc, hidePhone: e.target.checked })} /><span><span className="font-medium">Neukazovat telefon</span><span className="block text-muted">Jinak ho zákazníci uvidí u nabídek a v profilu firmy.</span></span></label>
           </>}
           <div><label className="label" htmlFor="pa-kind">Veřejný seznam firem</label><KindSelect id="pa-kind" value={acc.partnerKind} onChange={(k) => setAcc({ ...acc, partnerKind: k })} /></div>
           <div><label className="label" htmlFor="pa-web">Web firmy (nepovinné)</label><input id="pa-web" className="input" inputMode="url" placeholder="www.partner.cz" value={acc.website} onChange={(e) => setAcc({ ...acc, website: e.target.value })} /></div>

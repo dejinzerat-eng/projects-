@@ -10,7 +10,7 @@ import { useToast } from '../toast';
 
 /** Přihlášky autobazarů a realitních kanceláří (veřejný formulář) – schválení založí partnera s XML importem. docs/PRIHLASKA-PARTNERU.md */
 export interface Application {
-  id: string; ref: string; kind: string; companyName: string; companyId: string; contactName: string; email: string; phone: string; website: string | null;
+  id: string; ref: string; kind: string; companyName: string; companyId: string; contactName: string; email: string; phone: string; showPhone: boolean; website: string | null;
   feedUrl: string | null; noFeed: boolean; city: string | null; listingCount: number | null; note: string | null; status: string; createdAt: string; updatedAt: string;
   decidedAt: string | null; decisionNote: string | null; feed: { id: string; name: string } | null; account: { id: string; status: string } | null;
 }
@@ -63,7 +63,7 @@ export function PartnerApplications({ data, highlight, mailReady }: { data: Appl
                 <dl className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
                   <div><dt className="inline text-muted">IČO: </dt><dd className="inline tabular-nums">{a.companyId}</dd>{' · '}<a className="text-muted hover:underline" href={`https://ares.gov.cz/ekonomicke-subjekty?ico=${a.companyId}`} target="_blank" rel="noopener noreferrer">ARES</a></div>
                   <div><dt className="inline text-muted">Kontakt: </dt><dd className="inline">{a.contactName}</dd></div>
-                  <div className="flex flex-wrap gap-x-3"><a href={`mailto:${a.email}`} className="inline-flex items-center gap-1 hover:underline"><Mail className="size-3.5" />{a.email}</a><a href={`tel:${a.phone}`} className="inline-flex items-center gap-1 hover:underline"><Phone className="size-3.5" />{a.phone}</a></div>
+                  <div className="flex flex-wrap gap-x-3"><a href={`mailto:${a.email}`} className="inline-flex items-center gap-1 hover:underline"><Mail className="size-3.5" />{a.email}</a><a href={`tel:${a.phone}`} className="inline-flex items-center gap-1 hover:underline"><Phone className="size-3.5" />{a.phone}</a>{!a.showPhone && <span className="text-muted">(na webu neukazovat)</span>}</div>
                   <div><dt className="inline text-muted">Místo: </dt><dd className="inline">{a.city ?? '–'}{a.listingCount != null ? ` · cca ${a.listingCount} nabídek` : ''}</dd></div>
                   <div className="sm:col-span-2"><dt className="inline text-muted">XML feed: </dt><dd className="inline break-all">{a.noFeed ? <span className="font-medium text-danger">zatím nemá – zavolat a domluvit</span> : <a href={a.feedUrl!} target="_blank" rel="noopener noreferrer" className="hover:underline">{a.feedUrl}</a>}</dd></div>
                   {a.website && <div className="sm:col-span-2"><dt className="inline text-muted">Web: </dt><dd className="inline"><a href={a.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline">{host(a.website)}<ExternalLink className="size-3" /></a></dd></div>}
@@ -111,7 +111,7 @@ function ApproveDialog({ a, mailReady, promo, onClose }: { a: Application; mailR
   const router = useRouter();
   const toast = useToast();
   const promoLeft = promo?.left ?? 0;
-  const [v, setV] = useState({ name: a.companyName, url: a.feedUrl ?? '', format: 'auto', defaultCity: a.city ?? '', requireApproval: true, notify: true, promo: promoLeft > 0 });
+  const [v, setV] = useState({ name: a.companyName, url: a.feedUrl ?? '', format: 'auto', defaultCity: a.city ?? '', requireApproval: true, notify: true, promo: promoLeft > 0, hidePhone: !a.showPhone });
   const [check, setCheck] = useState<FeedCheck | null>(null);
   const [busy, setBusy] = useState<'' | 'check' | 'save'>('');
 
@@ -123,7 +123,7 @@ function ApproveDialog({ a, mailReady, promo, onClose }: { a: Application; mailR
   const approve = async () => {
     setBusy('save');
     try {
-      const r = await call<{ feedId: string; newAccount: boolean; mailed: boolean; promoUntil: string | null }>(`/admin/partner-applications/${a.id}/approve`, 'POST', { ...v, defaultCity: v.defaultCity.trim() || null });
+      const r = await call<{ feedId: string; newAccount: boolean; mailed: boolean; promoUntil: string | null }>(`/admin/partner-applications/${a.id}/approve`, 'POST', { ...v, hidePhone: undefined, showPhone: !v.hidePhone, defaultCity: v.defaultCity.trim() || null });
       toast(`Partner založen${r.newAccount ? ' i s novým firemním účtem' : ''}${r.promoUntil ? `, akce zdarma do ${new Date(r.promoUntil).toLocaleDateString('cs-CZ')}` : ''}${r.mailed ? ', firmě odešel e-mail' : ''}. Teď spusťte první synchronizaci.`);
       router.push(`/admin/partneri/${r.feedId}`);
     } catch (e) { toast((e as Error).message, 'error'); setBusy(''); }
@@ -149,6 +149,7 @@ function ApproveDialog({ a, mailReady, promo, onClose }: { a: Application; mailR
           <div><label className="label" htmlFor="ap-city">Místo, když ho nabídka neuvádí</label><input id="ap-city" className="input" value={v.defaultCity} maxLength={80} onChange={(e) => setV({ ...v, defaultCity: e.target.value })} /></div>
         </div>
         <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-0.5 size-5" checked={v.requireApproval} onChange={(e) => setV({ ...v, requireApproval: e.target.checked })} /><span><span className="font-medium">Nové nabídky schvalovat ručně</span><span className="block text-muted">Doporučeno u nového partnera.</span></span></label>
+        <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-0.5 size-5 shrink-0" checked={v.hidePhone} onChange={(e) => setV({ ...v, hidePhone: e.target.checked })} /><span><span className="font-medium">Neukazovat telefon {a.phone}</span><span className="block text-muted">{a.showPhone ? 'Firma chce telefon u nabídek a v profilu ukazovat.' : 'Firma v přihlášce zaškrtla „Neukazovat telefon“.'} Změnit to jde i později v detailu partnera.</span></span></label>
         <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-0.5 size-5 shrink-0" checked={v.promo} disabled={!promoLeft} onChange={(e) => setV({ ...v, promo: e.target.checked })} /><span><span className="font-medium">Zařadit do akce: {(PARTNER_KINDS as Record<string, { promo: string }>)[a.kind]?.promo}</span><span className="block text-muted">{promoLeft ? `Volná místa: ${promoLeft} z ${promo!.limit}. Firma dostane zdarma na ${promo!.years} roky (zapíše se k účtu; pokud ji už má, nic se nezmění).` : 'Všechna místa v akci jsou obsazená.'}</span></span></label>
         <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-0.5 size-5" checked={v.notify && mailReady} disabled={!mailReady} onChange={(e) => setV({ ...v, notify: e.target.checked })} /><span><span className="font-medium">Poslat firmě e-mail o schválení</span><span className="block text-muted">{mailReady ? 'S odkazem na nastavení hesla k firemnímu účtu (platí 14 dní).' : 'Odesílání e-mailů zatím není nastavené.'}</span></span></label>
         {check && (

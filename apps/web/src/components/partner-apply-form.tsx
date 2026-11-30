@@ -15,6 +15,7 @@ export function PartnerApplyForm({ kind, captchaSiteKey, email = '' }: { kind: P
   const [f, setF] = useState<Record<Field, string>>({ companyName: '', companyId: '', contactName: '', email, phone: '', website: '', feedUrl: '', city: '', listingCount: '', note: '' });
   const [noFeed, setNoFeed] = useState(false);
   const [consent, setConsent] = useState(false);
+  const [hidePhone, setHidePhone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<Receipt | null>(null);
@@ -28,7 +29,7 @@ export function PartnerApplyForm({ kind, captchaSiteKey, email = '' }: { kind: P
       const captcha = (form.get('cf-turnstile-response') as string | null) ?? undefined;
       const count = Number(f.listingCount.replace(/\D/g, ''));
       setDone(await call<Receipt>('/partner-applications', 'POST', {
-        kind, ...f, listingCount: f.listingCount.trim() && Number.isFinite(count) ? count : null, noFeed, consent, captcha, fax: (form.get('fax') as string) || undefined,
+        kind, ...f, listingCount: f.listingCount.trim() && Number.isFinite(count) ? count : null, noFeed, hidePhone, consent, captcha, fax: (form.get('fax') as string) || undefined,
       }));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
@@ -98,9 +99,16 @@ export function PartnerApplyForm({ kind, captchaSiteKey, email = '' }: { kind: P
           <div>
             <label className="label" htmlFor="pa-phone">Telefon</label>
             <input id="pa-phone" type="tel" required autoComplete="tel" className="input" placeholder="777 123 456" value={f.phone} onChange={set('phone')} />
-            <p className="mt-1.5 text-xs text-muted">Na webu se nezobrazí, jen pro domluvu s vámi.</p>
+            <p className="mt-1.5 text-xs text-muted">Zákazníci ho uvidí u vašich nabídek a v profilu firmy.</p>
           </div>
         </div>
+        <label className="flex items-start gap-3">
+          <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]" checked={hidePhone} onChange={(e) => setHidePhone(e.target.checked)} />
+          <span>
+            <span className="font-semibold">Neukazovat telefon</span>
+            <span className="mt-0.5 block text-sm text-muted">Zákazníci vám napíšou přes zprávy na DEJINZERAT.cz, telefon použijeme jen pro domluvu s vámi.</span>
+          </span>
+        </label>
       </fieldset>
 
       <hr className="border-line" />

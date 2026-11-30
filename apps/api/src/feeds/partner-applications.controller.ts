@@ -28,6 +28,8 @@ const ApproveDto = z.object({
   notify: z.boolean().default(true),
   /** Zaváděcí akce (prvních 10 firem na 2 roky zdarma), pokud jsou volná místa */
   promo: z.boolean().default(true),
+  /** Ukazovat telefon firmy zákazníkům; bez hodnoty platí volba firmy z přihlášky („Neukazovat telefon“) */
+  showPhone: z.boolean().optional(),
 });
 const RejectDto = z.object({ reason: z.string().trim().max(500).optional().transform((v) => v || null), notify: z.boolean().default(false) });
 
@@ -158,7 +160,7 @@ export class PartnerApplicationsController {
     const exists = await this.prisma.user.findUnique({ where: { email: app.email }, select: { id: true } });
     const { userId, created } = await ensurePartnerAccount(this.prisma, u.id, {
       mode: exists ? 'existing' : 'new', email: app.email, companyName: app.companyName, companyId: app.companyId, phone: app.phone,
-      city: app.city || dto.defaultCity, website: app.website, partnerKind: app.kind,
+      city: app.city || dto.defaultCity, website: app.website, partnerKind: app.kind, showPhone: dto.showPhone ?? app.showPhone,
     });
     const feed = await this.prisma.partnerFeed.create({
       data: { name: dto.name, url: dto.url, format: dto.format, defaultCity: dto.defaultCity || app.city || null, requireApproval: dto.requireApproval, userId },

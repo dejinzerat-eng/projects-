@@ -32,6 +32,8 @@ export const ApplyDto = z.object({
     if (!p) ctx.addIssue({ code: 'custom', message: 'Zadejte telefon (9 číslic, případně s +420).' });
     return p ?? '';
   }),
+  /** „Neukazovat telefon“ – telefon pak slouží jen pro domluvu se správcem, zákazníci ho neuvidí */
+  hidePhone: z.boolean().default(false),
   website: z.string().trim().max(300).optional().transform((v, ctx) => {
     if (!v) return null;
     const w = normalizeWebsite(v);
@@ -57,7 +59,7 @@ export type ApplyInput = z.infer<typeof ApplyDto>;
 /** Data přihlášky k uložení (bez CAPTCHA a pasti); bez feedu se odkaz neukládá. */
 export function applicationData(d: ApplyInput, now = new Date()) {
   return {
-    kind: d.kind, companyName: d.companyName, companyId: d.companyId, contactName: d.contactName, email: d.email, phone: d.phone,
+    kind: d.kind, companyName: d.companyName, companyId: d.companyId, contactName: d.contactName, email: d.email, phone: d.phone, showPhone: !d.hidePhone,
     website: d.website, feedUrl: d.noFeed ? null : d.feedUrl, noFeed: d.noFeed, city: d.city, listingCount: d.listingCount, note: d.note, consentAt: now,
   };
 }
@@ -73,7 +75,7 @@ export function makeApplicationRef(now = new Date(), rnd: (max: number) => numbe
 export const STATUS_KEYS = ['NEW', 'APPROVED', 'REJECTED'] as const;
 export type ApplicationStatus = (typeof STATUS_KEYS)[number];
 
-interface MailApp { ref: string; kind: string; companyName: string; companyId: string; contactName: string; email: string; phone: string; website: string | null; feedUrl: string | null; noFeed: boolean; city: string | null; listingCount: number | null; note: string | null }
+interface MailApp { ref: string; kind: string; companyName: string; companyId: string; contactName: string; email: string; phone: string; showPhone?: boolean; website: string | null; feedUrl: string | null; noFeed: boolean; city: string | null; listingCount: number | null; note: string | null }
 const kindLabel = (k: string) => (PARTNER_KINDS as Record<string, { label: string }>)[k]?.label ?? k;
 const link = (u: string) => `<a href="${esc(u)}">${esc(u)}</a>`;
 
@@ -93,6 +95,7 @@ export function applicantMail(a: MailApp, updated: boolean) {
 export function adminMail(a: MailApp, adminUrl: string, updated: boolean) {
   const rows: [string, string][] = [
     ['Typ', kindLabel(a.kind)], ['Firma', `${esc(a.companyName)} (IČO ${esc(a.companyId)})`], ['Kontakt', `${esc(a.contactName)}, ${esc(a.email)}, ${esc(a.phone)}`],
+    ['Telefon na webu', a.showPhone === false ? 'neukazovat (jen pro domluvu)' : 'ukazovat zákazníkům'],
     ['Web', a.website ? link(a.website) : '–'], ['XML feed', a.noFeed ? 'zatím nemá – ozvat se' : link(a.feedUrl!)], ['Místo', a.city ? esc(a.city) : '–'],
     ['Počet nabídek', a.listingCount != null ? String(a.listingCount) : '–'], ['Poznámka', a.note ? esc(a.note).replace(/\n/g, '<br>') : '–'],
   ];

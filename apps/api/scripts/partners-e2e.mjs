@@ -138,6 +138,7 @@ try {
     autoApp = await prisma.partnerApplication.findUnique({ where: { ref: r.body.ref } });
     assert.equal(autoApp.email, AUTO_EMAIL);
     assert.equal(autoApp.phone, '+420777123456');
+    assert.equal(autoApp.showPhone, true, 'telefon se ve výchozím stavu ukazuje');
     assert.equal(autoApp.website, 'https://www.autobazar-e2e.cz');
     assert.equal(autoApp.status, 'NEW');
     assert.ok(autoApp.consentAt);
@@ -162,9 +163,12 @@ try {
   });
 
   await check('realitka bez XML feedu („ozvěte se mi“)', async () => {
-    const r = await call('/partner-applications', 'POST', application({ kind: 'REALITY', email: RK_EMAIL, companyName: 'Reality E2E s.r.o.', feedUrl: '', noFeed: true, website: '' }));
+    const before = mails.length;
+    const r = await call('/partner-applications', 'POST', application({ kind: 'REALITY', email: RK_EMAIL, companyName: 'Reality E2E s.r.o.', feedUrl: '', noFeed: true, website: '', phone: '603 111 222', hidePhone: true }));
     assert.equal(r.status, 201, JSON.stringify(r.body));
     rkApp = await prisma.partnerApplication.findUnique({ where: { ref: r.body.ref } });
+    assert.equal(rkApp.showPhone, false, '„Neukazovat telefon“');
+    assert.match(mails.slice(before).find((m) => m.to === NOTIFY).html, /Telefon na webu<\/td><td>neukazovat/);
     assert.equal(rkApp.kind, 'REALITY');
     assert.equal(rkApp.feedUrl, null);
     assert.equal(rkApp.noFeed, true);
@@ -233,6 +237,8 @@ try {
     assert.equal(u.partnerKind, 'AUTO');
     assert.equal(u.website, 'https://www.autobazar-e2e.cz');
     assert.equal(u.passwordHash, null);
+    assert.equal(u.phone, '+420777123456');
+    assert.equal(u.showPhone, true, 'telefon z přihlášky se zákazníkům ukazuje');
     assert.ok(u.partnerInvitedAt);
     // akce: firma je mezi prvními 10 → zdarma na 2 roky
     assert.ok(u.partnerPromoUntil, 'akce zapsaná k účtu');
@@ -295,6 +301,50 @@ try {
     assert.equal((await call(`/users/${userId}/listings?page=0`, 'GET', undefined, { anonymous: true })).status, 400);
   });
 
+  await check('telefon firmy: tlačítko u inzerátu i v profilu, skrytí v administraci', async () => {
+    const listing = await prisma.listing.findFirst({ where: { userId, status: 'ACTIVE' }, select: { id: true } });
+    let d = await call(`/listings/${listing.id}`, 'GET', undefined, { anonymous: true });
+    assert.equal(d.body.seller.hasPhone, true, 'u inzerátu je „Zobrazit telefon“');
+    assert.equal((await call(`/listings/${listing.id}/phone`)).body.phone, '+420777123456');
+    let p = await call(`/users/${userId}`, 'GET', undefined, { anonymous: true });
+    assert.equal(p.body.hasPhone, true, 'v profilu firmy je „Zobrazit telefon“');
+    assert.equal(JSON.stringify(p.body).includes('777123456'), false, 'číslo samo v profilu není (jen po kliknutí)');
+    assert.equal((await call(`/users/${userId}/phone`, 'GET', undefined, { anonymous: true })).status, 401, 'jen pro přihlášené');
+    assert.equal((await call(`/users/${userId}/phone`)).body.phone, '+420777123456');
+    // detail partnera ukazuje telefon a volbu
+    assert.equal((await call(`/admin/feeds/${feedId}`)).body.user.showPhone, true);
+    // „Neukazovat telefon“ v detailu partnera
+    let r = await call(`/admin/feeds/${feedId}/company`, 'PATCH', { phone: '777 123 456', showPhone: false });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    p = await call(`/users/${userId}`, 'GET', undefined, { anonymous: true });
+    assert.equal(p.body.hasPhone, false);
+    assert.equal((await call(`/users/${userId}/phone`)).status, 404);
+    d = await call(`/listings/${listing.id}`, 'GET', undefined, { anonymous: true });
+    assert.equal(d.body.seller.hasPhone, false);
+    assert.equal((await call(`/listings/${listing.id}/phone`)).status, 404);
+    // změna čísla a zase zobrazit; neplatné číslo nebo zobrazení bez čísla = chyba
+    assert.equal((await call(`/admin/feeds/${feedId}/company`, 'PATCH', { phone: '123' })).status, 400);
+    r = await call(`/admin/feeds/${feedId}/company`, 'PATCH', { phone: '+420 608 000 111', showPhone: true });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.equal((await call(`/users/${userId}/phone`)).body.phone, '+420608000111');
+    let u = await prisma.user.findUnique({ where: { id: userId } });
+    assert.equal(u.showPhone, true);
+    // jen web (bez telefonu) → telefon zůstane
+    await call(`/admin/feeds/${feedId}/company`, 'PATCH', { website: 'www.autobazar-e2e.cz' });
+    u = await prisma.user.findUnique({ where: { id: userId } });
+    assert.equal(u.phone, '+420608000111');
+    assert.equal(u.showPhone, true);
+    // smazat telefon → tlačítko zmizí; zobrazit bez čísla nejde
+    await call(`/admin/feeds/${feedId}/company`, 'PATCH', { phone: null });
+    assert.equal((await call(`/users/${userId}`, 'GET', undefined, { anonymous: true })).body.hasPhone, false);
+    assert.equal((await call(`/admin/feeds/${feedId}/company`, 'PATCH', { showPhone: true })).status, 400);
+    await call(`/admin/feeds/${feedId}/company`, 'PATCH', { phone: '777 123 456', showPhone: true });
+    assert.equal((await call(`/users/${userId}`, 'GET', undefined, { anonymous: true })).body.hasPhone, true);
+    // soukromá osoba tlačítko v profilu nemá
+    const priv = await prisma.user.findFirst({ where: { isBusiness: false, phone: { not: null }, showPhone: true, status: 'ACTIVE' }, select: { id: true } });
+    if (priv) assert.equal((await call(`/users/${priv.id}/phone`)).status, 404);
+  });
+
   await check('administrace partnera: změna seznamu firem a webu', async () => {
     let r = await call(`/admin/feeds/${feedId}/company`, 'PATCH', { website: 'nesmysl' });
     assert.equal(r.status, 400);
@@ -336,6 +386,8 @@ try {
     const u = await prisma.user.findUnique({ where: { id: existing.id } });
     assert.equal(u.partnerKind, 'REALITY');
     assert.equal(u.website, null);
+    assert.equal(u.phone, '+420603111222', 'účet bez telefonu dostane číslo z přihlášky');
+    assert.equal(u.showPhone, false, 'firma zaškrtla „Neukazovat telefon“');
     assert.equal(u.partnerPromoUntil, null, 'správce akci nezaškrtl');
     assert.equal(r.body.promoUntil, null);
   });

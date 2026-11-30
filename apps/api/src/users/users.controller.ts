@@ -20,7 +20,8 @@ import { aresWebUrl, isValidIco } from './ico';
 import { trustScore } from './trust';
 import { keepsPhoneConsent } from './phone-consent';
 import { applyContactPhone, applyEmailVisibility, PHONE_FORMAT_ERROR } from './phone-contact';
-import { phoneRequiresVerification } from './phone-privacy';
+import { phoneRequiresVerification, sellerSharesPhone } from './phone-privacy';
+import { RedisService } from '../common/redis.service';
 import { unreadCounts } from './unread';
 
 const ProfileDto = z.object({
@@ -48,7 +49,7 @@ const HISTORY_PAGE = 12;
 @Controller()
 export class UsersController {
   private log = new Logger('Users');
-  constructor(private prisma: PrismaService, private search: SearchService, private auth: AuthService, private storage: StorageService, private sms: SmsService) {}
+  constructor(private prisma: PrismaService, private search: SearchService, private auth: AuthService, private storage: StorageService, private sms: SmsService, private redis: RedisService) {}
 
   @Get('cities')
   cities() { return CITIES.map((c) => ({ name: c.name, region: c.region, zip: c.zip })); }
@@ -56,7 +57,7 @@ export class UsersController {
   @Auth('optional')
   @Get('users/:id')
   async profile(@Param('id') id: string, @CurrentUser() viewer?: AuthUser) {
-    const u = await this.prisma.user.findUnique({ where: { id }, select: { id: true, name: true, avatarUrl: true, bio: true, city: true, createdAt: true, lastSeenAt: true, phoneVerifiedAt: true, emailVerifiedAt: true, isBusiness: true, companyName: true, companyId: true, companyAddress: true, vatId: true, companyVerifiedAt: true, status: true, partnerKind: true, website: true } });
+    const u = await this.prisma.user.findUnique({ where: { id }, select: { id: true, name: true, avatarUrl: true, bio: true, city: true, createdAt: true, lastSeenAt: true, phoneVerifiedAt: true, emailVerifiedAt: true, isBusiness: true, companyName: true, companyId: true, companyAddress: true, vatId: true, companyVerifiedAt: true, status: true, partnerKind: true, website: true, phone: true, showPhone: true } });
     if (!u || u.status === 'BLOCKED') throw new NotFoundException('Uživatel neexistuje.');
     const [listings, rating, dist, reviews, sold, followers, following, history] = await Promise.all([
       this.activePage(id, 1),
@@ -77,6 +78,8 @@ export class UsersController {
       id: u.id, name: u.name, avatarUrl: u.avatarUrl, bio: u.bio, city: u.city, createdAt: u.createdAt, lastSeenAt: u.lastSeenAt, isBusiness: u.isBusiness,
       // Autobazar / realitní kancelář schválená správcem (docs/PRIHLASKA-PARTNERU.md)
       partnerKind: u.isBusiness ? u.partnerKind : null, website: u.isBusiness ? u.website : null,
+      // Firma (autobazar, RK…) může mít v profilu tlačítko „Zobrazit telefon“ – jen když telefon sama nezakázala
+      hasPhone: u.isBusiness && sellerSharesPhone(u),
       // Neověřený název firmy nezveřejňujeme (ochrana před vydáváním se za cizí firmu)
       companyName: companyVerified ? u.companyName : null,
       company: u.isBusiness ? (companyVerified
@@ -89,6 +92,20 @@ export class UsersController {
       listings: listings.items, listingsTotal: listings.total, listingsPages: listings.pages,
       history,
     };
+  }
+
+  /**
+   * Telefon firmy z profilu (tlačítko „Zobrazit telefon“). Stejná pravidla jako u inzerátu: jen přihlášený,
+   * jen když ho firma zveřejnila, bez blokace mezi uživateli a se společným denním limitem 50 zobrazení.
+   */
+  @Auth()
+  @Get('users/:id/phone')
+  async revealPhone(@Param('id') id: string, @CurrentUser() viewer: AuthUser) {
+    const u = await this.prisma.user.findUnique({ where: { id }, select: { isBusiness: true, phone: true, phoneVerifiedAt: true, showPhone: true, status: true } });
+    const blocked = !!u && id !== viewer.id && (await this.prisma.block.count({ where: { OR: [{ blockerId: id, blockedId: viewer.id }, { blockerId: viewer.id, blockedId: id }] } })) > 0;
+    if (!u?.phone || !u.isBusiness || !sellerSharesPhone(u) || blocked) throw new NotFoundException('Firma telefon nezveřejnila.');
+    if ((await this.redis.incr(`phone:${viewer.id}`, 86400)) > 50) throw new BadRequestException('Denní limit zobrazení telefonu vyčerpán.');
+    return { phone: u.phone };
   }
 
   /** Historie nabídek na veřejném profilu (stránkovaná) */

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { normalizeWebsite, partnerKindForCategory, PARTNER_KINDS } from '@dej/shared';
+import { partnerPhoneUpdate } from './partner-account';
 import { adminMail, applicantMail, applicationData, ApplyDto, makeApplicationRef, rejectedMail } from './partner-apply';
 
 const valid = {
@@ -65,6 +66,30 @@ describe('přihláška autobazaru / realitní kanceláře', () => {
     assert.ok(admin.html.includes('/admin/partneri?zadost=1'));
     assert.match(rejectedMail(a, 'Feed <nejde>').html, /Feed &lt;nejde&gt;/);
     assert.ok(!rejectedMail(a, null).html.includes('Důvod'));
+  });
+});
+
+describe('telefon firmy', () => {
+  it('přihláška: telefon se ukazuje, pokud firma nezaškrtne „Neukazovat telefon“', () => {
+    assert.equal(applicationData(ApplyDto.parse(valid)).showPhone, true);
+    assert.equal(applicationData(ApplyDto.parse({ ...valid, hidePhone: true })).showPhone, false);
+    const a = { ...applicationData(ApplyDto.parse({ ...valid, hidePhone: true })), ref: 'SP-2026-ABCDEF' };
+    assert.match(adminMail(a, 'https://x.cz', false).html, /Telefon na webu<\/td><td>neukazovat/);
+    assert.match(adminMail({ ...a, showPhone: true }, 'https://x.cz', false).html, /Telefon na webu<\/td><td>ukazovat zákazníkům/);
+  });
+
+  it('co se při schválení zapíše do účtu', () => {
+    // nový účet / účet bez telefonu: číslo z přihlášky a volba firmy
+    assert.deepEqual(partnerPhoneUpdate(null, '777 123 456', true), { phone: '+420777123456', showPhone: true });
+    assert.deepEqual(partnerPhoneUpdate({ phone: null, showPhone: false }, '777123456', false), { phone: '+420777123456', showPhone: false });
+    // stejné číslo (i v jiném zápisu): platí volba z přihlášky
+    assert.deepEqual(partnerPhoneUpdate({ phone: '+420777123456', showPhone: false }, '777 123 456', true), { showPhone: true });
+    assert.equal(partnerPhoneUpdate({ phone: '+420777123456', showPhone: true }, '777 123 456', true), null);
+    // jiné číslo v účtu: nesahat, firma si ho nastavila sama
+    assert.equal(partnerPhoneUpdate({ phone: '+420603111222', showPhone: false }, '777 123 456', true), null);
+    // bez čísla nebo s neplatným číslem nic
+    assert.equal(partnerPhoneUpdate(null, '', true), null);
+    assert.equal(partnerPhoneUpdate(null, '123', true), null);
   });
 });
 
