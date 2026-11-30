@@ -34,4 +34,14 @@ describe('seznam inzerátů v administraci', () => {
     assert.ok('OR' in w.AND[1]);
     assert.equal(a.skip, LISTINGS_PAGE_SIZE);
   });
+  it('filtr propagace: topované, zvýrazněné nebo obojí – jen právě běžící', () => {
+    assert.deepEqual(list({ status: 'ALL', propagace: 'top' }).where, { topUntil: { gt: now } });
+    assert.deepEqual(list({ status: 'ALL', propagace: 'zvyrazneni' }).where, { highlightedUntil: { gt: now } });
+    assert.deepEqual(list({ status: 'ACTIVE', propagace: 'ano' }).where, { AND: [{ status: 'ACTIVE' }, { OR: [{ topUntil: { gt: now } }, { highlightedUntil: { gt: now } }] }] });
+    assert.deepEqual(list({ status: 'ALL', propagace: 'top' }).orderBy[0], { topUntil: { sort: 'desc', nulls: 'last' } });
+    assert.deepEqual(list({ status: 'ALL', propagace: 'zvyrazneni' }).orderBy[0], { highlightedUntil: { sort: 'desc', nulls: 'last' } });
+  });
+  it('neplatná propagace se ignoruje', () => {
+    assert.deepEqual(list({ status: 'ACTIVE', propagace: 'xyz' }).where, { status: 'ACTIVE' });
+  });
 });
