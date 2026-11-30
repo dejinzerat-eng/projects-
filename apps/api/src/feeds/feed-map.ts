@@ -302,7 +302,9 @@ export function suggestCategory(text: string, cats: CatRef[], hints: { offer?: '
   const segments = text.split(/\s*(?:\||>|›|»|\/|;|\\)\s*/).map(nk).filter(Boolean);
   // 1) přesná shoda názvu podkategorie (od nejkonkrétnější části)
   for (const seg of [...segments].reverse()) {
-    const hit = cats.find((c) => nk(c.name) === seg || c.slug.replace(/-/g, ' ') === seg);
+    const hits = cats.filter((c) => nk(c.name) === seg || c.slug.replace(/-/g, ' ') === seg);
+    // stejný název pod více hlavními kategoriemi (např. „Příslušenství“) → ta, jejíž hlavní kategorie je ve feedu také uvedená
+    const hit = hits.find((c) => segments.includes(nk(c.parentName))) ?? hits[0];
     if (hit) return rent(hit);
   }
   // 2) klíčová slova (autobazary, reality)

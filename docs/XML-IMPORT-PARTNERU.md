@@ -5,6 +5,7 @@ přenášejí z XML feedu, který už většinou mají (pro Heureku, Zboží.cz,
 realitního softwaru). Web se tak legálně plní skutečnými nabídkami a partner získá zákazníky a odkaz na svůj web.
 
 Kód: `apps/api/src/feeds` (čtení feedu, převod, synchronizace), administrace `apps/web/src/app/admin/partneri`.
+Opačný směr (naše inzeráty jako feed ke stažení pro partnery a srovnávače) popisuje [XML-EXPORT.md](XML-EXPORT.md).
 
 ## Jak přidat partnera (administrace)
 

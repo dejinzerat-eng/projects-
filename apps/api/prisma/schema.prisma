@@ -639,6 +639,37 @@ model PartnerFeedRun {
   @@index([feedId, startedAt])
 }
 
+/// XML export inzerátů (feed ke stažení pro partnery, srovnávače a agregátory). Spravuje se v administraci › XML export.
+/// Veřejná adresa: /xml/<token>.xml – token je zároveň přístupový klíč (lze vygenerovat nový). Postup: docs/XML-EXPORT.md
+model ExportFeed {
+  id                String    @id @default(cuid())
+  /// Název pro administraci (např. „Heureka – auta“)
+  name              String
+  /// Náhodný klíč v adrese feedu
+  token             String    @unique
+  /// dejinzerat | google | heureka
+  format            String    @default("dejinzerat")
+  /// ID hlavních kategorií nebo podkategorií (prázdné = všechny)
+  categoryIds       Json      @default("[]")
+  /// Kódy krajů (PHA, JHM…; prázdné = všechny)
+  regions           Json      @default("[]")
+  /// Jen inzeráty firemních účtů
+  businessOnly      Boolean   @default(false)
+  /// Jen inzeráty s fotkou
+  withImagesOnly    Boolean   @default(true)
+  /// Zahrnout i nabídky převzaté z XML importu partnerů (výchozí ne – patří partnerům)
+  includePartner    Boolean   @default(false)
+  /// Nejvýše tolik nejnovějších inzerátů
+  maxItems          Int       @default(5000)
+  active            Boolean   @default(true)
+  /// Stažení feedu (opakovaná stažení do 15 minut obslouží cache a nepočítají se)
+  accessCount       Int       @default(0)
+  lastAccessAt      DateTime?
+  lastItemCount     Int?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
 /// Reklamní banner na úvodní stránce – řada nejvýše 3 bannerů (spravuje se v administraci › Reklamní bannery).
 model Banner {
   id        String   @id @default(cuid())
