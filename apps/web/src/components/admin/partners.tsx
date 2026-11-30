@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { formatPrice } from '@dej/shared';
+import { formatPrice, PARTNER_KINDS } from '@dej/shared';
 import { call } from '@/lib/client';
 import { ago, CONDITION_LABEL } from '@/lib/format';
 import { useToast } from '../toast';
@@ -17,7 +17,7 @@ export interface FeedSettings {
 export interface FeedRun { id: string; trigger: string; startedAt: string; finishedAt: string | null; status: string; items: number; created: number; updated: number; unchanged: number; removed: number; skipped: number; errors: number; message: string | null; problems: { id: string; title?: string; message: string }[] }
 export interface FeedDetail extends FeedSettings {
   id: string; lastSyncAt: string | null; lastStatus: string | null; lastMessage: string | null; nextSyncAt: string | null; currentRunId: string | null;
-  user: { id: string; email: string; name: string; companyName: string | null; companyId: string | null; companyVerifiedAt: string | null; partnerInvitedAt: string | null; status: string; claimed: boolean; invalidEmail: boolean };
+  user: { id: string; email: string; name: string; companyName: string | null; companyId: string | null; companyVerifiedAt: string | null; partnerInvitedAt: string | null; status: string; claimed: boolean; invalidEmail: boolean; partnerKind: string | null; website: string | null };
   counts: Record<string, number>; runs: FeedRun[];
 }
 interface PreviewItem {
@@ -77,6 +77,43 @@ function SettingsFields({ v, set, meta }: { v: FeedSettings; set: (v: FeedSettin
   );
 }
 
+/** Zařazení do veřejného seznamu /autobazary nebo /realitni-kancelare (docs/PRIHLASKA-PARTNERU.md). */
+export function KindSelect({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <select id={id} className="input" value={value} onChange={(e) => onChange(e.target.value)}>
+      <option value="">Nezobrazovat v seznamu firem</option>
+      {Object.entries(PARTNER_KINDS).map(([k, x]) => <option key={k} value={k}>{x.label} – seznam „{x.plural}“</option>)}
+    </select>
+  );
+}
+
+function CompanyListing({ feed }: { feed: FeedDetail }) {
+  const router = useRouter();
+  const toast = useToast();
+  const [kind, setKind] = useState(feed.user.partnerKind ?? '');
+  const [web, setWeb] = useState(feed.user.website ?? '');
+  const [busy, setBusy] = useState(false);
+  const dirty = kind !== (feed.user.partnerKind ?? '') || web !== (feed.user.website ?? '');
+  const save = async () => {
+    setBusy(true);
+    try { await call(`/admin/feeds/${feed.id}/company`, 'PATCH', { partnerKind: kind || null, website: web.trim() || null }); toast('Uloženo'); router.refresh(); } catch (e) { toast((e as Error).message, 'error'); }
+    setBusy(false);
+  };
+  const k = kind && PARTNER_KINDS[kind as keyof typeof PARTNER_KINDS];
+  return (
+    <div className="space-y-3 border-t border-line pt-3">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div><label className="label" htmlFor="pc-kind">Veřejný seznam firem</label><KindSelect id="pc-kind" value={kind} onChange={setKind} /></div>
+        <div><label className="label" htmlFor="pc-web">Web firmy (na profilu, nepovinné)</label><input id="pc-web" className="input" inputMode="url" placeholder="www.partner.cz" value={web} onChange={(e) => setWeb(e.target.value)} /></div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button className="btn btn-outline btn-sm" onClick={save} disabled={busy || !dirty}>{busy ? 'Ukládám…' : 'Uložit'}</button>
+        {k && <Link href={k.listPath} target="_blank" className="text-sm text-muted hover:underline">Firma se zobrazí v seznamu „{k.plural}“, jakmile bude mít zveřejněnou nabídku.</Link>}
+      </div>
+    </div>
+  );
+}
+
 // ——— nový partner ———
 
 export function NewPartner({ meta }: { meta: FeedMeta }) {
@@ -84,14 +121,15 @@ export function NewPartner({ meta }: { meta: FeedMeta }) {
   const toast = useToast();
   const [v, setV] = useState<FeedSettings>(EMPTY_SETTINGS);
   const [mode, setMode] = useState<'new' | 'existing'>('new');
-  const [acc, setAcc] = useState({ email: '', companyName: '', companyId: '', phone: '' });
+  const [acc, setAcc] = useState({ email: '', companyName: '', companyId: '', phone: '', partnerKind: '', website: '' });
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
 
   const create = async () => {
     setBusy(true);
     try {
-      const account = mode === 'existing' ? { mode, email: acc.email } : { mode, email: acc.email, companyName: acc.companyName || v.name, companyId: acc.companyId || undefined, phone: acc.phone || undefined };
+      const extra = { partnerKind: acc.partnerKind || null, website: acc.website || null };
+      const account = mode === 'existing' ? { mode, email: acc.email, ...extra } : { mode, email: acc.email, companyName: acc.companyName || v.name, companyId: acc.companyId || undefined, phone: acc.phone || undefined, ...extra };
       const r = await call<{ id: string }>('/admin/feeds', 'POST', { ...settingsBody(v), account });
       toast('Partner založen');
       router.push(`/admin/partneri/${r.id}`);
@@ -117,6 +155,8 @@ export function NewPartner({ meta }: { meta: FeedMeta }) {
             <div><label className="label" htmlFor="pa-ico">IČO (nepovinné)</label><input id="pa-ico" className="input" inputMode="numeric" maxLength={10} value={acc.companyId} onChange={(e) => setAcc({ ...acc, companyId: e.target.value })} /></div>
             <div><label className="label" htmlFor="pa-phone">Telefon (nepovinné)</label><input id="pa-phone" className="input" type="tel" value={acc.phone} onChange={(e) => setAcc({ ...acc, phone: e.target.value })} /></div>
           </>}
+          <div><label className="label" htmlFor="pa-kind">Veřejný seznam firem</label><KindSelect id="pa-kind" value={acc.partnerKind} onChange={(k) => setAcc({ ...acc, partnerKind: k })} /></div>
+          <div><label className="label" htmlFor="pa-web">Web firmy (nepovinné)</label><input id="pa-web" className="input" inputMode="url" placeholder="www.partner.cz" value={acc.website} onChange={(e) => setAcc({ ...acc, website: e.target.value })} /></div>
         </div>
         <p className="text-sm text-muted">{mode === 'new' ? 'Účet vznikne bez hesla. Přístup partnerovi pošlete z detailu partnera (odkaz na nastavení hesla). IČO ověříte v sekci Firemní účty.' : 'Nabídky se přidají k existujícímu účtu s tímto e-mailem.'}</p>
       </section>
@@ -358,6 +398,7 @@ export function PartnerDetail({ feed, meta }: { feed: FeedDetail; meta: FeedMeta
               : <p className="rounded-lg bg-surface-2 p-3 text-sm">Pozvánku půjde poslat po nastavení odesílání e-mailů (Resend) na ostré doméně.</p>}
           </>
         )}
+        <CompanyListing feed={feed} />
       </section>
 
       <section className="card p-5">

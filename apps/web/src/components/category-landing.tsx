@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Info } from 'lucide-react';
-import type { City } from '@dej/shared';
+import { partnerKindForCategory, type City } from '@dej/shared';
 import { api } from '@/lib/api';
 import { plural } from '@/lib/format';
 import { breadcrumbs, itemList } from '@/lib/jsonld';
@@ -11,6 +11,7 @@ import { cityBySlug, citySlug, hasFilters, listCanonical, social, TOP_CITIES } f
 import type { Category, SearchResult } from '@/lib/types';
 import { JsonLd } from './json-ld';
 import { Markdown } from './markdown';
+import { PartnerCtaCard } from './partner-pages';
 import { SearchView } from './search-view';
 
 /**
@@ -102,6 +103,7 @@ export async function LandingPage({ landing: l, searchParams: sp }: { landing: L
   const base = cat ? `/kategorie/${cat.slug}${sub ? `/${sub.slug}` : ''}/mesto` : '/lokalita';
   const title = city ? ((sub ?? cat) ? `${(sub ?? cat)!.name} ${city.name}` : `Inzeráty ${city.name}`) : null;
   const n = pageNo(sp);
+  const partnerKind = partnerKindForCategory(cat?.slug);
 
   return (
     <>
@@ -112,8 +114,9 @@ export async function LandingPage({ landing: l, searchParams: sp }: { landing: L
         </div>
       )}
       <SearchView searchParams={listingParams(l, sp)} category={cat?.slug} sub={sub?.slug} basePath={l.path} heading={title ?? undefined} crumbs={city ? crumbs : undefined} regionMap={!city} />
+      {partnerKind && <section className="container-x mt-4" aria-label="Pro firmy"><PartnerCtaCard kind={partnerKind} /></section>}
       {(intro || top.length > 0 || city) && (
-        <section className="container-x mt-4 space-y-8" aria-label="Další informace">
+        <section className={`container-x ${partnerKind ? 'mt-8' : 'mt-4'} space-y-8`} aria-label="Další informace">
           {intro && <div className="card max-w-3xl p-6"><Markdown source={intro} /></div>}
           {top.length > 0 && (
             <div>

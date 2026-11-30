@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
-import { StatusBadge } from '@/components/admin/partners';
+import { PartnerApplications, type ApplicationList } from '@/components/admin/partner-applications';
+import { StatusBadge, type FeedMeta } from '@/components/admin/partners';
 import { api } from '@/lib/api';
 import { ago } from '@/lib/format';
 import { access, NoAccess } from '../_access';
@@ -12,9 +13,16 @@ interface Row {
 
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ zadosti?: string; zadost?: string }> }) {
   if (!(await access('businesses.manage')).ok) return <NoAccess />;
-  const rows = await api<Row[]>('/admin/feeds');
+  const sp = await searchParams;
+  // Odkaz z e-mailu (?zadost=…) má přihlášku najít, i když už je vyřízená
+  const stav = sp.zadosti ?? (sp.zadost ? 'ALL' : 'NEW');
+  const [rows, apps, meta] = await Promise.all([
+    api<Row[]>('/admin/feeds'),
+    api<ApplicationList>(`/admin/partner-applications?stav=${encodeURIComponent(stav)}`),
+    api<FeedMeta>('/admin/feeds/meta'),
+  ]);
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start gap-3">
@@ -24,6 +32,8 @@ export default async function Page() {
         </div>
         <Link href="/admin/partneri/novy" className="btn btn-primary"><Plus className="size-4" />Přidat partnera</Link>
       </div>
+      <PartnerApplications data={apps} highlight={sp.zadost} mailReady={meta.mailReady} />
+      <h2 className="pt-2 text-xl font-bold">Partneři</h2>
       {rows.length ? (
         <ul className="card divide-y divide-line">
           {rows.map((f) => (

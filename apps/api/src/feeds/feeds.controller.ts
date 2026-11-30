@@ -1,5 +1,5 @@
 import { BadRequestException, Body, Controller, Delete, Get, NotFoundException, Param, Patch, Post } from '@nestjs/common';
-import { isValidIco, normalizeIco } from '@dej/shared';
+import { normalizeWebsite, PARTNER_KIND_KEYS, type PartnerKind } from '@dej/shared';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { AuthService } from '../auth/auth.service';
@@ -8,11 +8,11 @@ import { config } from '../common/config';
 import { Can } from '../common/permissions';
 import { PrismaService } from '../common/prisma.service';
 import { ZodPipe } from '../common/zod';
-import { cleanEmail, normalizePhone } from '../legacy/legacy-map';
 import { ATTR_FIELDS, CORE_FIELDS, FIELD_LABEL, type FieldMap } from './feed-map';
 import { FeedParseError } from './feed-parse';
 import { asCategoryMap, asFieldMap, FeedImportService, type FeedSettings } from './feed-import.service';
 import { checkUrl } from './feed-source';
+import { ensurePartnerAccount } from './partner-account';
 
 const FIELD_KEYS = [...CORE_FIELDS, ...ATTR_FIELDS] as [string, ...string[]];
 const Url = z.string().trim().min(8, 'Zadejte adresu feedu.').max(2000).refine((u) => /^https?:\/\//i.test(u), 'Adresa feedu musí začínat https:// nebo http://.');
@@ -30,15 +30,26 @@ const Settings = z.object({
   maxItems: z.number().int().min(1).max(10_000).default(1000),
   active: z.boolean().default(true),
 });
+const Kind = z.enum(PARTNER_KIND_KEYS as [PartnerKind, ...PartnerKind[]]).nullable().optional();
+const Website = z.string().trim().max(300).nullable().optional().transform((v, ctx) => {
+  if (v === undefined) return undefined;
+  if (!v) return null;
+  const w = normalizeWebsite(v);
+  if (!w) ctx.addIssue({ code: 'custom', message: 'Neplatná adresa webu.' });
+  return w;
+});
 const CreateDto = Settings.extend({
   account: z.discriminatedUnion('mode', [
-    z.object({ mode: z.literal('existing'), email: z.string().trim().max(254) }),
+    z.object({ mode: z.literal('existing'), email: z.string().trim().max(254), partnerKind: Kind, website: Website }),
     z.object({
       mode: z.literal('new'), email: z.string().trim().max(254), companyName: z.string().trim().min(2, 'Zadejte název firmy.').max(120),
       companyId: z.string().trim().max(20).optional(), phone: z.string().trim().max(30).optional(), city: z.string().trim().max(80).optional(),
+      partnerKind: Kind, website: Website,
     }),
   ]),
 });
+/** Zařazení firmy do veřejného seznamu autobazarů / realitních kanceláří a její web. */
+const CompanyDto = z.object({ partnerKind: Kind, website: Website });
 const PreviewDto = Settings.partial({ name: true }).extend({ feedId: z.string().max(40).optional() });
 const SyncDto = z.object({ skip: z.array(z.string().max(120)).max(5000).default([]) });
 const DeleteDto = z.object({ listings: z.enum(['expire', 'keep']) });
@@ -89,7 +100,7 @@ export class FeedsAdminController {
   async detail(@Param('id') id: string) {
     const f = await this.prisma.partnerFeed.findUnique({
       where: { id },
-      include: { user: { select: { id: true, email: true, name: true, companyName: true, companyId: true, companyVerifiedAt: true, passwordHash: true, googleId: true, partnerInvitedAt: true, status: true } }, runs: { orderBy: { startedAt: 'desc' }, take: 15 } },
+      include: { user: { select: { id: true, email: true, name: true, companyName: true, companyId: true, companyVerifiedAt: true, passwordHash: true, googleId: true, partnerInvitedAt: true, status: true, partnerKind: true, website: true } }, runs: { orderBy: { startedAt: 'desc' }, take: 15 } },
     });
     if (!f) throw new NotFoundException('Partner neexistuje.');
     const counts = (await this.countsByFeed([id])).get(id) ?? {};
@@ -101,27 +112,7 @@ export class FeedsAdminController {
   @Post()
   async create(@CurrentUser() u: AuthUser, @Body(new ZodPipe(CreateDto)) dto: z.infer<typeof CreateDto>) {
     await this.assertUrl(dto.url);
-    const email = cleanEmail(dto.account.email);
-    if (!email) throw new BadRequestException({ message: 'Zadejte platný e-mail partnera.', field: 'email' });
-    let userId: string;
-    const found = await this.prisma.user.findUnique({ where: { email } });
-    if (dto.account.mode === 'existing') {
-      if (!found) throw new BadRequestException({ message: 'Účet s tímto e-mailem neexistuje. Zvolte „Založit nový firemní účet“.', field: 'email' });
-      if (found.status === 'BLOCKED') throw new BadRequestException({ message: 'Účet je zablokovaný.', field: 'email' });
-      userId = found.id;
-    } else {
-      if (found) throw new BadRequestException({ message: 'Účet s tímto e-mailem už existuje – zvolte „Existující účet“.', field: 'email' });
-      const ico = dto.account.companyId ? normalizeIco(dto.account.companyId) : null;
-      if (ico && !isValidIco(ico)) throw new BadRequestException({ message: 'Neplatné IČO – nesedí kontrolní číslice.', field: 'companyId' });
-      const created = await this.prisma.user.create({
-        data: {
-          email, name: dto.account.companyName, isBusiness: true, companyName: dto.account.companyName, companyId: ico,
-          phone: normalizePhone(dto.account.phone), city: dto.account.city || dto.defaultCity || null, showPhone: false,
-        },
-      });
-      userId = created.id;
-      await this.prisma.auditLog.create({ data: { actorId: u.id, action: 'feed.partner_account', targetType: 'user', targetId: userId, meta: { email, companyName: dto.account.companyName, ico } } });
-    }
+    const { userId } = await ensurePartnerAccount(this.prisma, u.id, { ...dto.account, city: dto.account.mode === 'new' ? dto.account.city || dto.defaultCity : null });
     const { account: _a, ...settings } = dto;
     const feed = await this.prisma.partnerFeed.create({ data: { ...settings, fieldMap: settings.fieldMap as Prisma.InputJsonValue, categoryMap: settings.categoryMap, userId } });
     await this.prisma.auditLog.create({ data: { actorId: u.id, action: 'feed.create', targetType: 'feed', targetId: feed.id, meta: { name: feed.name, url: feed.url, userId } } });
@@ -139,6 +130,17 @@ export class FeedsAdminController {
     if (dto.intervalHours !== undefined && dto.intervalHours !== f.intervalHours) data.nextSyncAt = dto.intervalHours > 0 ? new Date((f.lastSyncAt?.getTime() ?? Date.now()) + dto.intervalHours * 3600_000 - 15 * 60_000) : null;
     await this.prisma.partnerFeed.update({ where: { id }, data });
     await this.prisma.auditLog.create({ data: { actorId: u.id, action: 'feed.update', targetType: 'feed', targetId: id, meta: { fields: Object.keys(dto) } } });
+    return { ok: true };
+  }
+
+  @Can('businesses.manage')
+  @Patch(':id/company')
+  async company(@Param('id') id: string, @CurrentUser() u: AuthUser, @Body(new ZodPipe(CompanyDto)) dto: z.infer<typeof CompanyDto>) {
+    const f = await this.prisma.partnerFeed.findUnique({ where: { id } });
+    if (!f) throw new NotFoundException('Partner neexistuje.');
+    const data = { ...(dto.partnerKind !== undefined ? { partnerKind: dto.partnerKind } : {}), ...(dto.website !== undefined ? { website: dto.website } : {}) };
+    await this.prisma.user.update({ where: { id: f.userId }, data });
+    await this.prisma.auditLog.create({ data: { actorId: u.id, action: 'feed.company', targetType: 'user', targetId: f.userId, meta: data } });
     return { ok: true };
   }
 

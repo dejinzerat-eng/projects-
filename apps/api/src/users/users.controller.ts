@@ -35,6 +35,8 @@ const ProfileDto = z.object({
 const PhoneDto = z.object({ phone: z.string({ error: 'Zadejte telefonní číslo.' }).trim().max(30).refine((v) => !!normalizePhone(v), PHONE_FORMAT_ERROR), showPhone: z.boolean().optional() });
 const PhoneVisibilityDto = z.object({ showPhone: z.boolean({ error: 'Neplatná hodnota.' }) });
 const EmailVisibilityDto = z.object({ showEmail: z.boolean({ error: 'Neplatná hodnota.' }) });
+/** Aktivních nabídek na jednu stránku profilu */
+const ACTIVE_PAGE = 60;
 const HistoryQuery = z.object({ page: z.coerce.number({ error: 'Neplatné číslo stránky.' }).int('Neplatné číslo stránky.').min(1, 'Neplatné číslo stránky.').max(500, 'Neplatné číslo stránky.').default(1) });
 
 const SavedSearchDto = z.object({ name: z.string().trim().min(1).max(120), query: z.record(z.string(), z.unknown()), notify: z.boolean().default(true) });
@@ -54,10 +56,10 @@ export class UsersController {
   @Auth('optional')
   @Get('users/:id')
   async profile(@Param('id') id: string, @CurrentUser() viewer?: AuthUser) {
-    const u = await this.prisma.user.findUnique({ where: { id }, select: { id: true, name: true, avatarUrl: true, bio: true, city: true, createdAt: true, lastSeenAt: true, phoneVerifiedAt: true, emailVerifiedAt: true, isBusiness: true, companyName: true, companyId: true, companyAddress: true, vatId: true, companyVerifiedAt: true, status: true } });
+    const u = await this.prisma.user.findUnique({ where: { id }, select: { id: true, name: true, avatarUrl: true, bio: true, city: true, createdAt: true, lastSeenAt: true, phoneVerifiedAt: true, emailVerifiedAt: true, isBusiness: true, companyName: true, companyId: true, companyAddress: true, vatId: true, companyVerifiedAt: true, status: true, partnerKind: true, website: true } });
     if (!u || u.status === 'BLOCKED') throw new NotFoundException('Uživatel neexistuje.');
     const [listings, rating, dist, reviews, sold, followers, following, history] = await Promise.all([
-      this.prisma.listing.findMany({ where: { userId: id, status: { in: ['ACTIVE', 'RESERVED'] } }, include: LISTING_INCLUDE, orderBy: { createdAt: 'desc' }, take: 60 }),
+      this.activePage(id, 1),
       this.prisma.review.aggregate({ where: { sellerId: id }, _avg: { rating: true }, _count: true }),
       this.prisma.review.groupBy({ by: ['rating'], where: { sellerId: id }, _count: true }),
       this.prisma.review.findMany({ where: { sellerId: id }, include: { author: { select: { id: true, name: true } } }, orderBy: { createdAt: 'desc' }, take: 20 }),
@@ -73,6 +75,8 @@ export class UsersController {
     }, Date.now(), { phoneVerifiable: this.sms.enabled });
     return {
       id: u.id, name: u.name, avatarUrl: u.avatarUrl, bio: u.bio, city: u.city, createdAt: u.createdAt, lastSeenAt: u.lastSeenAt, isBusiness: u.isBusiness,
+      // Autobazar / realitní kancelář schválená správcem (docs/PRIHLASKA-PARTNERU.md)
+      partnerKind: u.isBusiness ? u.partnerKind : null, website: u.isBusiness ? u.website : null,
       // Neověřený název firmy nezveřejňujeme (ochrana před vydáváním se za cizí firmu)
       companyName: companyVerified ? u.companyName : null,
       company: u.isBusiness ? (companyVerified
@@ -81,7 +85,8 @@ export class UsersController {
       phoneVerified: !!u.phoneVerifiedAt, emailVerified: !!u.emailVerifiedAt,
       rating: rating._avg.rating, reviewCount: rating._count, ratingDistribution: Object.fromEntries(dist.map((d) => [d.rating, d._count])),
       reviews, soldCount: sold, followers, isFollowing: following, trust: trust.score, trustBreakdown: trust.breakdown,
-      listings: listings.map((l) => this.search.toCard(l)),
+      // Celá nabídka prodejce (autobazar s 300 vozy…) se načítá po stránkách: GET users/:id/listings
+      listings: listings.items, listingsTotal: listings.total, listingsPages: listings.pages,
       history,
     };
   }
@@ -92,6 +97,23 @@ export class UsersController {
     const u = await this.prisma.user.findUnique({ where: { id }, select: { status: true } });
     if (!u || u.status !== 'ACTIVE') throw new NotFoundException('Uživatel neexistuje.');
     return this.historyPage(id, q.page);
+  }
+
+  /** Aktivní nabídky na veřejném profilu (stránkované – firmy mají i stovky nabídek) */
+  @Get('users/:id/listings')
+  async activeListings(@Param('id') id: string, @Query(new ZodPipe(HistoryQuery)) q: z.infer<typeof HistoryQuery>) {
+    const u = await this.prisma.user.findUnique({ where: { id }, select: { status: true } });
+    if (!u || u.status === 'BLOCKED') throw new NotFoundException('Uživatel neexistuje.');
+    return this.activePage(id, q.page);
+  }
+
+  private async activePage(userId: string, page: number) {
+    const where = { userId, status: { in: ['ACTIVE', 'RESERVED'] } } satisfies Prisma.ListingWhereInput;
+    const [total, rows] = await Promise.all([
+      this.prisma.listing.count({ where }),
+      this.prisma.listing.findMany({ where, include: LISTING_INCLUDE, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], skip: (page - 1) * ACTIVE_PAGE, take: ACTIVE_PAGE }),
+    ]);
+    return { items: rows.map((l) => this.search.toCard(l)), page, pages: Math.max(1, Math.ceil(total / ACTIVE_PAGE)), total };
   }
 
   /** IČO smí mít ověřené jen jeden účet */
