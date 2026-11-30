@@ -189,6 +189,10 @@ try {
   await check('neplatná adresa, vypnutý feed a nová adresa: stará přestane fungovat', async () => {
     assert.equal((await download('neexistujiciklic1234567890')).status, 404);
     assert.equal((await fetch(`${base}/export/..%2F..%2Fetc.xml`)).status, 404);
+    // na Vercelu přijde do API původní cesta z přesměrování webu (/xml/…)
+    const viaWeb = await fetch(`${base}/xml/${tokenOf(feed.url)}.xml`);
+    assert.equal(viaWeb.status, 200);
+    assert.match(await viaWeb.text(), /<inzeraty /);
     await call(`/admin/exports/${feed.id}`, 'PATCH', { active: false });
     const off = await download(tokenOf(feed.url));
     assert.equal(off.status, 404);
