@@ -6,7 +6,7 @@ import cookieParser from 'cookie-parser';
 import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
-import { isTrustedWrite, originOf } from './auth/csrf';
+import { allowedOrigins, isTrustedWrite } from './auth/csrf';
 import { config } from './common/config';
 
 /** Vytvoří a nakonfiguruje aplikaci (sdílené pro běžný server i serverless funkci na Vercelu). */
@@ -16,9 +16,11 @@ export async function createApp() {
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(cookieParser());
   // Ochrana proti CSRF: zápisové požadavky musí přijít z našeho webu (Origin, případně Referer), viz auth/csrf.ts
-  const allowed = new Set([config.webOrigin, config.publicApiUrl].map((u) => originOf(u)).filter((u): u is string => !!u));
-  // Na Vercelu povolíme i adresu konkrétního nasazení a větve
-  for (const h of [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL]) if (h) allowed.add(`https://${h}`);
+  // Povolené: hlavní web s i bez www, API, adresy nasazení na Vercelu (konkrétní, větev, produkční) a EXTRA_ORIGINS
+  const allowed = allowedOrigins({
+    webOrigin: config.webOrigin, publicApiUrl: config.publicApiUrl, extra: config.extraOrigins,
+    vercelHosts: [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL],
+  });
   app.use((req: Request, res: Response, next: NextFunction) => {
     const ok = isTrustedWrite({
       method: req.method, path: req.path,

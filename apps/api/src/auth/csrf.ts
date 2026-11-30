@@ -22,3 +22,23 @@ export function isTrustedWrite(r: WriteRequest, allowed: Set<string>): boolean {
   if (ref) return allowed.has(ref);
   return r.hasBearer && !r.hasCookie;
 }
+
+/** Druhá podoba téže domény: www.dejinzerat.cz ↔ dejinzerat.cz (localhost a *.vercel.app se nepárují). */
+function wwwTwin(origin: string): string | null {
+  const u = new URL(origin);
+  if (u.hostname === 'localhost' || /^[\d.]+$/.test(u.hostname) || u.hostname.endsWith('.vercel.app')) return null;
+  u.hostname = u.hostname.startsWith('www.') ? u.hostname.slice(4) : `www.${u.hostname}`;
+  return u.origin;
+}
+
+/**
+ * Adresy, ze kterých smí web posílat zápisové požadavky: hlavní web (WEB_ORIGIN) i jeho podoba s/bez www,
+ * adresa API, adresy nasazení na Vercelu a další vlastní adresy z EXTRA_ORIGINS (čárkami oddělené).
+ */
+export function allowedOrigins(o: { webOrigin?: string; publicApiUrl?: string; extra?: string; vercelHosts?: (string | undefined)[] }): Set<string> {
+  const base = [o.webOrigin, o.publicApiUrl, ...(o.extra ?? '').split(','), ...(o.vercelHosts ?? []).filter(Boolean).map((h) => `https://${h}`)]
+    .map((u) => originOf(u?.trim())).filter((u): u is string => !!u);
+  const all = new Set(base);
+  for (const u of base) { const twin = wwwTwin(u); if (twin) all.add(twin); }
+  return all;
+}
