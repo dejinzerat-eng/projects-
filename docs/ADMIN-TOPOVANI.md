@@ -48,3 +48,12 @@ Inzerát najdete i podle názvu, ID nebo e-mailu autora v poli Hledat.
 - `pnpm --filter @dej/api test` – mimo jiné filtr propagace (`listing-list.spec.ts`).
 - `pnpm --filter @dej/api promote:e2e` – proti skutečné databázi (po `pnpm db:seed`): zapnutí/vypnutí topování
   i zvýraznění, filtr, sekce na úvodní stránce, posunutí, audit, oprávnění. Na konci vrátí inzerát do původního stavu.
+
+## Chyba „Nepovolený původ požadavku“
+Ochrana proti CSRF dovolí ukládat jen z vlastních adres webu. Do 30. 11. 2026 to byla jen `https://www.dejinzerat.cz`,
+takže na `dejinzerat.vercel.app` (stará vývojová adresa, web tam pořád běží) nefungovala žádná změna – ani smazání.
+Nově je povoleno (`apps/api/src/auth/csrf.ts` › `allowedOrigins`, test `allowed-origins.spec.ts`):
+- hlavní web z `WEB_ORIGIN` i jeho podoba bez / s `www`,
+- `https://dejinzerat.vercel.app` (výchozí hodnota `EXTRA_ORIGINS`; další adresy lze přidat ve Vercel › Settings › Environment Variables jako `EXTRA_ORIGINS`, čárkami oddělené),
+- adresy nasazení a náhledů na Vercelu.
+Cizí weby a nešifrované `http://` zůstávají zakázané.
