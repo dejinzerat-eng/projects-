@@ -79,6 +79,9 @@ jobs:
       - name: Import nabídek partnerů z XML feedu (falešný web partnera, celý průběh)
         run: pnpm --filter @dej/api feeds:e2e
 
+      - name: Přihlášky autobazarů a realitních kanceláří (celý průběh)
+        run: pnpm --filter @dej/api partners:e2e
+
       - name: XML export inzerátů (feed ve všech formátech, zpětné načtení importem)
         run: pnpm --filter @dej/api exports:e2e
 

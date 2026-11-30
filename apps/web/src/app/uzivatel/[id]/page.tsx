@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BadgeCheck, Building2, CalendarDays, Check, ExternalLink, MapPin, Star, X } from 'lucide-react';
+import { isPartnerKind, PARTNER_KINDS } from '@dej/shared';
+import Link from 'next/link';
 import { Avatar } from '@/components/avatar';
 import { FollowButton } from '@/components/follow-button';
-import { ListingGrid } from '@/components/listing-card';
 import { MessageUserButton } from '@/components/messages/message-user-button';
 import { ReportButton } from '@/components/report-button';
 import { JsonLd } from '@/components/json-ld';
@@ -13,14 +14,15 @@ import { profileJsonLd } from '@/lib/jsonld';
 import { social } from '@/lib/seo';
 import { ago, plural } from '@/lib/format';
 import type { ListingCard } from '@/lib/types';
+import { ActiveListings } from './active-listings';
 import { OfferHistory, type HistoryPage } from './offer-history';
 
 interface Company { verified: boolean; name: string | null; ico: string | null; vatId: string | null; address: string | null; verifiedAt: string | null; aresUrl: string | null }
 interface Profile {
   id: string; name: string; avatarUrl: string | null; bio: string | null; city: string | null; createdAt: string; lastSeenAt: string | null;
-  phoneVerified: boolean; emailVerified: boolean; isBusiness: boolean; companyName: string | null; company: Company | null;
+  phoneVerified: boolean; emailVerified: boolean; isBusiness: boolean; companyName: string | null; company: Company | null; partnerKind: string | null; website: string | null;
   rating: number | null; reviewCount: number; ratingDistribution: Record<string, number>; reviews: { id: string; rating: number; text: string | null; createdAt: string; author: { name: string } }[];
-  soldCount: number; followers: number; isFollowing: boolean; trust: number; trustBreakdown: { label: string; ok: boolean }[]; listings: ListingCard[]; history: HistoryPage;
+  soldCount: number; followers: number; isFollowing: boolean; trust: number; trustBreakdown: { label: string; ok: boolean }[]; listings: ListingCard[]; listingsTotal: number; listingsPages: number; history: HistoryPage;
 }
 type Props = { params: Promise<{ id: string }> };
 const load = (id: string) => api<Profile>(`/users/${id}`).catch(() => notFound());
@@ -35,7 +37,7 @@ const since = (iso: string) => {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await load((await params).id);
-  const title = `${p.companyName ?? p.name} – inzeráty a hodnocení`, description = `${p.listings.length} aktivních inzerátů, hodnocení ${p.rating?.toFixed(1) ?? '–'} z 5.`;
+  const title = `${p.companyName ?? p.name} – inzeráty a hodnocení`, description = `${plural(p.listingsTotal, 'aktivní inzerát', 'aktivní inzeráty', 'aktivních inzerátů')}, hodnocení ${p.rating?.toFixed(1) ?? '–'} z 5.`;
   return { title, description, alternates: { canonical: `/uzivatel/${p.id}` }, ...social({ title, description, path: `/uzivatel/${p.id}`, image: p.avatarUrl, type: 'profile' }) };
 }
 
@@ -62,10 +64,13 @@ export default async function Page({ params }: Props) {
               <div className="min-w-0">
                 <h1 className="h-display flex items-center gap-1.5 text-2xl font-bold"><span className="truncate">{name}</span>{p.phoneVerified && <BadgeCheck className="size-5 shrink-0 text-trust" aria-label="Ověřený" />}</h1>
                 <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-sm text-muted">
-                  {p.isBusiness && <span className="inline-flex items-center gap-1"><Building2 className="size-4" />Firma</span>}
+                  {p.isBusiness && (isPartnerKind(p.partnerKind)
+                    ? <Link href={PARTNER_KINDS[p.partnerKind].listPath} className="inline-flex items-center gap-1 hover:text-ink hover:underline"><Building2 className="size-4" />{PARTNER_KINDS[p.partnerKind].label}</Link>
+                    : <span className="inline-flex items-center gap-1"><Building2 className="size-4" />Firma</span>)}
                   {p.city && <span className="inline-flex items-center gap-1"><MapPin className="size-4" />{p.city}</span>}
                 </div>
                 <p className="mt-1 inline-flex items-center gap-1 text-sm text-muted"><CalendarDays className="size-4" />Na DEJINZERAT.cz od {since(p.createdAt)}</p>
+                {p.website && <a href={p.website} target="_blank" rel="nofollow noopener noreferrer" className="mt-0.5 flex items-center gap-1 text-sm font-medium text-brand-ink hover:underline"><ExternalLink className="size-3.5" />{p.website.replace(/^https?:\/\/(www\.)?/, '')}</a>}
               </div>
             </div>
             <h2 className="sr-only">Stav ověření</h2>
@@ -107,8 +112,8 @@ export default async function Page({ params }: Props) {
         </aside>
         <div className="min-w-0 space-y-10">
           <section>
-            <h2 className="h-display mb-4 text-2xl font-bold">{plural(p.listings.length, 'aktivní inzerát', 'aktivní inzeráty', 'aktivních inzerátů')}</h2>
-            {p.listings.length ? <ListingGrid items={p.listings} favorites={await getFavoriteIds()} /> : <p className="text-muted">Žádné aktivní inzeráty.</p>}
+            <h2 className="h-display mb-4 text-2xl font-bold">{plural(p.listingsTotal, 'aktivní inzerát', 'aktivní inzeráty', 'aktivních inzerátů')}</h2>
+            <ActiveListings userId={p.id} initial={p.listings} total={p.listingsTotal} pages={p.listingsPages} favorites={[...(await getFavoriteIds())]} />
           </section>
           <section>
             <h2 className="h-display text-2xl font-bold">Historie nabídek{p.history.total > 0 && <span className="text-muted"> ({p.history.total})</span>}</h2>

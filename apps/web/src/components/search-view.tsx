@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Fragment } from 'react';
 import { redirect } from 'next/navigation';
 import { ChevronLeft, ChevronRight, SearchX, Sparkles, SpellCheck, UserSearch } from 'lucide-react';
-import { filtersFor, REGION_MAP_CATEGORIES, regionName, toSearchString, type SearchParams } from '@dej/shared';
+import { filtersFor, partnerKindForCategory, REGION_MAP_CATEGORIES, regionName, toSearchString, type SearchParams } from '@dej/shared';
 import { api } from '@/lib/api';
 import { getFavoriteIds, getSavedSearches, savedSearchKey } from '@/lib/favorites';
 import { plural } from '@/lib/format';
@@ -10,6 +10,7 @@ import type { Category, SearchResult } from '@/lib/types';
 import { CompareBar } from './compare';
 import { Filters } from './filters';
 import { ListingGrid } from './listing-card';
+import { PartnerCtaButton } from './partner-pages';
 import { RegionMap } from './region-map';
 import { SaveSearch } from './save-search';
 import { SortSelect } from './sort-select';
@@ -43,6 +44,8 @@ export async function SearchView({ searchParams, category, sub, basePath, headin
   const subCat = cat?.children.find((s) => s.slug === p.sub);
   const filters = p.category ? filtersFor(p.category, p.sub) : [];
   const hasGeo = !!res.origin;
+  // Auto-moto → „Přidat autobazar“, Reality → „Přidat realitní kancelář“ (docs/PRIHLASKA-PARTNERU.md)
+  const partnerKind = partnerKindForCategory(p.category);
   const title = p.q ? `„${p.q}“` : heading ?? subCat?.name ?? cat?.name ?? 'Všechny inzeráty';
   const pageHref = (n: number) => {
     const { category: _c, sub: _s, ...rest } = p;
@@ -69,7 +72,10 @@ export async function SearchView({ searchParams, category, sub, basePath, headin
           <h1 className="h-display text-2xl font-bold sm:text-3xl">{title}</h1>
           <p className="mt-0.5 text-sm text-muted">{plural(res.total, 'inzerát', 'inzeráty', 'inzerátů')}</p>
         </div>
-        <SaveSearch key={savedSearchKey(p)} params={p} savedId={saved.get(savedSearchKey(p)) ?? null} label={[p.q, subCat?.name ?? cat?.name, p.city ?? (p.lat != null ? 'v okolí mé polohy' : p.region ? regionName(p.region) : ''), p.priceMax ? `do ${p.priceMax} Kč` : ''].filter(Boolean).join(', ') || 'Všechny inzeráty'} />
+        <div className="flex flex-wrap items-center gap-2">
+          {partnerKind && <PartnerCtaButton kind={partnerKind} />}
+          <SaveSearch key={savedSearchKey(p)} params={p} savedId={saved.get(savedSearchKey(p)) ?? null} label={[p.q, subCat?.name ?? cat?.name, p.city ?? (p.lat != null ? 'v okolí mé polohy' : p.region ? regionName(p.region) : ''), p.priceMax ? `do ${p.priceMax} Kč` : ''].filter(Boolean).join(', ') || 'Všechny inzeráty'} />
+        </div>
       </div>
       {recognized.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-brand-soft bg-brand-soft/50 px-4 py-2.5 text-sm">

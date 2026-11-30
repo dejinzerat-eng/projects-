@@ -32,6 +32,8 @@ export const config = {
   resendKey: process.env.RESEND_API_KEY,
   /** Adresa API Resend (v testech falešný server). */
   resendUrl: (process.env.RESEND_API_URL ?? 'https://api.resend.com').replace(/\/$/, ''),
+  /** Kam poslat upozornění na novou přihlášku autobazaru / RK (čárkami oddělené). Výchozí: e-mail provozovatele (OPERATOR_EMAIL). */
+  partnerNotifyEmail: process.env.PARTNER_NOTIFY_EMAIL?.trim() || undefined,
   mailFrom: process.env.MAIL_FROM ?? 'DEJINZERAT.cz <noreply@dejinzerat.cz>',
   /** Pauza mezi e-maily při hromadném rozesílání (ms) – Resend povoluje jen několik požadavků za sekundu. */
   mailIntervalMs: Number(process.env.MAIL_INTERVAL_MS ?? 600),

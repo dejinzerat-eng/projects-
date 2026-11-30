@@ -6,6 +6,7 @@ import { LegacyAdminController, LegacyPublicController } from './legacy/legacy.c
 import { LegacyImportService } from './legacy/legacy-import.service';
 import { BannersAdminController, BannersController } from './banners/banners.controller';
 import { FeedsAdminController } from './feeds/feeds.controller';
+import { PartnerApplicationsController } from './feeds/partner-applications.controller';
 import { FeedImportService } from './feeds/feed-import.service';
 import { ExportAdminController, ExportPublicController } from './feeds/export.controller';
 import { FeedExportService } from './feeds/export.service';
@@ -32,7 +33,7 @@ import { UsersController } from './users/users.controller';
 
 @Module({
   imports: [ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 300 }])],
-  controllers: [HealthController, AuthController, DiscoveryController, GuestListingController, ListingsController, MessagesController, UsersController, MediaController, JobsController, NoticesController, NoticesAdminController, SeoController, SeoAdminController, LegacyAdminController, LegacyPublicController, BannersController, BannersAdminController, FeedsAdminController, ExportPublicController, ExportAdminController, ...ADMIN_CONTROLLERS],
+  controllers: [HealthController, AuthController, DiscoveryController, GuestListingController, ListingsController, MessagesController, UsersController, MediaController, JobsController, NoticesController, NoticesAdminController, SeoController, SeoAdminController, LegacyAdminController, LegacyPublicController, BannersController, BannersAdminController, FeedsAdminController, PartnerApplicationsController, ExportPublicController, ExportAdminController, ...ADMIN_CONTROLLERS],
   providers: [
     PrismaService, RedisService, MailerService, SmsService, StorageService, SearchService, AuthService, ListingsService, JobsService, LegacyImportService, FeedImportService, FeedExportService, ...ADMIN_PROVIDERS,
     { provide: APP_GUARD, useClass: ThrottlerGuard },

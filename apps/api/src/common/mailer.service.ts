@@ -26,13 +26,14 @@ export class MailerService {
   /**
    * Odešle e-mail. Při překročení limitu Resendu (429) to po chvíli zkusí znovu.
    * Běžně chybu jen zapíše do logu; se `strict: true` ji vyhodí (hromadné rozesílání ji musí poznat).
+   * `replyTo` = kam půjde odpověď (jinak na adresu odesílatele noreply@).
    */
-  async send(to: string, subject: string, html: string, opts: { strict?: boolean } = {}) {
+  async send(to: string, subject: string, html: string, opts: { strict?: boolean; replyTo?: string } = {}) {
     if (!config.resendKey) { this.log.log(`[DEV e-mail] ${to} | ${subject}\n${html.replace(/<[^>]+>/g, ' ')}`); return; }
     for (let attempt = 1; ; attempt++) {
       const r = await fetch(`${config.resendUrl}/emails`, {
         method: 'POST', headers: { Authorization: `Bearer ${config.resendKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: config.mailFrom, to, subject, html: emailLayout(html) }),
+        body: JSON.stringify({ from: config.mailFrom, to, subject, html: emailLayout(html), ...(opts.replyTo ? { reply_to: opts.replyTo } : {}) }),
       });
       if (r.ok) return;
       const text = await r.text();

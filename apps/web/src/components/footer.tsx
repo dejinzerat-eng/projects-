@@ -47,7 +47,7 @@ export async function Footer() {
         <div className="grid grid-cols-2 gap-8 text-sm sm:grid-cols-4">
           <Col title="Kategorie" links={cats.slice(0, 8).map((c) => [`/kategorie/${c.slug}`, c.name])} />
           <Col title="Lokality" links={CITIES.map((c) => [`/lokalita/${citySlug(c)}`, c])} />
-          <Col title="Portál" links={[['/pridat', 'Přidat inzerát'], ['/cenik', 'Topování a ceník'], ['/stranka/bezpecny-nakup', 'Bezpečný nákup'], ['/stranka/napoveda', 'Nápověda'], ['/stranka/kontakt', 'Kontakt']]} />
+          <Col title="Portál" links={[['/pridat', 'Přidat inzerát'], ['/pridat-autobazar', 'Přidat autobazar'], ['/pridat-realitni-kancelar', 'Přidat realitní kancelář'], ['/cenik', 'Topování a ceník'], ['/stranka/bezpecny-nakup', 'Bezpečný nákup'], ['/stranka/napoveda', 'Nápověda'], ['/stranka/kontakt', 'Kontakt']]} />
           <Col title="Právní" links={LEGAL as [string, string][]} />
         </div>
       </div>

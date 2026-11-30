@@ -347,6 +347,24 @@ export class AuthService {
       `<p>Když odkaz vyprší, použijte na ${escapeHtml(site)} „Zapomenuté heslo“.</p>`);
   }
 
+  /**
+   * Schválená přihláška autobazaru / realitní kanceláře (docs/PRIHLASKA-PARTNERU.md). Účet bez hesla dostane rovnou
+   * odkaz na nastavení hesla (14 dní); kdo už heslo nebo Google má, jen se přihlásí.
+   */
+  async sendPartnerApproved(user: { id: string; email: string; name: string; passwordHash: string | null; googleId: string | null; appleId: string | null }, ref: string) {
+    const site = config.webOrigin.replace(/^https?:\/\//, '');
+    const needsPassword = !(user.passwordHash || user.googleId || user.appleId);
+    const link = needsPassword ? `${config.webOrigin}/obnova-hesla?token=${await this.issueToken(user.id, 'PASSWORD_RESET', 60 * 24 * 14)}` : `${config.webOrigin}/prihlaseni`;
+    await this.send(user.email, 'Vaše přihláška byla schválena',
+      `<p>Dobrý den,</p>` +
+      `<p>vaši přihlášku <b>${escapeHtml(ref)}</b> jsme schválili. Nabídky z vašeho XML feedu se na ${escapeHtml(site)} začnou načítat pod firemním účtem <b>${escapeHtml(user.name)}</b> – obvykle do 24 hodin. Potom se každý den samy aktualizují: nové přibudou, změny se přenesou a prodané zmizí.</p>` +
+      (needsPassword
+        ? `<p>Heslo k firemnímu účtu si nastavíte zde (odkaz platí 14 dní a lze ho použít jen jednou):</p><p><a href="${link}">${link}</a></p>`
+        : `<p>K účtu se přihlásíte svým e-mailem: <a href="${link}">${link}</a></p>`) +
+      `<p>Po přihlášení uvidíte své nabídky a zprávy od zájemců. Nabídky upravujte ve svém systému – změny se k nám přenesou při další synchronizaci.</p>`);
+    return needsPassword;
+  }
+
   async forgotPassword(email: string) {
     const user = await this.prisma.user.findUnique({ where: { email: email.toLowerCase().trim() } });
     if (!user || user.status === 'BLOCKED') return; // neprozrazujeme existenci účtu

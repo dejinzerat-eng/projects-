@@ -11,3 +11,4 @@ export * from './ico';
 export * from './legacy';
 export * from './seller-query';
 export * from './banner-rotation';
+export * from './partners';

@@ -47,5 +47,9 @@ export function staticUrls(m: SitemapMeta): Url[] {
     ...m.pages.map((p) => ({ loc: `/stranka/${p.slug}`, lastmod: p.updatedAt, changefreq: 'monthly', priority: 0.3 })),
     { loc: '/nahlasit-obsah', changefreq: 'yearly', priority: 0.2 },
     { loc: '/cenik', changefreq: 'monthly', priority: 0.3 },
+    { loc: '/autobazary', changefreq: 'daily', priority: 0.5 },
+    { loc: '/realitni-kancelare', changefreq: 'daily', priority: 0.5 },
+    { loc: '/pridat-autobazar', changefreq: 'monthly', priority: 0.4 },
+    { loc: '/pridat-realitni-kancelar', changefreq: 'monthly', priority: 0.4 },
   ];
 }

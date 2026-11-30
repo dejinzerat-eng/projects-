@@ -116,6 +116,10 @@ model User {
   legacyInvitedAt   DateTime?
   /// Kdy partner (firemní účet s XML importem) dostal pozvánku k nastavení hesla
   partnerInvitedAt  DateTime?
+  /// Firma ve veřejném seznamu autobazarů / realitních kanceláří: AUTO | REALITY (null = v seznamu není). docs/PRIHLASKA-PARTNERU.md
+  partnerKind       String?
+  /// Web firmy (odkaz na profilu, rel="nofollow")
+  website           String?
 
   listings        Listing[]
   favorites       Favorite[]
@@ -137,6 +141,7 @@ model User {
   partnerFeeds    PartnerFeed[]
 
   @@index([lastActiveAt])
+  @@index([partnerKind])
 }
 
 model Category {
@@ -610,8 +615,46 @@ model PartnerFeed {
   updatedAt         DateTime  @updatedAt
   listings          Listing[]
   runs              PartnerFeedRun[]
+  applications      PartnerApplication[]
 
   @@index([active, nextSyncAt])
+}
+
+/// Přihláška firmy (autobazar, realitní kancelář) ke zveřejnění nabídek z XML feedu – veřejný formulář /pridat-autobazar
+/// a /pridat-realitni-kancelar. Schválením v administraci › Partneři vznikne firemní účet a partner s XML importem.
+model PartnerApplication {
+  id           String       @id @default(cuid())
+  /// Číslo žádosti pro komunikaci s firmou (např. „SP-7K3M9Q“)
+  ref          String       @unique
+  /// AUTO | REALITY
+  kind         String
+  companyName  String
+  companyId    String
+  contactName  String
+  email        String
+  phone        String
+  website      String?
+  feedUrl      String?
+  /// Firma zatím XML feed nemá nebo neví – ozveme se
+  noFeed       Boolean      @default(false)
+  city         String?
+  /// Přibližný počet nabídek (podle firmy)
+  listingCount Int?
+  note         String?
+  /// NEW | APPROVED | REJECTED
+  status       String       @default("NEW")
+  consentAt    DateTime
+  decidedAt    DateTime?
+  decidedById  String?
+  /// Důvod zamítnutí / poznámka administrátora
+  decisionNote String?
+  feedId       String?
+  feed         PartnerFeed? @relation(fields: [feedId], references: [id], onDelete: SetNull)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([status, createdAt])
+  @@index([email])
 }
 
 /// Historie synchronizací feedu (ruční i automatické)
