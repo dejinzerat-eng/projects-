@@ -27,12 +27,15 @@ const PreviewDto = Settings.partial({ name: true });
 const CACHE = 'public, max-age=300, s-maxage=900, stale-while-revalidate=3600';
 const FILE = /^([A-Za-z0-9_-]{16,64})\.xml$/;
 
-/** Veřejný XML feed inzerátů: /xml/<token>.xml (web ho přesměruje na /api/export/<token>.xml). */
-@Controller('export')
+/**
+ * Veřejný XML feed inzerátů: /xml/<token>.xml (web ho přesměruje na API). Na Vercelu dostane API při přesměrování
+ * původní cestu (/xml/…), lokálně /export/… – proto obě.
+ */
+@Controller()
 export class ExportPublicController {
   constructor(private prisma: PrismaService, private exports: FeedExportService) {}
 
-  @Get(':file')
+  @Get(['export/:file', 'xml/:file'])
   async feed(@Param('file') file: string, @Res() res: Response) {
     const token = FILE.exec(file)?.[1];
     const feed = token ? await this.prisma.exportFeed.findUnique({ where: { token } }) : null;
