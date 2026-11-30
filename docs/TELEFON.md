@@ -35,3 +35,8 @@ ve Vercelu zapne pravidlo „u inzerátů jen ověřené číslo“.
 Kód: `apps/api/src/users/phone-contact.ts`, `phone-privacy.ts`, `users.controller.ts` (`PUT /me/phone`),
 `apps/api/src/listings/guest-listing.controller.ts`, `apps/web/src/components/listing-wizard.tsx`,
 `seller-settings.tsx`. Testy: `phone-contact.spec.ts`, `phone-privacy.spec.ts`, `guest.spec.ts`.
+
+## Autobazary a realitní kanceláře
+
+Firmy přihlášené přes „Přidat autobazar / Přidat realitní kancelář“ mají telefon z přihlášky u všech nabídek z XML feedu
+a v profilu firmy (tlačítko „Zobrazit telefon“), pokud nezaškrtly „Neukazovat telefon“. Podrobnosti: [PRIHLASKA-PARTNERU.md](PRIHLASKA-PARTNERU.md#telefon-firmy).

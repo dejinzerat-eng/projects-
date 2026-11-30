@@ -17,7 +17,7 @@ Kód: `apps/api/src/feeds/partner-apply.ts` (pravidla, e-maily), `partner-applic
 | Patička › Portál | odkazy Přidat autobazar, Přidat realitní kancelář |
 | `/pridat-autobazar`, `/pridat-realitni-kancelar` | výhody, „Jak to probíhá“ a přihláška |
 | `/autobazary`, `/realitni-kancelare` | veřejný seznam firem (název, město, počet nabídek, web) → profil firmy |
-| `/uzivatel/<id>` | profil firmy: štítek Autobazar / Realitní kancelář, web firmy, **všechny** aktivní nabídky (po 60, tlačítko „Zobrazit další“) |
+| `/uzivatel/<id>` | profil firmy: štítek Autobazar / Realitní kancelář, web firmy, tlačítko **Zobrazit telefon**, **všechny** aktivní nabídky (po 60, tlačítko „Zobrazit další“) |
 
 Všechny čtyři nové stránky jsou v sitemapě.
 
@@ -44,7 +44,7 @@ Všechny čtyři nové stránky jsou v sitemapě.
 - Odkaz na feed musí vést na veřejnou adresu (ne do vnitřní sítě).
 - Ochrana proti robotům: CAPTCHA (Cloudflare Turnstile, pokud je nastavená), skryté pole-past a nejvýše 3 odeslání za minutu z jedné adresy.
 - Když stejná firma (stejný e-mail a typ) pošle přihlášku znovu, dokud není vyřízená, **aktualizuje** se původní – žádné duplicity.
-- Telefon se na webu nezobrazuje, slouží jen pro domluvu.
+- Telefon se zákazníkům **zobrazí** u nabídek firmy a v jejím profilu. Kdo nechce, zaškrtne **„Neukazovat telefon“** – číslo pak slouží jen pro domluvu se správcem.
 
 **E-maily po odeslání** (přes Resend; bez nastaveného klíče se jen zapíšou do logu):
 - firmě potvrzení s číslem přihlášky (např. `SP-2026-7K3M9Q`); odpověď na e-mail jde na adresu provozovatele (`OPERATOR_EMAIL`),
@@ -67,6 +67,18 @@ U každé přihlášky jsou kontakty (klikací e-mail a telefon), odkaz do ARES 
 
 Vše se zapisuje do auditního logu (`partner_application.approve` / `reject` / `reopen`, `feed.company`).
 
+## Telefon firmy
+
+- Firma v přihlášce vyplní telefon a může zaškrtnout **„Neukazovat telefon“** (výchozí stav: telefon se ukazuje). Správce volbu vidí u přihlášky
+  i v e-mailu („Telefon na webu“) a v okně **Schválit…** ji může změnit.
+- Po schválení má každá nabídka firmy v kontaktu tlačítko **Zobrazit telefon** a stejné tlačítko je i v profilu firmy pod „Napsat zprávu“.
+  Číslo se ukáže po kliknutí přihlášenému návštěvníkovi (jako u ostatních inzerátů – ochrana před roboty, nejvýše 50 zobrazení denně).
+- Změnit nebo skrýt telefon jde kdykoli: správce v **detailu partnera › Účet partnera › Telefon firmy / Neukazovat telefon**, firma sama
+  v **Nastavení účtu** (stejně jako běžný prodejce, viz [TELEFON.md](TELEFON.md)).
+- Firma, která už u nás účet má: když účet telefon nemá nebo má stejné číslo, platí volba z přihlášky; jiné číslo, které si firma nastavila sama, zůstává.
+- Přihlášky odeslané před touto změnou (formulář tehdy sliboval, že se telefon nezobrazí) mají „Neukazovat telefon“ zaškrtnuté.
+  Firmám schváleným dřív zapněte telefon v detailu partnera (odškrtnout „Neukazovat telefon“ a Uložit).
+
 ## Seznam firem
 
 - Ve veřejném seznamu je firma, která má nastavený typ (Autobazar / Realitní kancelář), není zablokovaná a má **aspoň jednu zveřejněnou nabídku**.
@@ -76,7 +88,7 @@ Vše se zapisuje do auditního logu (`partner_application.approve` / `reject` / 
 
 ## Databáze
 
-Migrace `20261130050000_partner_applications` a `20261130060000_partner_promo` jen **přidávají**: tabulku `PartnerApplication` a nepovinné sloupce `User.partnerKind`, `User.website` a `User.partnerPromoUntil`.
+Migrace `20261130050000_partner_applications` a `20261130060000_partner_promo` jen **přidávají**: tabulku `PartnerApplication` (+ sloupec `showPhone` v migraci `20261130070000_partner_application_phone`) a nepovinné sloupce `User.partnerKind`, `User.website` a `User.partnerPromoUntil`.
 Nic stávajícího nemění ani nemaže.
 
 ## Testy
@@ -85,4 +97,5 @@ Nic stávajícího nemění ani nemaže.
 - `pnpm --filter @dej/api partners:e2e` – celý průběh nad skutečnou databází a falešným webem autobazaru (65 vozů): chyby formuláře, past na roboty,
   e-maily firmě i správci, opakované odeslání bez duplicit, přihláška bez feedu, limit odeslání, oprávnění, zamítnutí a vrácení,
   schválení (nový účet, partner, e-mail s heslem), synchronizace, veřejný seznam, profil s nabídkami po stránkách, změna typu/webu,
+  telefon firmy (tlačítko u inzerátu i v profilu, jen pro přihlášené, skrytí a změna v administraci, „Neukazovat telefon“ v přihlášce),
   schválení k existujícímu účtu, akce prvních 10 firem (přidělení na 2 roky, počet volných míst, obsazení, nezaškrtnutá akce). Běží i v GitHub kontrole.

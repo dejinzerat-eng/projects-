@@ -12,6 +12,9 @@ import { ATTR_FIELDS, CORE_FIELDS, FIELD_LABEL, type FieldMap } from './feed-map
 import { FeedParseError } from './feed-parse';
 import { asCategoryMap, asFieldMap, FeedImportService, type FeedSettings } from './feed-import.service';
 import { checkUrl } from './feed-source';
+import { normalizePhone } from '../legacy/legacy-map';
+import { keepsPhoneConsent } from '../users/phone-consent';
+import { PHONE_FORMAT_ERROR } from '../users/phone-contact';
 import { ensurePartnerAccount } from './partner-account';
 
 const FIELD_KEYS = [...CORE_FIELDS, ...ATTR_FIELDS] as [string, ...string[]];
@@ -44,12 +47,23 @@ const CreateDto = Settings.extend({
     z.object({
       mode: z.literal('new'), email: z.string().trim().max(254), companyName: z.string().trim().min(2, 'Zadejte název firmy.').max(120),
       companyId: z.string().trim().max(20).optional(), phone: z.string().trim().max(30).optional(), city: z.string().trim().max(80).optional(),
-      partnerKind: Kind, website: Website,
+      partnerKind: Kind, website: Website, showPhone: z.boolean().default(false),
     }),
   ]),
 });
 /** Zařazení firmy do veřejného seznamu autobazarů / realitních kanceláří a její web. */
-const CompanyDto = z.object({ partnerKind: Kind, website: Website });
+const CompanyDto = z.object({
+  partnerKind: Kind, website: Website,
+  /** Telefon firmy (prázdný = smazat) a zda ho ukazovat zákazníkům u nabídek a v profilu */
+  phone: z.string().trim().max(30).nullable().optional().transform((v, ctx) => {
+    if (v === undefined) return undefined;
+    if (!v) return null;
+    const p = normalizePhone(v);
+    if (!p) ctx.addIssue({ code: 'custom', message: PHONE_FORMAT_ERROR });
+    return p;
+  }),
+  showPhone: z.boolean().optional(),
+});
 const PreviewDto = Settings.partial({ name: true }).extend({ feedId: z.string().max(40).optional() });
 const SyncDto = z.object({ skip: z.array(z.string().max(120)).max(5000).default([]) });
 const DeleteDto = z.object({ listings: z.enum(['expire', 'keep']) });
@@ -100,7 +114,7 @@ export class FeedsAdminController {
   async detail(@Param('id') id: string) {
     const f = await this.prisma.partnerFeed.findUnique({
       where: { id },
-      include: { user: { select: { id: true, email: true, name: true, companyName: true, companyId: true, companyVerifiedAt: true, passwordHash: true, googleId: true, partnerInvitedAt: true, status: true, partnerKind: true, website: true, partnerPromoUntil: true } }, runs: { orderBy: { startedAt: 'desc' }, take: 15 } },
+      include: { user: { select: { id: true, email: true, name: true, companyName: true, companyId: true, companyVerifiedAt: true, passwordHash: true, googleId: true, partnerInvitedAt: true, status: true, partnerKind: true, website: true, partnerPromoUntil: true, phone: true, showPhone: true } }, runs: { orderBy: { startedAt: 'desc' }, take: 15 } },
     });
     if (!f) throw new NotFoundException('Partner neexistuje.');
     const counts = (await this.countsByFeed([id])).get(id) ?? {};
@@ -138,9 +152,21 @@ export class FeedsAdminController {
   async company(@Param('id') id: string, @CurrentUser() u: AuthUser, @Body(new ZodPipe(CompanyDto)) dto: z.infer<typeof CompanyDto>) {
     const f = await this.prisma.partnerFeed.findUnique({ where: { id } });
     if (!f) throw new NotFoundException('Partner neexistuje.');
-    const data = { ...(dto.partnerKind !== undefined ? { partnerKind: dto.partnerKind } : {}), ...(dto.website !== undefined ? { website: dto.website } : {}) };
+    const cur = await this.prisma.user.findUniqueOrThrow({ where: { id: f.userId }, select: { phone: true, showPhone: true } });
+    const data: Prisma.UserUpdateInput = { ...(dto.partnerKind !== undefined ? { partnerKind: dto.partnerKind } : {}), ...(dto.website !== undefined ? { website: dto.website } : {}) };
+    if (dto.phone === null) Object.assign(data, { phone: null, phoneVerifiedAt: null, showPhone: false });
+    else if (dto.phone && !keepsPhoneConsent(cur.phone, dto.phone)) {
+      if (await this.prisma.user.findFirst({ where: { phone: dto.phone, phoneVerifiedAt: { not: null }, id: { not: f.userId } }, select: { id: true } })) {
+        throw new BadRequestException({ message: 'Toto číslo už je ověřené u jiného účtu.', field: 'phone' });
+      }
+      Object.assign(data, { phone: dto.phone, phoneVerifiedAt: null });
+    }
+    if (dto.showPhone !== undefined && dto.phone !== null) {
+      if (dto.showPhone && !(dto.phone ?? cur.phone)) throw new BadRequestException({ message: 'Nejdřív zadejte telefon firmy.', field: 'phone' });
+      data.showPhone = dto.showPhone;
+    }
     await this.prisma.user.update({ where: { id: f.userId }, data });
-    await this.prisma.auditLog.create({ data: { actorId: u.id, action: 'feed.company', targetType: 'user', targetId: f.userId, meta: data } });
+    await this.prisma.auditLog.create({ data: { actorId: u.id, action: 'feed.company', targetType: 'user', targetId: f.userId, meta: JSON.parse(JSON.stringify(dto)) as Prisma.InputJsonValue } });
     return { ok: true };
   }
 

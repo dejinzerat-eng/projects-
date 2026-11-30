@@ -635,6 +635,8 @@ model PartnerApplication {
   contactName  String
   email        String
   phone        String
+  /// Zobrazovat telefon zákazníkům u nabídek a v profilu firmy (přihláška: „Neukazovat telefon“ nezaškrtnuto)
+  showPhone    Boolean      @default(true)
   website      String?
   feedUrl      String?
   /// Firma zatím XML feed nemá nebo neví – ozveme se

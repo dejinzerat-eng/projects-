@@ -8,7 +8,7 @@ import { FollowButton } from '@/components/follow-button';
 import { MessageUserButton } from '@/components/messages/message-user-button';
 import { ReportButton } from '@/components/report-button';
 import { JsonLd } from '@/components/json-ld';
-import { api } from '@/lib/api';
+import { api, getMe } from '@/lib/api';
 import { getFavoriteIds } from '@/lib/favorites';
 import { profileJsonLd } from '@/lib/jsonld';
 import { social } from '@/lib/seo';
@@ -16,11 +16,12 @@ import { ago, plural } from '@/lib/format';
 import type { ListingCard } from '@/lib/types';
 import { ActiveListings } from './active-listings';
 import { OfferHistory, type HistoryPage } from './offer-history';
+import { ProfilePhone } from './profile-phone';
 
 interface Company { verified: boolean; name: string | null; ico: string | null; vatId: string | null; address: string | null; verifiedAt: string | null; aresUrl: string | null }
 interface Profile {
   id: string; name: string; avatarUrl: string | null; bio: string | null; city: string | null; createdAt: string; lastSeenAt: string | null;
-  phoneVerified: boolean; emailVerified: boolean; isBusiness: boolean; companyName: string | null; company: Company | null; partnerKind: string | null; website: string | null;
+  phoneVerified: boolean; emailVerified: boolean; isBusiness: boolean; companyName: string | null; company: Company | null; partnerKind: string | null; website: string | null; hasPhone?: boolean;
   rating: number | null; reviewCount: number; ratingDistribution: Record<string, number>; reviews: { id: string; rating: number; text: string | null; createdAt: string; author: { name: string } }[];
   soldCount: number; followers: number; isFollowing: boolean; trust: number; trustBreakdown: { label: string; ok: boolean }[]; listings: ListingCard[]; listingsTotal: number; listingsPages: number; history: HistoryPage;
 }
@@ -50,7 +51,7 @@ function Verification({ ok, yes, no }: { ok: boolean; yes: string; no: string })
 }
 
 export default async function Page({ params }: Props) {
-  const p = await load((await params).id);
+  const [p, me] = await Promise.all([load((await params).id), getMe()]);
   const name = p.companyName ?? p.name;
   const c = p.company;
   return (
@@ -86,7 +87,7 @@ export default async function Page({ params }: Props) {
               <div className="rounded-xl bg-surface-2 p-2.5"><dt className="text-xs text-muted">Prodáno</dt><dd className="font-bold">{p.soldCount}</dd></div>
               <div className="rounded-xl bg-surface-2 p-2.5"><dt className="text-xs text-muted">Sledující</dt><dd className="font-bold">{p.followers}</dd></div>
             </dl>
-            <div className="mt-5"><MessageUserButton userId={p.id} name={name} /></div>
+            <div className="mt-5 space-y-2"><MessageUserButton userId={p.id} name={name} />{p.hasPhone && <ProfilePhone userId={p.id} loggedIn={!!me} />}</div>
             <div className="mt-5 flex items-center justify-between gap-2"><FollowButton id={p.id} initial={p.isFollowing} /><ReportButton targetType="USER" targetId={p.id} label="Nahlásit" /></div>
             {p.lastSeenAt && <p className="mt-3 text-xs text-muted">Naposledy aktivní {ago(p.lastSeenAt)}</p>}
           </div>
