@@ -120,6 +120,8 @@ model User {
   partnerKind       String?
   /// Web firmy (odkaz na profilu, rel="nofollow")
   website           String?
+  /// Zaváděcí akce pro prvních 10 autobazarů / realitních kanceláří: účet (u RK prémiový) zdarma do tohoto data. docs/PRIHLASKA-PARTNERU.md
+  partnerPromoUntil DateTime?
 
   listings        Listing[]
   favorites       Favorite[]

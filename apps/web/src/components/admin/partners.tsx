@@ -17,7 +17,7 @@ export interface FeedSettings {
 export interface FeedRun { id: string; trigger: string; startedAt: string; finishedAt: string | null; status: string; items: number; created: number; updated: number; unchanged: number; removed: number; skipped: number; errors: number; message: string | null; problems: { id: string; title?: string; message: string }[] }
 export interface FeedDetail extends FeedSettings {
   id: string; lastSyncAt: string | null; lastStatus: string | null; lastMessage: string | null; nextSyncAt: string | null; currentRunId: string | null;
-  user: { id: string; email: string; name: string; companyName: string | null; companyId: string | null; companyVerifiedAt: string | null; partnerInvitedAt: string | null; status: string; claimed: boolean; invalidEmail: boolean; partnerKind: string | null; website: string | null };
+  user: { id: string; email: string; name: string; companyName: string | null; companyId: string | null; companyVerifiedAt: string | null; partnerInvitedAt: string | null; status: string; claimed: boolean; invalidEmail: boolean; partnerKind: string | null; website: string | null; partnerPromoUntil: string | null };
   counts: Record<string, number>; runs: FeedRun[];
 }
 interface PreviewItem {
@@ -110,6 +110,7 @@ function CompanyListing({ feed }: { feed: FeedDetail }) {
         <button className="btn btn-outline btn-sm" onClick={save} disabled={busy || !dirty}>{busy ? 'Ukládám…' : 'Uložit'}</button>
         {k && <Link href={k.listPath} target="_blank" className="text-sm text-muted hover:underline">Firma se zobrazí v seznamu „{k.plural}“, jakmile bude mít zveřejněnou nabídku.</Link>}
       </div>
+      {feed.user.partnerPromoUntil && <p className="rounded-lg bg-brand-soft px-3 py-2 text-sm text-brand-ink">Zaváděcí akce: {feed.user.partnerKind === 'REALITY' ? 'prémiový účet' : 'účet'} zdarma do {new Date(feed.user.partnerPromoUntil).toLocaleDateString('cs-CZ')}.</p>}
     </div>
   );
 }
