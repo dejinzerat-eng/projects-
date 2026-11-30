@@ -100,7 +100,7 @@ export class FeedsAdminController {
   async detail(@Param('id') id: string) {
     const f = await this.prisma.partnerFeed.findUnique({
       where: { id },
-      include: { user: { select: { id: true, email: true, name: true, companyName: true, companyId: true, companyVerifiedAt: true, passwordHash: true, googleId: true, partnerInvitedAt: true, status: true, partnerKind: true, website: true } }, runs: { orderBy: { startedAt: 'desc' }, take: 15 } },
+      include: { user: { select: { id: true, email: true, name: true, companyName: true, companyId: true, companyVerifiedAt: true, passwordHash: true, googleId: true, partnerInvitedAt: true, status: true, partnerKind: true, website: true, partnerPromoUntil: true } }, runs: { orderBy: { startedAt: 'desc' }, take: 15 } },
     });
     if (!f) throw new NotFoundException('Partner neexistuje.');
     const counts = (await this.countsByFeed([id])).get(id) ?? {};

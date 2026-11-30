@@ -21,6 +21,21 @@ Kód: `apps/api/src/feeds/partner-apply.ts` (pravidla, e-maily), `partner-applic
 
 Všechny čtyři nové stránky jsou v sitemapě.
 
+## Zaváděcí akce: prvních 10 firem na 2 roky zdarma
+
+- **Auto-moto:** „Prvních 10 autobazarů na 2 roky zdarma“. **Reality:** „Prvních 10 realitních kanceláří – prémiový účet na 2 roky zdarma“.
+- Zobrazuje se jako zelený pruh v kategorii (pod nadpisem, i v podkategoriích), na kartě pod výpisem a nahoře na stránce přihlášky,
+  vždy s počtem volných míst („zbývají 3 místa“). Každý typ firmy má svých 10 míst.
+- Místo se obsadí **při schválení** přihlášky: v okně „Schválit…“ je zaškrtnuté „Zařadit do akce“ (dokud jsou volná místa; lze odškrtnout).
+  Firmě se k účtu zapíše datum konce akce (`User.partnerPromoUntil` = den schválení + 2 roky), uvidíte ho v detailu partnera › Účet partnera
+  a firma ho dostane v e-mailu o schválení. Dvě současná schválení limit nepřekročí (zámek v databázi).
+- Jakmile je obsazeno všech 10 míst, akce **z webu sama zmizí** (veřejný stav: `GET /partners/promo`, web ho obnovuje každou minutu).
+  Obsazenost je vidět i nahoře v Přihláškách firem.
+- Počítají se firmy, které mají akci zapsanou a jsou v seznamu daného typu. Když firmu v detailu partnera přepnete na „Nezobrazovat v seznamu firem“,
+  její místo se uvolní (datum akce u účtu zůstane).
+- Placené služby zatím nejsou, takže akce teď znamená hlavně záruku: až se spustí prémiové účty (fáze Premium), firmy s platnou akcí je budou mít zdarma
+  do zapsaného data. Limit a délka jsou v `packages/shared/src/partners.ts` (`PARTNER_PROMO`).
+
 ## Přihláška (formulář)
 
 - Funguje bez přihlášení. Povinné: název firmy, **IČO** (kontroluje se kontrolní číslice), jméno kontaktní osoby, e-mail, telefon,
@@ -61,7 +76,7 @@ Vše se zapisuje do auditního logu (`partner_application.approve` / `reject` / 
 
 ## Databáze
 
-Migrace `20261130050000_partner_applications` jen **přidává**: tabulku `PartnerApplication` a nepovinné sloupce `User.partnerKind` a `User.website`.
+Migrace `20261130050000_partner_applications` a `20261130060000_partner_promo` jen **přidávají**: tabulku `PartnerApplication` a nepovinné sloupce `User.partnerKind`, `User.website` a `User.partnerPromoUntil`.
 Nic stávajícího nemění ani nemaže.
 
 ## Testy
@@ -70,4 +85,4 @@ Nic stávajícího nemění ani nemaže.
 - `pnpm --filter @dej/api partners:e2e` – celý průběh nad skutečnou databází a falešným webem autobazaru (65 vozů): chyby formuláře, past na roboty,
   e-maily firmě i správci, opakované odeslání bez duplicit, přihláška bez feedu, limit odeslání, oprávnění, zamítnutí a vrácení,
   schválení (nový účet, partner, e-mail s heslem), synchronizace, veřejný seznam, profil s nabídkami po stránkách, změna typu/webu,
-  schválení k existujícímu účtu. Běží i v GitHub kontrole.
+  schválení k existujícímu účtu, akce prvních 10 firem (přidělení na 2 roky, počet volných míst, obsazení, nezaškrtnutá akce). Běží i v GitHub kontrole.

@@ -10,6 +10,7 @@ import { RedisService } from '../common/redis.service';
 import { ClientInfo, SecurityAction, writeAudit } from './audit';
 import { describeDevice } from './device';
 import { escapeHtml } from './html';
+import { PARTNER_PROMO } from '@dej/shared';
 import { INVITE_SUBJECT, INVITE_TTL_MIN, legacyInviteHtml, legacyInviteSampleHtml } from '../legacy/legacy-invite';
 import type { CompanyUpdate } from '../users/company';
 import { keepsPhoneConsent } from '../users/phone-consent';
@@ -351,7 +352,7 @@ export class AuthService {
    * Schválená přihláška autobazaru / realitní kanceláře (docs/PRIHLASKA-PARTNERU.md). Účet bez hesla dostane rovnou
    * odkaz na nastavení hesla (14 dní); kdo už heslo nebo Google má, jen se přihlásí.
    */
-  async sendPartnerApproved(user: { id: string; email: string; name: string; passwordHash: string | null; googleId: string | null; appleId: string | null }, ref: string) {
+  async sendPartnerApproved(user: { id: string; email: string; name: string; passwordHash: string | null; googleId: string | null; appleId: string | null }, ref: string, promo: { until: Date; kind: string } | null = null) {
     const site = config.webOrigin.replace(/^https?:\/\//, '');
     const needsPassword = !(user.passwordHash || user.googleId || user.appleId);
     const link = needsPassword ? `${config.webOrigin}/obnova-hesla?token=${await this.issueToken(user.id, 'PASSWORD_RESET', 60 * 24 * 14)}` : `${config.webOrigin}/prihlaseni`;
@@ -361,6 +362,9 @@ export class AuthService {
       (needsPassword
         ? `<p>Heslo k firemnímu účtu si nastavíte zde (odkaz platí 14 dní a lze ho použít jen jednou):</p><p><a href="${link}">${link}</a></p>`
         : `<p>K účtu se přihlásíte svým e-mailem: <a href="${link}">${link}</a></p>`) +
+      (promo
+        ? `<p><b>Jste mezi prvními ${PARTNER_PROMO.limit} firmami:</b> ${promo.kind === 'REALITY' ? 'prémiový účet máte' : 'účet máte'} zdarma až do ${promo.until.toLocaleDateString('cs-CZ', { timeZone: 'Europe/Prague' })}.</p>`
+        : '') +
       `<p>Po přihlášení uvidíte své nabídky a zprávy od zájemců. Nabídky upravujte ve svém systému – změny se k nám přenesou při další synchronizaci.</p>`);
     return needsPassword;
   }

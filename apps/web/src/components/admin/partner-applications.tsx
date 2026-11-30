@@ -14,7 +14,8 @@ export interface Application {
   feedUrl: string | null; noFeed: boolean; city: string | null; listingCount: number | null; note: string | null; status: string; createdAt: string; updatedAt: string;
   decidedAt: string | null; decisionNote: string | null; feed: { id: string; name: string } | null; account: { id: string; status: string } | null;
 }
-export interface ApplicationList { rows: Application[]; counts: Record<string, number>; status: string }
+export type PromoState = Record<string, { limit: number; years: number; used: number; left: number }>;
+export interface ApplicationList { rows: Application[]; counts: Record<string, number>; status: string; promo: PromoState }
 
 const TABS: [string, string][] = [['NEW', 'Nové'], ['APPROVED', 'Schválené'], ['REJECTED', 'Zamítnuté'], ['ALL', 'Vše']];
 const STATUS: Record<string, [string, string]> = { NEW: ['Nová', 'bg-top-soft text-ink'], APPROVED: ['Schválená', 'bg-brand-soft text-brand-ink'], REJECTED: ['Zamítnutá', 'bg-surface-2'] };
@@ -45,6 +46,7 @@ export function PartnerApplications({ data, highlight, mailReady }: { data: Appl
           })}
         </div>
       </div>
+      <p className="text-sm text-ink-2">Akce „prvních {data.promo.AUTO?.limit ?? 10} firem na 2 roky zdarma“: autobazary {data.promo.AUTO?.used ?? 0}/{data.promo.AUTO?.limit ?? 10}, realitní kanceláře {data.promo.REALITY?.used ?? 0}/{data.promo.REALITY?.limit ?? 10} míst obsazeno.</p>
       <p className="text-sm text-muted">Autobazary a realitní kanceláře se hlásí tlačítkem „Přidat autobazar“ / „Přidat realitní kancelář“ v kategoriích Auto-moto a Reality. Schválením vznikne firemní účet a partner s XML importem.</p>
       {data.rows.length ? (
         <ul className="space-y-3">
@@ -82,7 +84,7 @@ export function PartnerApplications({ data, highlight, mailReady }: { data: Appl
           })}
         </ul>
       ) : <div className="card p-6 text-center text-sm text-muted">{data.status === 'NEW' ? 'Žádné nové přihlášky.' : 'Nic tu není.'}</div>}
-      {approving && <ApproveDialog a={approving} mailReady={mailReady} onClose={() => setApproving(null)} />}
+      {approving && <ApproveDialog a={approving} mailReady={mailReady} promo={data.promo[approving.kind]} onClose={() => setApproving(null)} />}
       {rejecting && <RejectDialog a={rejecting} mailReady={mailReady} onClose={() => setRejecting(null)} />}
     </section>
   );
@@ -105,10 +107,11 @@ function Modal({ title, children, onClose, labelId }: { title: string; children:
   );
 }
 
-function ApproveDialog({ a, mailReady, onClose }: { a: Application; mailReady: boolean; onClose: () => void }) {
+function ApproveDialog({ a, mailReady, promo, onClose }: { a: Application; mailReady: boolean; promo?: PromoState[string]; onClose: () => void }) {
   const router = useRouter();
   const toast = useToast();
-  const [v, setV] = useState({ name: a.companyName, url: a.feedUrl ?? '', format: 'auto', defaultCity: a.city ?? '', requireApproval: true, notify: true });
+  const promoLeft = promo?.left ?? 0;
+  const [v, setV] = useState({ name: a.companyName, url: a.feedUrl ?? '', format: 'auto', defaultCity: a.city ?? '', requireApproval: true, notify: true, promo: promoLeft > 0 });
   const [check, setCheck] = useState<FeedCheck | null>(null);
   const [busy, setBusy] = useState<'' | 'check' | 'save'>('');
 
@@ -120,8 +123,8 @@ function ApproveDialog({ a, mailReady, onClose }: { a: Application; mailReady: b
   const approve = async () => {
     setBusy('save');
     try {
-      const r = await call<{ feedId: string; newAccount: boolean; mailed: boolean }>(`/admin/partner-applications/${a.id}/approve`, 'POST', { ...v, defaultCity: v.defaultCity.trim() || null });
-      toast(`Partner založen${r.newAccount ? ' i s novým firemním účtem' : ''}${r.mailed ? ', firmě odešel e-mail' : ''}. Teď spusťte první synchronizaci.`);
+      const r = await call<{ feedId: string; newAccount: boolean; mailed: boolean; promoUntil: string | null }>(`/admin/partner-applications/${a.id}/approve`, 'POST', { ...v, defaultCity: v.defaultCity.trim() || null });
+      toast(`Partner založen${r.newAccount ? ' i s novým firemním účtem' : ''}${r.promoUntil ? `, akce zdarma do ${new Date(r.promoUntil).toLocaleDateString('cs-CZ')}` : ''}${r.mailed ? ', firmě odešel e-mail' : ''}. Teď spusťte první synchronizaci.`);
       router.push(`/admin/partneri/${r.feedId}`);
     } catch (e) { toast((e as Error).message, 'error'); setBusy(''); }
   };
@@ -146,6 +149,7 @@ function ApproveDialog({ a, mailReady, onClose }: { a: Application; mailReady: b
           <div><label className="label" htmlFor="ap-city">Místo, když ho nabídka neuvádí</label><input id="ap-city" className="input" value={v.defaultCity} maxLength={80} onChange={(e) => setV({ ...v, defaultCity: e.target.value })} /></div>
         </div>
         <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-0.5 size-5" checked={v.requireApproval} onChange={(e) => setV({ ...v, requireApproval: e.target.checked })} /><span><span className="font-medium">Nové nabídky schvalovat ručně</span><span className="block text-muted">Doporučeno u nového partnera.</span></span></label>
+        <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-0.5 size-5 shrink-0" checked={v.promo} disabled={!promoLeft} onChange={(e) => setV({ ...v, promo: e.target.checked })} /><span><span className="font-medium">Zařadit do akce: {(PARTNER_KINDS as Record<string, { promo: string }>)[a.kind]?.promo}</span><span className="block text-muted">{promoLeft ? `Volná místa: ${promoLeft} z ${promo!.limit}. Firma dostane zdarma na ${promo!.years} roky (zapíše se k účtu; pokud ji už má, nic se nezmění).` : 'Všechna místa v akci jsou obsazená.'}</span></span></label>
         <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-0.5 size-5" checked={v.notify && mailReady} disabled={!mailReady} onChange={(e) => setV({ ...v, notify: e.target.checked })} /><span><span className="font-medium">Poslat firmě e-mail o schválení</span><span className="block text-muted">{mailReady ? 'S odkazem na nastavení hesla k firemnímu účtu (platí 14 dní).' : 'Odesílání e-mailů zatím není nastavené.'}</span></span></label>
         {check && (
           <div className="rounded-xl bg-surface-2 p-3 text-sm" aria-live="polite">

@@ -76,7 +76,9 @@ const syncAll = async (feedId) => {
   throw new Error('synchronizace neskončila');
 };
 
+const DUMMY = (i) => `promo${i}.partners-e2e@example.cz`;
 async function cleanup() {
+  await prisma.user.deleteMany({ where: { email: { in: Array.from({ length: 12 }, (_, i) => DUMMY(i)) } } });
   await prisma.partnerApplication.deleteMany({ where: { email: { in: EMAILS } } });
   for (const email of EMAILS) {
     const user = await prisma.user.findUnique({ where: { email } });
@@ -95,7 +97,7 @@ const application = (over = {}) => ({
   website: 'www.autobazar-e2e.cz', feedUrl, noFeed: false, city: 'Brno', listingCount: 65, note: 'Používáme program AutoSoft.', consent: true, ...over,
 });
 
-let autoApp, rkApp, feedId, userId;
+let autoApp, rkApp, feedId, userId, promoBefore;
 try {
   await cleanup();
   const deadline = Date.now() + 30_000;
@@ -206,6 +208,15 @@ try {
     assert.equal((await prisma.partnerApplication.findUnique({ where: { id: rkApp.id } })).status, 'NEW');
   });
 
+  await check('akce „prvních 10 firem“: veřejný stav volných míst', async () => {
+    const r = await call('/partners/promo', 'GET', undefined, { anonymous: true });
+    assert.equal(r.status, 200);
+    assert.equal(r.body.AUTO.limit, 10);
+    assert.equal(r.body.AUTO.years, 2);
+    assert.equal(r.body.AUTO.left, 10 - r.body.AUTO.used);
+    promoBefore = r.body;
+  });
+
   await check('schválení: nový firemní účet + partner s XML importem + e-mail s odkazem na heslo', async () => {
     assert.equal((await call(`/admin/partner-applications/${autoApp.id}/approve`, 'POST', { name: 'X', url: 'ftp://x.cz/a.xml' })).status, 400);
     const before = mails.length;
@@ -223,6 +234,13 @@ try {
     assert.equal(u.website, 'https://www.autobazar-e2e.cz');
     assert.equal(u.passwordHash, null);
     assert.ok(u.partnerInvitedAt);
+    // akce: firma je mezi prvními 10 → zdarma na 2 roky
+    assert.ok(u.partnerPromoUntil, 'akce zapsaná k účtu');
+    const years = (u.partnerPromoUntil.getTime() - Date.now()) / (365.25 * 24 * 3600_000);
+    assert.ok(years > 1.99 && years < 2.01, `akce na ${years} let`);
+    assert.ok(r.body.promoUntil);
+    assert.equal(r.body.promoPlace, promoBefore.AUTO.used + 1);
+    assert.equal((await call('/partners/promo', 'GET', undefined, { anonymous: true })).body.AUTO.used, promoBefore.AUTO.used + 1);
     const feed = await prisma.partnerFeed.findUnique({ where: { id: feedId } });
     assert.equal(feed.url, feedUrl);
     assert.equal(feed.userId, userId);
@@ -233,6 +251,7 @@ try {
     const m = mails.slice(before).find((x) => x.to === AUTO_EMAIL);
     assert.ok(m, 'e-mail o schválení');
     assert.match(m.html, /obnova-hesla\?token=/);
+    assert.match(m.html, /mezi prvními 10 firmami/);
     assert.equal((await call(`/admin/partner-applications/${autoApp.id}/approve`, 'POST', { name: 'X', url: feedUrl })).status, 400);
     assert.ok(await prisma.auditLog.findFirst({ where: { action: 'partner_application.approve', targetId: feedId } }));
   });
@@ -293,11 +312,23 @@ try {
     assert.equal(u.website, 'https://autobazar-e2e.cz/nabidka');
   });
 
+  await check('akce: po obsazení 10 míst ukazuje 0 volných (web akci skryje), realitky mají svých 10', async () => {
+    const st = (await call('/partners/promo', 'GET', undefined, { anonymous: true })).body;
+    const until = new Date(Date.now() + 365 * 24 * 3600_000);
+    for (let i = 0; i < st.AUTO.left; i++) await prisma.user.create({ data: { email: DUMMY(i), name: `Promo ${i}`, isBusiness: true, partnerKind: 'AUTO', partnerPromoUntil: until } });
+    const after = (await call('/partners/promo', 'GET', undefined, { anonymous: true })).body;
+    assert.equal(after.AUTO.left, 0);
+    assert.equal(after.AUTO.used, 10);
+    assert.equal(after.REALITY.used, promoBefore.REALITY.used, 'realitky mají vlastních 10 míst');
+    const list = await call('/admin/partner-applications');
+    assert.equal(list.body.promo.AUTO.left, 0);
+  });
+
   await check('schválení k existujícímu účtu (firma už u nás je)', async () => {
     const existing = await prisma.user.create({ data: { email: RK_EMAIL, name: 'Reality E2E', isBusiness: true, companyName: 'Reality E2E s.r.o.' } });
     const list = await call('/admin/partner-applications');
     assert.equal(list.body.rows.find((a) => a.id === rkApp.id).account.id, existing.id);
-    const r = await call(`/admin/partner-applications/${rkApp.id}/approve`, 'POST', { name: 'Reality E2E', url: feedUrl, notify: false });
+    const r = await call(`/admin/partner-applications/${rkApp.id}/approve`, 'POST', { name: 'Reality E2E', url: feedUrl, notify: false, promo: false });
     assert.equal(r.status, 201, JSON.stringify(r.body));
     assert.equal(r.body.newAccount, false);
     assert.equal(r.body.userId, existing.id);
@@ -305,6 +336,8 @@ try {
     const u = await prisma.user.findUnique({ where: { id: existing.id } });
     assert.equal(u.partnerKind, 'REALITY');
     assert.equal(u.website, null);
+    assert.equal(u.partnerPromoUntil, null, 'správce akci nezaškrtl');
+    assert.equal(r.body.promoUntil, null);
   });
 } catch (e) {
   checks.push(`FAIL příprava: ${e.message}`);

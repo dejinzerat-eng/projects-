@@ -7,13 +7,33 @@ export const PARTNER_KINDS = {
     label: 'Autobazar', plural: 'Autobazary', accusative: 'autobazar', category: 'auto-moto',
     applyPath: '/pridat-autobazar', listPath: '/autobazary', cta: 'Přidat autobazar',
     stock: 'vozy', stockOne: 'vůz', example: 'Autobazar Novák s.r.o.',
+    promo: 'Prvních 10 autobazarů na 2 roky zdarma', promoShort: 'na 2 roky zdarma',
   },
   REALITY: {
     label: 'Realitní kancelář', plural: 'Realitní kanceláře', accusative: 'realitní kancelář', category: 'reality',
     applyPath: '/pridat-realitni-kancelar', listPath: '/realitni-kancelare', cta: 'Přidat realitní kancelář',
     stock: 'nemovitosti', stockOne: 'nemovitost', example: 'Reality Novák s.r.o.',
+    promo: 'Prvních 10 realitních kanceláří – prémiový účet na 2 roky zdarma', promoShort: 'prémiový účet na 2 roky zdarma',
   },
 } as const;
+
+/**
+ * Zaváděcí akce (Kos 30. 11. 2026): prvních 10 schválených firem každého typu má účet na 2 roky zdarma
+ * (realitní kanceláře prémiový účet). Při schválení se firmě zapíše User.partnerPromoUntil; po naplnění se akce na webu skryje.
+ */
+export const PARTNER_PROMO = { limit: 10, years: 2 } as const;
+
+/** Do kdy platí akce firmě schválené v den `from` (o 2 roky později). */
+export function partnerPromoUntil(from: Date): Date {
+  const d = new Date(from);
+  d.setFullYear(d.getFullYear() + PARTNER_PROMO.years);
+  return d;
+}
+
+/** „zbývá 1 místo / 3 místa / 7 míst“ */
+export function promoSpotsLeft(n: number): string {
+  return n === 1 ? 'zbývá poslední místo' : n >= 2 && n <= 4 ? `zbývají ${n} místa` : `zbývá ${n} míst`;
+}
 
 export type PartnerKind = keyof typeof PARTNER_KINDS;
 export const PARTNER_KIND_KEYS = Object.keys(PARTNER_KINDS) as PartnerKind[];

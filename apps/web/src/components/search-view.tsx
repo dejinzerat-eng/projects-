@@ -10,7 +10,7 @@ import type { Category, SearchResult } from '@/lib/types';
 import { CompareBar } from './compare';
 import { Filters } from './filters';
 import { ListingGrid } from './listing-card';
-import { PartnerCtaButton } from './partner-pages';
+import { PartnerCtaButton, PartnerPromoStrip } from './partner-pages';
 import { RegionMap } from './region-map';
 import { SaveSearch } from './save-search';
 import { SortSelect } from './sort-select';
@@ -77,6 +77,7 @@ export async function SearchView({ searchParams, category, sub, basePath, headin
           <SaveSearch key={savedSearchKey(p)} params={p} savedId={saved.get(savedSearchKey(p)) ?? null} label={[p.q, subCat?.name ?? cat?.name, p.city ?? (p.lat != null ? 'v okolí mé polohy' : p.region ? regionName(p.region) : ''), p.priceMax ? `do ${p.priceMax} Kč` : ''].filter(Boolean).join(', ') || 'Všechny inzeráty'} />
         </div>
       </div>
+      {partnerKind && <PartnerPromoStrip kind={partnerKind} />}
       {recognized.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-brand-soft bg-brand-soft/50 px-4 py-2.5 text-sm">
           <Sparkles className="size-4 text-brand" /><span className="text-ink-2">Rozpoznali jsme:</span>

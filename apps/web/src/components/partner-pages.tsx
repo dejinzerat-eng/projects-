@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BadgeCheck, Building2, Car, ExternalLink, House, MapPin, MessageSquare, RefreshCw, Store, Wallet } from 'lucide-react';
-import { PARTNER_KINDS, type PartnerKind } from '@dej/shared';
+import { BadgeCheck, Building2, Car, ExternalLink, Gift, House, MapPin, MessageSquare, RefreshCw, Store, Wallet } from 'lucide-react';
+import { PARTNER_KINDS, PARTNER_PROMO, promoSpotsLeft, type PartnerKind } from '@dej/shared';
 import { api, getMe } from '@/lib/api';
 import { plural } from '@/lib/format';
 import { social } from '@/lib/seo';
@@ -15,6 +15,31 @@ import { PartnerApplyForm } from './partner-apply-form';
 
 const KindIcon = ({ kind, className }: { kind: PartnerKind; className?: string }) => (kind === 'AUTO' ? <Car className={className} /> : <House className={className} />);
 
+type PromoState = Record<PartnerKind, { limit: number; years: number; used: number; left: number }>;
+
+/** Kolik míst v zaváděcí akci zbývá (0 = akce se nezobrazuje). Při výpadku API akci raději neukážeme. */
+export async function promoLeft(kind: PartnerKind): Promise<number> {
+  const s = await api<PromoState>('/partners/promo', { revalidate: 60, auth: false }).catch(() => null);
+  return s?.[kind]?.left ?? 0;
+}
+
+/**
+ * Zaváděcí akce v kategorii: „Prvních 10 autobazarů na 2 roky zdarma“ / „Prvních 10 realitních kanceláří – prémiový účet
+ * na 2 roky zdarma“ s počtem volných míst. Po obsazení všech míst se sama skryje. docs/PRIHLASKA-PARTNERU.md
+ */
+export async function PartnerPromoStrip({ kind }: { kind: PartnerKind }) {
+  const left = await promoLeft(kind);
+  if (!left) return null;
+  const k = PARTNER_KINDS[kind];
+  return (
+    <Link href={k.applyPath} className="group mt-3 flex items-center gap-3 rounded-2xl border border-brand/30 bg-brand-soft px-4 py-2.5 text-sm text-ink transition-colors hover:border-brand">
+      <Gift className="size-5 shrink-0 text-brand" />
+      <span className="min-w-0 flex-1"><span className="font-bold">Akce: {k.promo}</span><span className="text-ink-2"> · {promoSpotsLeft(left)}</span></span>
+      <span className="hidden shrink-0 font-semibold text-brand-ink group-hover:underline sm:inline">{k.cta} →</span>
+    </Link>
+  );
+}
+
 /** Tlačítko „Přidat autobazar“ / „Přidat realitní kancelář“ v záhlaví kategorie. */
 export function PartnerCtaButton({ kind }: { kind: PartnerKind }) {
   const k = PARTNER_KINDS[kind];
@@ -22,12 +47,14 @@ export function PartnerCtaButton({ kind }: { kind: PartnerKind }) {
 }
 
 /** Pruh pod výpisem kategorie: pozvánka pro firmy + odkaz na seznam firem. */
-export function PartnerCtaCard({ kind }: { kind: PartnerKind }) {
+export async function PartnerCtaCard({ kind }: { kind: PartnerKind }) {
   const k = PARTNER_KINDS[kind];
+  const left = await promoLeft(kind);
   return (
     <div className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
       <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand-ink"><KindIcon kind={kind} className="size-6" /></span>
       <div className="min-w-0 flex-1">
+        {left > 0 && <p className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-bold text-brand-ink"><Gift className="size-3.5" />{k.promo} · {promoSpotsLeft(left)}</p>}
         <h2 className="text-lg font-bold">Jste {k.accusative}? Zveřejněte celou nabídku zdarma</h2>
         <p className="mt-0.5 text-[15px] text-muted">Stačí odkaz na XML feed, který už máte. {k.stock[0].toUpperCase()}{k.stock.slice(1)} se načtou samy a každý den se aktualizují.</p>
       </div>
@@ -50,9 +77,10 @@ export function applyMetadata(kind: PartnerKind): Metadata {
 
 export async function PartnerApplyPage({ kind }: { kind: PartnerKind }) {
   const k = PARTNER_KINDS[kind];
-  const [providers, me] = await Promise.all([
+  const [providers, me, left] = await Promise.all([
     api<{ captchaSiteKey: string | null }>('/auth/providers', { revalidate: 300, auth: false }).catch(() => ({ captchaSiteKey: null })),
     getMe(),
+    promoLeft(kind),
   ]);
   const perks: [typeof Wallet, string, string][] = [
     [Wallet, 'Zdarma', 'Zveřejnění celé nabídky nic nestojí. Spolupráci můžete kdykoli ukončit.'],
@@ -70,6 +98,15 @@ export async function PartnerApplyPage({ kind }: { kind: PartnerKind }) {
       <div className="grid gap-8 lg:grid-cols-[1fr_1.35fr] lg:gap-10">
         <div>
           <h1 className="h-display text-3xl font-bold sm:text-4xl">{k.cta}</h1>
+          {left > 0 && (
+            <div className="mt-4 flex items-start gap-3 rounded-2xl border border-brand/30 bg-brand-soft p-4">
+              <Gift className="mt-0.5 size-6 shrink-0 text-brand" />
+              <div>
+                <p className="font-bold">Akce: {k.promo}</p>
+                <p className="mt-0.5 text-sm text-ink-2">Platí pro prvních {PARTNER_PROMO.limit} schválených firem, {promoSpotsLeft(left)}. Akci zapíšeme k vašemu firemnímu účtu při schválení přihlášky.</p>
+              </div>
+            </div>
+          )}
           <p className="mt-3 text-lg text-ink-2">Máte {kind === 'AUTO' ? 'autobazar' : 'realitní kancelář'}? Vaše {k.stock} zveřejníme na DEJINZERAT.cz automaticky z XML feedu – nic nepřepisujete ručně.</p>
           <ul className="mt-6 space-y-4">
             {perks.map(([Icon, t, d]) => (
