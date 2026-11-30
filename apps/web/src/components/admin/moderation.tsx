@@ -6,6 +6,7 @@ import type { Permission } from '@dej/shared';
 import { call } from '@/lib/client';
 import { ago, listingUrl, price, STATUS_LABEL } from '@/lib/format';
 import { useAct, useReasonDialog } from './dialog';
+import { PhotoButton } from '../lightbox';
 
 interface Row {
   id: string; slug: string; title: string; price: number | null; priceNegotiable: boolean; image: string | null; status: string; spamScore: number;
@@ -25,23 +26,23 @@ export function ModerationList({ rows, perms }: { rows: Row[]; perms: Permission
   async function moderate(r: Row, action: 'approve' | 'reject' | 'delete') {
     let reason: string | undefined;
     if (action !== 'approve') {
-      const v = await ask({ title: action === 'reject' ? 'Zamítnout inzerát' : 'Smazat inzerát', label: 'Důvod (uvidí ho autor)', confirm: action === 'reject' ? 'Zamítnout' : 'Smazat', danger: true, initial: r.riskReasons[0] ?? '' });
+      const v = await ask({ title: action === 'reject' ? 'Zamítnout inzerát' : 'Smazat inzerát', label: 'Důvod pro autora', hint: 'Když důvod nevyplníte, autor uvidí obecný text „nesplňuje pravidla portálu“.', confirm: action === 'reject' ? 'Zamítnout' : 'Smazat', danger: true, initial: r.riskReasons[0] ?? '' });
       if (v === null) return;
       reason = v;
     }
     await act(() => call(`/admin/listings/${r.id}/moderate`, 'POST', { action, reason }), action === 'approve' ? 'Schváleno' : action === 'reject' ? 'Zamítnuto' : 'Smazáno');
   }
-  async function promote(r: Row, body: Record<string, unknown>, label: string, cancel = false) {
-    const reason = await ask({ title: label, label: 'Důvod (do auditního logu)', placeholder: cancel ? 'Např. reklamace, ukončený firemní tarif…' : 'Např. kompenzace za výpadek, firemní tarif…', confirm: cancel ? label : 'Přidělit', danger: cancel });
-    if (reason !== null) await act(() => call(`/admin/listings/${r.id}/promote`, 'POST', { ...body, reason }), cancel ? 'Zrušeno' : 'Přiděleno');
-  }
+  /** Topování / zvýraznění / posunutí se provede hned – bez dotazu na důvod (do auditu se zapíše i tak). */
+  const promote = (r: Row, body: Record<string, unknown>, ok: string) => act(() => call(`/admin/listings/${r.id}/promote`, 'POST', body), ok);
 
   const status = sp.get('status') ?? 'PENDING';
+  /** Období „Vloženo“ (24 h / 7 / 30 dní) se při přepnutí stavu nebo hledání zachová. */
+  const dni = sp.get('dni') ?? '';
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-1.5">
-        {['PENDING', 'ACTIVE', 'REJECTED', 'EXPIRED', 'ALL'].map((s) => <Link key={s} href={`?status=${s}`} className={`chip ${status === s ? 'chip-active' : ''}`}>{s === 'ALL' ? 'Vše' : STATUS_LABEL[s]}</Link>)}
-        <form className="w-full sm:ml-auto sm:w-auto"><input type="hidden" name="status" value={status} /><input name="q" defaultValue={sp.get('q') ?? ''} placeholder="Hledat název, ID, e-mail…" aria-label="Hledat inzeráty" className="input h-9 w-full text-sm sm:w-60" /></form>
+        {['PENDING', 'ACTIVE', 'REJECTED', 'EXPIRED', 'ALL'].map((s) => <Link key={s} href={`?status=${s}${dni ? `&dni=${dni}` : ''}`} className={`chip ${status === s ? 'chip-active' : ''}`}>{s === 'ALL' ? 'Vše' : STATUS_LABEL[s]}</Link>)}
+        <form className="w-full sm:ml-auto sm:w-auto"><input type="hidden" name="status" value={status} />{dni && <input type="hidden" name="dni" value={dni} />}<input name="q" defaultValue={sp.get('q') ?? ''} placeholder="Hledat název, ID, e-mail, IČO…" aria-label="Hledat inzeráty" className="input h-9 w-full text-sm sm:w-60" /></form>
       </div>
       {!rows.length ? <div className="card p-10 text-center text-muted">Nic k zobrazení.</div> : (
         <ul className="space-y-3">{rows.map((r) => {
@@ -60,7 +61,7 @@ export function ModerationList({ rows, perms }: { rows: Row[]; perms: Permission
             {r.images.length > 0 ? (
               <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={`Fotografie (${r.images.length})`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {r.images.map((i, k) => <a key={i.id} href={i.url} target="_blank" rel="noreferrer" className="shrink-0"><img src={i.thumbUrl} alt={`Fotografie ${k + 1}`} loading="lazy" className="h-24 w-32 rounded-xl object-cover" /></a>)}
+                {r.images.map((i, k) => <PhotoButton key={i.id} images={r.images.map((x, j) => ({ url: x.url, alt: `${r.title} – fotka ${j + 1}` }))} start={k} label={`Fotografie ${k + 1} – zobrazit přes celou obrazovku`} className="shrink-0"><img src={i.thumbUrl} alt={`Fotografie ${k + 1}`} loading="lazy" className="h-24 w-32 rounded-xl object-cover" /></PhotoButton>)}
               </div>
             ) : <div className="text-xs text-muted">Bez fotografií</div>}
             <div className="min-w-0">
@@ -74,11 +75,11 @@ export function ModerationList({ rows, perms }: { rows: Row[]; perms: Permission
               {canModerate && r.status !== 'ACTIVE' && <button onClick={() => moderate(r, 'approve')} className="btn btn-sm bg-trust text-white">Schválit</button>}
               {canModerate && r.status !== 'REJECTED' && <button onClick={() => moderate(r, 'reject')} className="btn btn-outline btn-sm">Zamítnout</button>}
               {canEdit && <button onClick={() => setEdit(r)} className="btn btn-outline btn-sm">Upravit</button>}
-              {canPromote && <button onClick={() => promote(r, { topDays: 7 }, isTop ? 'Topovat 7 dní (od teď)' : 'Topovat 7 dní')} className="btn btn-outline btn-sm">Topovat 7 dní</button>}
-              {canPromote && isTop && <button onClick={() => promote(r, { topDays: 0 }, 'Zrušit topování', true)} className="btn btn-ghost btn-sm">Zrušit topování</button>}
-              {canPromote && <button onClick={() => promote(r, { highlightDays: 7 }, isHighlighted ? 'Zvýraznit 7 dní (od teď)' : 'Zvýraznit 7 dní')} className="btn btn-outline btn-sm">Zvýraznit 7 dní</button>}
-              {canPromote && isHighlighted && <button onClick={() => promote(r, { highlightDays: 0 }, 'Zrušit zvýraznění', true)} className="btn btn-ghost btn-sm">Zrušit zvýraznění</button>}
-              {canPromote && <button onClick={() => promote(r, { bump: true }, 'Posunout na začátek')} className="btn btn-outline btn-sm">Posunout</button>}
+              {canPromote && <button onClick={() => promote(r, { topDays: 7 }, 'Topováno na 7 dní')} className="btn btn-outline btn-sm">Topovat 7 dní</button>}
+              {canPromote && isTop && <button onClick={() => promote(r, { topDays: 0 }, 'Topování zrušeno')} className="btn btn-ghost btn-sm">Zrušit topování</button>}
+              {canPromote && <button onClick={() => promote(r, { highlightDays: 7 }, 'Zvýrazněno na 7 dní')} className="btn btn-outline btn-sm">Zvýraznit 7 dní</button>}
+              {canPromote && isHighlighted && <button onClick={() => promote(r, { highlightDays: 0 }, 'Zvýraznění zrušeno')} className="btn btn-ghost btn-sm">Zrušit zvýraznění</button>}
+              {canPromote && <button onClick={() => promote(r, { bump: true }, 'Posunuto na začátek')} className="btn btn-outline btn-sm">Posunout</button>}
               {canModerate && <button onClick={() => moderate(r, 'delete')} className="btn btn-danger btn-sm">Smazat</button>}
 
             </div>
@@ -92,7 +93,7 @@ export function ModerationList({ rows, perms }: { rows: Row[]; perms: Permission
   );
 }
 
-/** Úprava cizího inzerátu – důvod je povinný, autor dostane upozornění a změna se zapíše do auditu. */
+/** Úprava cizího inzerátu – poznámka pro autora je nepovinná, autor dostane upozornění a změna se zapíše do auditu. */
 function StaffEdit({ row, onClose }: { row: Row; onClose: () => void }) {
   const act = useAct();
   const [v, setV] = useState({ title: row.title, description: row.description, price: row.price == null ? '' : String(row.price), reason: '' });
@@ -102,19 +103,19 @@ function StaffEdit({ row, onClose }: { row: Row; onClose: () => void }) {
       <div className="absolute inset-0 bg-ink/40" onClick={onClose} />
       <form className="relative max-h-[92dvh] w-full max-w-xl space-y-3 overflow-y-auto rounded-t-3xl bg-surface p-6 sm:rounded-3xl" onSubmit={async (e) => {
         e.preventDefault();
-        const body: Record<string, unknown> = { reason: v.reason };
+        const body: Record<string, unknown> = v.reason.trim() ? { reason: v.reason.trim() } : {};
         if (v.title !== row.title) body.title = v.title;
         if (v.description !== row.description) body.description = v.description;
         if (priceVal !== row.price) body.price = priceVal;
         if (await act(() => call(`/admin/listings/${row.id}`, 'PATCH', body), 'Inzerát upraven')) onClose();
       }}>
         <h2 id="edit-t" className="text-lg font-bold">Upravit inzerát uživatele</h2>
-        <p className="text-sm text-muted">Autor ({row.userName}) dostane upozornění s důvodem. Změna se zapíše do auditního logu.</p>
+        <p className="text-sm text-muted">Autor ({row.userName}) dostane upozornění o úpravě. Změna se zapíše do auditního logu.</p>
         <div><label className="label" htmlFor="se-title">Název</label><input id="se-title" className="input" value={v.title} maxLength={90} onChange={(e) => setV({ ...v, title: e.target.value })} /></div>
         <div><label className="label" htmlFor="se-desc">Popis</label><textarea id="se-desc" rows={6} className="input" value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} /></div>
         <div><label className="label" htmlFor="se-price">Cena (Kč, prázdné = dohodou)</label><input id="se-price" inputMode="numeric" className="input" value={v.price} onChange={(e) => setV({ ...v, price: e.target.value.replace(/\D/g, '') })} /></div>
-        <div><label className="label" htmlFor="se-reason">Důvod úpravy (povinné)</label><input id="se-reason" required minLength={3} className="input" placeholder="Např. odstranění kontaktu z názvu" value={v.reason} onChange={(e) => setV({ ...v, reason: e.target.value })} /></div>
-        <div className="flex justify-end gap-2"><button type="button" onClick={onClose} className="btn btn-ghost">Zrušit</button><button className="btn btn-dark" disabled={v.reason.trim().length < 3}>Uložit</button></div>
+        <div><label className="label" htmlFor="se-reason">Poznámka pro autora (nepovinné)</label><input id="se-reason" maxLength={500} className="input" placeholder="Např. odstranění kontaktu z názvu" value={v.reason} onChange={(e) => setV({ ...v, reason: e.target.value })} /></div>
+        <div className="flex justify-end gap-2"><button type="button" onClick={onClose} className="btn btn-ghost">Zrušit</button><button className="btn btn-dark">Uložit</button></div>
       </form>
     </div>
   );

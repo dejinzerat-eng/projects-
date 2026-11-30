@@ -87,6 +87,11 @@ export function wordPrefix(expr: Prisma.Sql, p: string): Prisma.Sql {
   return Prisma.sql`(${expr} LIKE ${`${p}%`} OR ${expr} LIKE ${`% ${p}%`})`;
 }
 
+/** Výraz obsahuje celou frázi jako samostatná slova („27082440“ nenajde „270824401“). Fráze je normalizovaná (jen a-z, 0-9, mezery). */
+export function wordPhrase(expr: Prisma.Sql, p: string): Prisma.Sql {
+  return Prisma.sql`(${expr} = ${p} OR ${expr} LIKE ${`${p} %`} OR ${expr} LIKE ${`% ${p} %`} OR ${expr} LIKE ${`% ${p}`})`;
+}
+
 /**
  * Podmínka: výraz obsahuje všechna slova dotazu (každé aspoň v jedné alternativě).
  * S `withCategories` slovo splní i inzerát z podkategorie odpovídajícího jména (dotaz musí mít JOIN na c).
@@ -124,6 +129,18 @@ export function termsFuzzy(expr: Prisma.Sql, terms: Term[]): Prisma.Sql | undefi
 }
 
 export const SEARCH_TEXT = Prisma.sql`l."searchText"`;
+
+/**
+ * Hledání podle prodejce (dotaz je e-mail nebo IČO): inzeráty jeho účtů, nebo inzeráty, kde je údaj
+ * v textu jako souvislá fráze („jan seznam cz“). Inzeráty prodejce jsou ve výsledcích první.
+ */
+export function sellerMatchSql(userIds: string[], phrase: string): { where: Prisma.Sql; quality?: Prisma.Sql } {
+  const text = wordPhrase(SEARCH_TEXT, phrase);
+  // Bez účtu žádné řazení navíc (konstanta v ORDER BY by se v SQL brala jako číslo sloupce)
+  if (!userIds.length) return { where: text };
+  const own = Prisma.sql`l."userId" IN (${Prisma.join(userIds.map((x) => Prisma.sql`${x}::text`))})`;
+  return { where: Prisma.sql`(${own} OR ${text})`, quality: Prisma.sql`(CASE WHEN ${own} THEN 1 ELSE 0 END)` };
+}
 export const NORM_TITLE = sqlNorm(Prisma.sql`l."title"`);
 
 export interface Geo { lat: number; lng: number }

@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { Fragment } from 'react';
 import { redirect } from 'next/navigation';
-import { ChevronLeft, ChevronRight, SearchX, Sparkles, SpellCheck } from 'lucide-react';
-import { filtersFor, toSearchString, type SearchParams } from '@dej/shared';
+import { ChevronLeft, ChevronRight, SearchX, Sparkles, SpellCheck, UserSearch } from 'lucide-react';
+import { filtersFor, REGION_MAP_CATEGORIES, regionName, toSearchString, type SearchParams } from '@dej/shared';
 import { api } from '@/lib/api';
 import { getFavoriteIds, getSavedSearches, savedSearchKey } from '@/lib/favorites';
 import { plural } from '@/lib/format';
@@ -10,22 +10,28 @@ import type { Category, SearchResult } from '@/lib/types';
 import { CompareBar } from './compare';
 import { Filters } from './filters';
 import { ListingGrid } from './listing-card';
+import { RegionMap } from './region-map';
 import { SaveSearch } from './save-search';
 import { SortSelect } from './sort-select';
 
 type SP = Record<string, string | string[] | undefined>;
 
-/** `crumbs` = drobečková navigace vstupní stránky (Domů / Kategorie / Město); bez ní se odvodí z kategorie. */
-export async function SearchView({ searchParams, category, sub, basePath, heading, crumbs }: { searchParams: SP; category?: string; sub?: string; basePath: string; heading?: string; crumbs?: { name: string; path: string }[] }) {
+/**
+ * `crumbs` = drobečková navigace vstupní stránky (Domů / Kategorie / Město); bez ní se odvodí z kategorie.
+ * `regionMap={false}` skryje mapu krajů (stránky konkrétního města mají lokalitu danou adresou).
+ */
+export async function SearchView({ searchParams, category, sub, basePath, heading, crumbs, regionMap = true }: { searchParams: SP; category?: string; sub?: string; basePath: string; heading?: string; crumbs?: { name: string; path: string }[]; regionMap?: boolean }) {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(searchParams)) if (typeof v === 'string') qs.set(k, v);
   if (category) qs.set('kategorie', category);
   if (sub) qs.set('pod', sub);
-  const [cats, res, favorites, saved] = await Promise.all([
+  const mapCat = regionMap && REGION_MAP_CATEGORIES.includes(qs.get('kategorie') ?? '') ? qs.get('kategorie')! : null;
+  const [cats, res, favorites, saved, regionCounts] = await Promise.all([
     api<Category[]>('/categories', { revalidate: 60, auth: false }),
     api<SearchResult & { params: SearchParams }>(`/search?${qs}`, { auth: false }),
     getFavoriteIds(),
     getSavedSearches(),
+    mapCat ? api<{ region: string; count: number }[]>(`/seo/regions?kategorie=${encodeURIComponent(mapCat)}${qs.get('pod') ? `&pod=${encodeURIComponent(qs.get('pod')!)}` : ''}`, { revalidate: 300, auth: false }).catch(() => []) : null,
   ]);
   const p = res.params;
   // Chytré hledání: přesměrujeme na URL s rozpoznanými filtry, ať je panel filtrů vyplněný a odkaz sdílitelný
@@ -45,8 +51,8 @@ export async function SearchView({ searchParams, category, sub, basePath, headin
   };
 
   return (
-    <div className="container-x py-6 sm:py-8">
-      <nav className="mb-3 flex flex-wrap items-center gap-1.5 text-sm text-muted" aria-label="Drobečková navigace">
+    <div className="container-x py-4 sm:py-5">
+      <nav className="mb-2 flex flex-wrap items-center gap-1.5 text-sm text-muted" aria-label="Drobečková navigace">
         {crumbs ? crumbs.map((c, i) => (
           <Fragment key={c.path}>
             {i > 0 && <span>/</span>}
@@ -60,31 +66,35 @@ export async function SearchView({ searchParams, category, sub, basePath, headin
       </nav>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="h-display text-3xl font-bold sm:text-4xl">{title}</h1>
-          <p className="mt-1 text-muted">{plural(res.total, 'inzerát', 'inzeráty', 'inzerátů')}</p>
+          <h1 className="h-display text-2xl font-bold sm:text-3xl">{title}</h1>
+          <p className="mt-0.5 text-sm text-muted">{plural(res.total, 'inzerát', 'inzeráty', 'inzerátů')}</p>
         </div>
-        <SaveSearch key={savedSearchKey(p)} params={p} savedId={saved.get(savedSearchKey(p)) ?? null} label={[p.q, subCat?.name ?? cat?.name, p.city ?? (p.lat != null ? 'v okolí mé polohy' : ''), p.priceMax ? `do ${p.priceMax} Kč` : ''].filter(Boolean).join(', ') || 'Všechny inzeráty'} />
+        <SaveSearch key={savedSearchKey(p)} params={p} savedId={saved.get(savedSearchKey(p)) ?? null} label={[p.q, subCat?.name ?? cat?.name, p.city ?? (p.lat != null ? 'v okolí mé polohy' : p.region ? regionName(p.region) : ''), p.priceMax ? `do ${p.priceMax} Kč` : ''].filter(Boolean).join(', ') || 'Všechny inzeráty'} />
       </div>
       {recognized.length > 0 && (
-        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-brand-soft bg-brand-soft/50 px-4 py-3 text-sm">
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-brand-soft bg-brand-soft/50 px-4 py-2.5 text-sm">
           <Sparkles className="size-4 text-brand" /><span className="text-ink-2">Rozpoznali jsme:</span>
           {recognized.map((r) => <span key={r} className="rounded-full bg-surface px-2.5 py-0.5 font-semibold">{r}</span>)}
         </div>
       )}
       {cat && !subCat && (
-        <div className="mt-5 flex gap-2 overflow-x-auto scrollbar-none pb-1">
-          {cat.children.map((s) => <Link key={s.slug} href={`/kategorie/${cat.slug}/${s.slug}`} className="chip shrink-0">{s.name}<span className="text-muted">{s.count}</span></Link>)}
+        <div className="mt-3 flex gap-1.5 overflow-x-auto scrollbar-none pb-1">
+          {cat.children.map((s) => <Link key={s.slug} href={`/kategorie/${cat.slug}/${s.slug}`} className="chip h-7 shrink-0 px-2.5 text-[13px]">{s.name}<span className="text-muted">{s.count}</span></Link>)}
         </div>
       )}
-      <div className="mt-6 grid gap-8 lg:grid-cols-[280px_1fr]">
-        <div className="flex items-center justify-between gap-3 lg:block">
-          <Filters categories={cats} filters={filters} fixedCategory={basePath !== '/hledat'} />
-          <div className="lg:hidden"><SortSelect hasGeo={hasGeo} /></div>
+      <div className="mt-4 grid gap-6 lg:grid-cols-[248px_1fr]">
+        <div className="space-y-4">
+          {regionCounts && <div className="max-w-sm lg:max-w-none"><RegionMap counts={regionCounts} /></div>}
+          <div className="flex items-center justify-between gap-3 lg:block">
+            <Filters categories={cats} filters={filters} fixedCategory={basePath !== '/hledat'} />
+            <div className="lg:hidden"><SortSelect hasGeo={hasGeo} /></div>
+          </div>
         </div>
         <section aria-label="Výsledky" className="-mt-4 lg:mt-0">
-          <div className="mb-4 hidden items-center justify-end gap-3 lg:flex">
+          <div className="mb-3 hidden items-center justify-end gap-3 lg:flex">
             <SortSelect hasGeo={hasGeo} />
           </div>
+          {res.seller && <SellerNote seller={res.seller} />}
           {res.fuzzy && (
             <p className="mb-4 flex items-start gap-2 rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-ink-2">
               <SpellCheck className="mt-0.5 size-4 shrink-0 text-brand" />Přesnou shodu jsme nenašli, zobrazujeme podobné výsledky.
@@ -108,5 +118,18 @@ export async function SearchView({ searchParams, category, sub, basePath, headin
       </div>
       <CompareBar />
     </div>
+  );
+}
+
+/** Vysvětlení u hledání podle e-mailu / IČO – hlavně když nic nenajde (skrytý e-mail se nehledá). */
+function SellerNote({ seller }: { seller: NonNullable<SearchResult['seller']> }) {
+  const label = seller.type === 'ico' ? `IČO ${seller.value}` : `e-mailu ${seller.value}`;
+  const text = seller.type === 'ico'
+    ? (seller.sellers ? 'Zobrazujeme inzeráty firmy s tímto IČO a inzeráty, kde je IČO uvedené v textu.' : 'Žádný prodejce s tímto IČO u nás není, zobrazujeme inzeráty, kde je IČO uvedené v textu.')
+    : (seller.sellers ? 'Zobrazujeme inzeráty prodejce s tímto e-mailem a inzeráty, kde je e-mail uvedený v textu.' : 'Prodejce s tímto veřejným e-mailem jsme nenašli (skryté e-maily se nehledají), zobrazujeme inzeráty, kde je e-mail uvedený v textu.');
+  return (
+    <p className="mb-4 flex items-start gap-2 rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-ink-2">
+      <UserSearch className="mt-0.5 size-4 shrink-0 text-brand" /><span>Hledání podle {label}. {text}</span>
+    </p>
   );
 }

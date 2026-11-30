@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { Plus, Zap } from 'lucide-react';
 import { HomeSection as Section } from '@/components/home-section';
-import { CategoryTile } from '@/components/icons';
+import { CategoryArt } from '@/components/icons';
 import { ListingGrid } from '@/components/listing-card';
-import { NearbyListings } from '@/components/nearby-listings';
+import { HomeBanners, type Banner } from '@/components/home-banners';
 import { RecommendedListings } from '@/components/recommended-listings';
 import { SearchBox } from '@/components/search-box';
 import { api, getMe } from '@/lib/api';
@@ -15,7 +15,7 @@ import { organization, website } from '@/lib/jsonld';
 import { getOperator } from '@/lib/operator';
 import { HOME_DESCRIPTION, HOME_TITLE, social } from '@/lib/seo';
 
-// Kanonická adresa bez parametrů (varianta ?ikony=b je jen náhled). Titulek a popis lze upravit ve Správě SEO.
+// Kanonická adresa bez parametrů. Titulek a popis lze upravit ve Správě SEO.
 export async function generateMetadata(): Promise<Metadata> {
   const s = await api<{ homeTitle?: unknown; homeDescription?: unknown }>('/settings/public', { revalidate: 300, auth: false }).catch(() => null);
   const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
@@ -30,9 +30,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const POPULAR = ['iPhone 15', 'Byt 2+kk Praha', 'Kočárek', 'Horské kolo do 15 000 Kč', 'Škoda Octavia'];
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ ikony?: string }> }) {
-  const variant = (await searchParams).ikony === 'b' ? 'solid' : 'soft';
-  const [cats, premium, featured, latest, me, favorites, operator] = await Promise.all([
+export default async function Home() {
+  const [cats, premium, featured, latest, me, favorites, operator, banners] = await Promise.all([
     api<Category[]>('/categories', { revalidate: 60, auth: false }).catch(() => [] as Category[]),
     api<ListingCard[]>('/search/premium?limit=8', { auth: false }).catch(() => [] as ListingCard[]),
     api<ListingCard[]>('/listings/featured?limit=8', { auth: false }).catch(() => [] as ListingCard[]),
@@ -40,32 +39,34 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ i
     getMe(),
     getFavoriteIds(),
     getOperator(),
+    api<Banner[]>('/banners', { revalidate: 30, auth: false }).catch(() => [] as Banner[]),
   ]);
   const popularCats = [...cats].sort((a, b) => b.count - a.count).slice(0, 6);
 
   return (
     <>
       <JsonLd data={[website(), organization(operator)]} />
-      {/* Kompaktní úvod: na běžném notebooku musí být hned vidět i dlaždice kategorií pod ním. */}
+      {/* Kompaktní úvod: nadpis na jednom řádku, hledání včetně lokality (dříve sekce „Nabídky v okolí“) a tipy. */}
       <section className="border-b border-line bg-surface">
-        <div className="container-x py-5 sm:py-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Co hledáte?</h1>
-            <p className="mt-1 text-sm text-muted sm:text-base">Inzeráty z celé České republiky. Vložení zdarma.</p>
+        <div className="container-x py-4 sm:py-5">
+          <div className="mx-auto flex max-w-3xl flex-wrap items-baseline justify-center gap-x-2 text-center">
+            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Co hledáte?</h1>
+            <p className="hidden text-sm text-muted sm:block">Inzeráty z celé České republiky. Vložení zdarma.</p>
           </div>
-          <div className="mx-auto mt-4 max-w-2xl sm:mt-5"><SearchBox size="lg" /></div>
-          <div className="mx-auto mt-3 flex max-w-2xl justify-start gap-2 overflow-x-auto scrollbar-none pb-1 sm:justify-center">
-            {POPULAR.map((p) => <Link key={p} href={`/hledat?q=${encodeURIComponent(p)}&chytre=1`} className="chip shrink-0">{p}</Link>)}
+          <div className="mx-auto mt-3 max-w-3xl"><SearchBox size="lg" withLocation /></div>
+          <div className="mx-auto mt-2.5 flex max-w-3xl justify-start gap-1.5 overflow-x-auto scrollbar-none sm:justify-center">
+            {POPULAR.map((p) => <Link key={p} href={`/hledat?q=${encodeURIComponent(p)}&chytre=1`} className="chip h-7 shrink-0 px-2.5 text-[13px]">{p}</Link>)}
           </div>
         </div>
       </section>
 
       <Section id="kat" title="Kategorie" compact>
-        <div className="grid grid-cols-4 gap-x-2 gap-y-5 sm:grid-cols-5 lg:grid-cols-10">
+        {/* Karty kategorií s 3D ilustrací (vybráno 29. 11. 2026, docs/IKONY-KATEGORII.md) */}
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5 lg:gap-3">
           {cats.map((c) => (
-            <Link key={c.slug} href={`/kategorie/${c.slug}`} className="group flex flex-col items-center gap-2 text-center">
-              <CategoryTile slug={c.slug} icon={c.icon} variant={variant} />
-              <span className="text-[12.5px] leading-tight text-ink-2 group-hover:text-ink">{c.name}</span>
+            <Link key={c.slug} href={`/kategorie/${c.slug}`} className="cat-card">
+              <CategoryArt slug={c.slug} icon={c.icon} className="size-11 sm:size-[52px]" />
+              <span className="min-w-0 text-[13.5px] font-semibold leading-snug text-ink sm:text-sm">{c.name}</span>
             </Link>
           ))}
         </div>
@@ -83,7 +84,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ i
         </Section>
       )}
 
-      <NearbyListings profileCity={me?.city} loggedIn={!!me} />
+      {/* Reklamní bannery (správa: Administrace › Reklamní bannery) – bez aktivních se řada nezobrazí */}
+      <HomeBanners banners={banners} />
 
       <RecommendedListings loggedIn={!!me} />
 

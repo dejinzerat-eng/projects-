@@ -4,6 +4,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ADMIN_CONTROLLERS, ADMIN_PROVIDERS } from './admin';
 import { LegacyAdminController, LegacyPublicController } from './legacy/legacy.controller';
 import { LegacyImportService } from './legacy/legacy-import.service';
+import { BannersAdminController, BannersController } from './banners/banners.controller';
 import { FeedsAdminController } from './feeds/feeds.controller';
 import { FeedImportService } from './feeds/feed-import.service';
 import { AuthController } from './auth/auth.controller';
@@ -29,7 +30,7 @@ import { UsersController } from './users/users.controller';
 
 @Module({
   imports: [ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 300 }])],
-  controllers: [HealthController, AuthController, DiscoveryController, GuestListingController, ListingsController, MessagesController, UsersController, MediaController, JobsController, NoticesController, NoticesAdminController, SeoController, SeoAdminController, LegacyAdminController, LegacyPublicController, FeedsAdminController, ...ADMIN_CONTROLLERS],
+  controllers: [HealthController, AuthController, DiscoveryController, GuestListingController, ListingsController, MessagesController, UsersController, MediaController, JobsController, NoticesController, NoticesAdminController, SeoController, SeoAdminController, LegacyAdminController, LegacyPublicController, BannersController, BannersAdminController, FeedsAdminController, ...ADMIN_CONTROLLERS],
   providers: [
     PrismaService, RedisService, MailerService, SmsService, StorageService, SearchService, AuthService, ListingsService, JobsService, LegacyImportService, FeedImportService, ...ADMIN_PROVIDERS,
     { provide: APP_GUARD, useClass: ThrottlerGuard },

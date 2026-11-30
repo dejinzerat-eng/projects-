@@ -13,6 +13,7 @@
     "smoke": "node --env-file-if-exists=.env scripts/smoke.mjs",
     "legacy:e2e": "node --env-file-if-exists=.env scripts/legacy-e2e.mjs",
     "guest:e2e": "node --env-file-if-exists=.env scripts/guest-e2e.mjs",
+    "banners:e2e": "node --env-file-if-exists=.env scripts/banners-e2e.mjs",
     "feeds:e2e": "node --env-file-if-exists=.env scripts/feeds-e2e.mjs"
   },
   "dependencies": {

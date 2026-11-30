@@ -8,9 +8,12 @@ import { Can } from '../common/permissions';
 import { PrismaService } from '../common/prisma.service';
 import { ZodPipe } from '../common/zod';
 import { SearchService } from '../search/search.service';
+import { DEFAULT_REASON, StatusDto } from './admin-dto';
 import { audit, diff, validIco } from './audit';
 import { checkRoleChange, checkStatusChange } from './staff-policy';
 import { TrustService } from './trust.service';
+import { adminUserList, USERS_PAGE_SIZE, UsersQuery } from './user-list';
+import { adminUserWhere } from './user-search';
 
 const USER_SELECT = {
   id: true, email: true, name: true, role: true, status: true, createdAt: true, lastSeenAt: true, lastActiveAt: true,
@@ -18,8 +21,6 @@ const USER_SELECT = {
   _count: { select: { listings: true, reports: true } },
 } satisfies Prisma.UserSelect;
 
-const StatusDto = z.object({ status: z.enum(['ACTIVE', 'BLOCKED', 'RESTRICTED']), reason: z.string().trim().max(500).optional() })
-  .refine((d) => d.status === 'ACTIVE' || (d.reason?.length ?? 0) >= 3, { message: 'Uveďte důvod (alespoň 3 znaky).', path: ['reason'] });
 const BusinessDto = z.object({
   verified: z.boolean().optional(), isBusiness: z.boolean().optional(),
   companyName: z.string().trim().min(2).max(120).optional(), companyId: z.string().trim().regex(/^\d{8}$/, 'IČO má 8 číslic.').optional(),
@@ -52,17 +53,18 @@ export class AdminUsersController {
 
   @Can('users.read')
   @Get('users')
-  async users(@Query('q') q?: string, @Query('stav') stav?: string) {
-    const filter = z.enum(['ACTIVE', 'BLOCKED', 'RESTRICTED', 'STAFF', 'ALL']).catch('ALL').parse(stav ?? 'ALL');
-    const rows = await this.prisma.user.findMany({
-      where: {
-        ...(q ? { OR: [{ email: { contains: q, mode: 'insensitive' } }, { name: { contains: q, mode: 'insensitive' } }, { id: q }, { companyId: q }] } : {}),
-        ...(filter === 'STAFF' ? { role: { not: 'USER' } } : filter !== 'ALL' ? { status: filter } : {}),
-      },
-      select: USER_SELECT, orderBy: { createdAt: 'desc' }, take: 100,
-    });
+  async users(@Query() raw: Record<string, string>) {
+    const query = UsersQuery.parse(raw);
+    const args = adminUserList(query);
+    const [rows, total] = await Promise.all([
+      this.prisma.user.findMany({ ...args, select: USER_SELECT }),
+      this.prisma.user.count({ where: args.where }),
+    ]);
     const restrictions = await this.prisma.userRestriction.findMany({ where: { userId: { in: rows.filter((r) => r.status === 'RESTRICTED').map((r) => r.id) }, liftedAt: null }, orderBy: { createdAt: 'desc' } });
-    return rows.map((r) => ({ ...r, restriction: restrictions.find((x) => x.userId === r.id) ?? null }));
+    return {
+      rows: rows.map((r) => ({ ...r, restriction: restrictions.find((x) => x.userId === r.id) ?? null })),
+      total, page: query.strana, pages: Math.max(1, Math.ceil(total / USERS_PAGE_SIZE)), pageSize: USERS_PAGE_SIZE,
+    };
   }
 
   /** Detail pro podporu: inzeráty, nahlášení, historie omezení, relace. */
@@ -113,7 +115,7 @@ export class AdminUsersController {
       await this.prisma.listing.updateMany({ where: { userId: id, status: 'ACTIVE' }, data: { status: 'REJECTED', rejectReason: 'Účet zablokován' } });
       await Promise.all(ls.map((l) => this.search.index(l.id)));
     } else if (dto.status === 'RESTRICTED') {
-      await this.trust.restrict(id, dto.reason!, 'staff');
+      await this.trust.restrict(id, dto.reason ?? DEFAULT_REASON.restrict, 'staff');
     } else if (t.status === 'RESTRICTED') {
       await this.trust.lift(id, u.id, dto.reason);
     } else {
@@ -144,7 +146,7 @@ export class AdminUsersController {
       where: {
         OR: [{ isBusiness: true }, { companyId: { not: null } }],
         ...(overeni === 'ano' ? { companyVerifiedAt: { not: null } } : overeni === 'ne' ? { companyVerifiedAt: null } : {}),
-        ...(q ? { AND: [{ OR: [{ email: { contains: q, mode: 'insensitive' } }, { name: { contains: q, mode: 'insensitive' } }, { companyName: { contains: q, mode: 'insensitive' } }, { companyId: q }] }] } : {}),
+        ...(adminUserWhere(q) ? { AND: [adminUserWhere(q)!] } : {}),
       },
       select: { id: true, email: true, name: true, status: true, isBusiness: true, companyName: true, companyId: true, companyVerifiedAt: true, createdAt: true, _count: { select: { listings: { where: { status: 'ACTIVE' } } } } },
       orderBy: { createdAt: 'desc' }, take: 200,

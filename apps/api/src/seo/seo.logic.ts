@@ -1,3 +1,4 @@
+import { REGIONS } from '@dej/shared';
 import { z } from 'zod';
 
 /** Počet URL v jednom souboru sitemapy (Google povoluje 50 000; menší soubory se vejdou do limitu odpovědi Vercelu 4,5 MB i do datové cache Next.js 2 MB). */
@@ -86,4 +87,11 @@ export function redirectCandidates(path: string): { prefix: string; rest: string
   // Nejdelší adresa výpisu je /kategorie/hlavni/pod/mesto/obec – delší začátky nemá smysl hledat (a omezí to dotaz)
   for (let n = Math.min(parts.length - 1, REDIRECT_PREFIX_MAX); n >= 3; n--) out.push({ prefix: parts.slice(0, n).join('/'), rest: `/${parts.slice(n).join('/')}` });
   return out;
+}
+
+const CZ_REGIONS = REGIONS.filter((r) => r.country === 'CZ').map((r) => r.code);
+/** Počty inzerátů pro mapu krajů: všech 14 krajů ČR v pevném pořadí (i s nulou), ostatní/prázdné kraje se ignorují. */
+export function regionCounts(rows: { region: string; count: number }[]): { region: string; count: number }[] {
+  const by = new Map(rows.map((r) => [r.region, r.count]));
+  return CZ_REGIONS.map((region) => ({ region, count: by.get(region) ?? 0 }));
 }

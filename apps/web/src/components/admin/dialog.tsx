@@ -13,11 +13,11 @@ export function useAct() {
 
 interface Ask { title: string; label?: string; placeholder?: string; confirm?: string; danger?: boolean; required?: boolean; initial?: string; hint?: string }
 
-/** Dialog s důvodem (zamítnutí, blokace, úprava cizího inzerátu…). `ask()` vrátí text, nebo null při zrušení. */
+/** Potvrzovací dialog s nepovinným důvodem (zamítnutí, blokace…). `ask()` vrátí text (i prázdný), nebo null při zrušení. */
 export function useReasonDialog() {
   const [state, setState] = useState<(Ask & { value: string }) | null>(null);
   const resolver = useRef<(v: string | null) => void>(undefined);
-  const ask = useCallback((o: Ask) => new Promise<string | null>((resolve) => { resolver.current = resolve; setState({ required: true, ...o, value: o.initial ?? '' }); }), []);
+  const ask = useCallback((o: Ask) => new Promise<string | null>((resolve) => { resolver.current = resolve; setState({ required: false, ...o, value: o.initial ?? '' }); }), []);
   const close = (v: string | null) => { resolver.current?.(v); setState(null); };
   const tooShort = !!state?.required && state.value.trim().length < 3;
   const dialog = state && (

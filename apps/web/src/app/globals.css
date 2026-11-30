@@ -26,6 +26,9 @@
   --logo-b: var(--brand);
   --shadow-card: 0 1px 2px rgb(27 31 36 / 0.04), 0 4px 16px rgb(27 31 36 / 0.05);
   --shadow-pop: 0 12px 40px rgb(27 31 36 / 0.14), 0 2px 6px rgb(27 31 36 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(27 31 36 / 0.05), 0 14px 28px -10px rgb(27 31 36 / 0.18);
+  /* Karty kategorií: síla pastelového podkladu pod 3D ilustrací */
+  --cat-tint: 16%;
   color-scheme: light;
 }
 
@@ -52,6 +55,8 @@
   --logo-b: var(--brand);
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-pop: 0 12px 40px rgb(0 0 0 / 0.5);
+  --shadow-lift: 0 14px 28px -10px rgb(0 0 0 / 0.6);
+  --cat-tint: 22%;
   color-scheme: dark;
 }
 
@@ -104,9 +109,26 @@ body { background: var(--paper); color: var(--ink); font-feature-settings: 'ss01
   .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 h-8 text-sm text-ink-2 hover:border-ink-2 transition-colors whitespace-nowrap; }
   .chip-active { @apply border-ink bg-ink text-paper hover:border-ink; }
   .badge { @apply inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide; }
+  /* Kompaktní panel filtrů ve výsledcích hledání (menší pole a štítky, víc filtrů na jednu obrazovku) */
+  .filters-compact .input { @apply h-10 text-sm; }
+  .filters-compact .chip { @apply h-7 px-2.5 text-[13px]; }
   .h-display { font-family: var(--font-display); letter-spacing: -0.02em; }
   .scrollbar-none { scrollbar-width: none; }
   .scrollbar-none::-webkit-scrollbar { display: none; }
+  /* Klikací mapa krajů (Reality): neutrální kraje, smaragdový výběr, bílé hranice */
+  .region-map a { outline: none; cursor: pointer; }
+  .region-map path { fill: var(--line); stroke: var(--surface); stroke-width: 2; stroke-linejoin: round; transition: fill .15s; }
+  .region-map a:hover path, .region-map a:focus-visible path { fill: color-mix(in srgb, var(--brand) 30%, var(--surface)); }
+  .region-map a:focus-visible path { stroke: var(--focus); stroke-width: 3; }
+  .region-map a[data-active] path { fill: var(--brand); }
+  .region-map text { font-size: 28px; font-weight: 700; fill: var(--ink-2); pointer-events: none; }
+  .region-map a[data-active] text { fill: #fff; }
+  /* Karty kategorií na úvodní stránce: 3D ilustrace v pastelové dlaždici (barvy --c1/--c2 nastavuje CategoryArt) */
+  .cat-card { @apply flex min-w-0 items-center gap-3 rounded-2xl border border-line bg-surface p-2.5 pr-3 text-left; box-shadow: var(--shadow-card); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+  .cat-card:hover, .cat-card:focus-visible { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+  .cat-art { @apply grid shrink-0 place-items-center rounded-[14px]; background: color-mix(in srgb, var(--c2) var(--cat-tint), var(--surface)); }
+  .cat-art img { width: 73%; height: 73%; filter: drop-shadow(0 3px 4px rgb(0 0 0 / .14)); transition: transform .25s cubic-bezier(.3, 1.4, .5, 1); }
+  .cat-card:hover .cat-art img, .cat-card:focus-visible .cat-art img { transform: scale(1.12) rotate(-4deg); }
 }
 
 @keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

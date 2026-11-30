@@ -101,8 +101,10 @@ model User {
   failedLogins      Int       @default(0)
   lastFailedLoginAt DateTime?
   lockedUntil       DateTime?
-  /// Telefon se u inzerátů ukáže jen s výslovným souhlasem (a jen ověřený)
+  /// Telefon se u inzerátů ukáže, jen když to prodejce povolil (v průvodci je to výchozí volba)
   showPhone         Boolean   @default(false)
+  /// E-mail u inzerátů: null = nerozhodnuto (neukazuje se), true/false = volba prodejce
+  showEmail         Boolean?
   /// Firma ověřená v registru ARES (obchodní jméno a sídlo z ARES)
   companyVerifiedAt DateTime?
   companyAddress    String?
@@ -155,6 +157,7 @@ model Category {
   intro          String?
   listings       Listing[]
 
+  /// Navíc částečné unikátní indexy z migrace 20261128160000: název mezi sourozenci a adresa hlavní kategorie
   @@unique([parentId, slug])
   @@index([parentId])
 }
@@ -634,4 +637,42 @@ model PartnerFeedRun {
   problems   Json        @default("[]")
 
   @@index([feedId, startedAt])
+}
+
+/// Reklamní banner na úvodní stránce – řada nejvýše 3 bannerů (spravuje se v administraci › Reklamní bannery).
+model Banner {
+  id        String   @id @default(cuid())
+  /// Obrázek první varianty (kopie BannerImage s nejnižší pozicí – drží se kvůli zpětné kompatibilitě)
+  imageUrl  String
+  /// Kam banner vede (https://… nebo /cesta na našem webu); bez odkazu je banner jen obrázek
+  linkUrl   String?
+  /// Popis obrázku pro nevidomé a vyhledávače
+  alt       String
+  active    Boolean  @default(true)
+  /// Pořadí zleva doprava (nižší číslo = dřív)
+  position  Int      @default(0)
+  /// Počet kliknutí návštěvníků (součet všech variant)
+  clicks    Int      @default(0)
+  /// Po kolika sekundách se varianty střídají; 0 = jen náhodná varianta při načtení stránky
+  rotateSeconds Int  @default(6)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  images    BannerImage[]
+
+  @@index([active, position])
+}
+
+/// Varianta (obrázek) reklamního banneru – na webu se varianty jednoho banneru střídají
+model BannerImage {
+  id        String   @id @default(cuid())
+  bannerId  String
+  banner    Banner   @relation(fields: [bannerId], references: [id], onDelete: Cascade)
+  imageUrl  String
+  /// Pořadí variant (nižší číslo = dřív)
+  position  Int      @default(0)
+  /// Kliknutí na tuto variantu
+  clicks    Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([bannerId, position])
 }

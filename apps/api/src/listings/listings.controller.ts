@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, NotFoundException, Param, Patch, PipeTransform, Post, Query, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { Prisma } from '@prisma/client';
-import { effectiveFilters, fromSearchString, parseNaturalQuery } from '@dej/shared';
+import { effectiveFilters, fromSearchString, parseNaturalQuery, parseSellerQuery } from '@dej/shared';
 import type { Request } from 'express';
 import { z } from 'zod';
 import { Auth, AuthUser, CurrentUser } from '../common/auth.guard';
@@ -38,7 +38,8 @@ export class ListingsController {
   async doSearch(@Query() query: Record<string, string>) {
     let params = fromSearchString(query);
     let recognized: string[] = [];
-    if (query.chytre === '1' && params.q) {
+    // E-mail a IČO se hledají celé (podle prodejce), rozpoznávání ceny a města by je rozbilo
+    if (query.chytre === '1' && params.q && !parseSellerQuery(params.q)) {
       const parsed = parseNaturalQuery(params.q);
       recognized = parsed.recognized;
       params = { ...parsed.params, ...Object.fromEntries(Object.entries(params).filter(([k, v]) => k !== 'q' && v !== undefined)), q: parsed.params.q };
@@ -107,6 +108,10 @@ export class ListingsController {
   @Auth()
   @Get('listings/:id/phone')
   phone(@Param('id') id: string, @CurrentUser() u: AuthUser) { return this.listings.revealPhone(id, u); }
+
+  @Auth()
+  @Get('listings/:id/email')
+  email(@Param('id') id: string, @CurrentUser() u: AuthUser) { return this.listings.revealEmail(id, u); }
 
   @Auth()
   @Patch('listings/:id')

@@ -7,7 +7,7 @@ Moderní inzertní portál pro ČR a SR. Monorepo:
 | `apps/web` | Web – Next.js 16 (App Router), React 19, Tailwind CSS 4 |
 | `apps/api` | Backend – NestJS 11, Prisma 6, PostgreSQL, Meilisearch, Redis, S3 |
 | `packages/shared` | Sdílený kód: kategorie a jejich filtry, lokality, parser chytrého hledání |
-| `docs/` | Architektura a plán rozvoje, import ze starého webu (`docs/IMPORT-STAREHO-WEBU.md`), vložení inzerátu bez registrace (`docs/VKLADANI-BEZ-REGISTRACE.md`), import nabídek partnerů z XML feedu (`docs/XML-IMPORT-PARTNERU.md`) |
+| `docs/` | Architektura a plán rozvoje, import ze starého webu (`docs/IMPORT-STAREHO-WEBU.md`), vložení inzerátu bez registrace (`docs/VKLADANI-BEZ-REGISTRACE.md`), mapa krajů v Realitách (`docs/MAPA-KRAJU.md`), galerie fotek přes celou obrazovku (`docs/GALERIE-FOTEK.md`), import nabídek partnerů z XML feedu (`docs/XML-IMPORT-PARTNERU.md`) |
 
 ## Rychlý start (vývoj)
 
@@ -81,6 +81,10 @@ Web (`apps/web/.env.local`): `API_INTERNAL_URL`, `NEXT_PUBLIC_SITE_URL`, `NOINDE
 - Seed vytvoří návrhy stránek Podmínky používání, Zásady zpracování osobních údajů, Pravidla inzerování, Nahlašování nezákonného obsahu, Cookies, Kontakt, Informace pro spotřebitele, Podmínky placených služeb a Nápověda (`apps/api/src/seed-pages.ts`). **Jsou to návrhy – před spuštěním je musí zkontrolovat právník.** Seed nikdy nepřepíše text, který správce upravil (mění jen původní zástupné texty a neupravená znění ze seedu).
 - Texty používají jednoduchý Markdown a značky `{{provozovatel}}`, `{{ico}}`, `{{sidlo}}`, `{{rejstrik}}`, `{{email}}`, `{{telefon}}`, `{{dsa_email}}`, které web nahradí údaji provozovatele (systémová nastavení → proměnné `OPERATOR_*` → zástupný text v hranatých závorkách).
 - Oznámení nezákonného obsahu (čl. 16 DSA): veřejný formulář `/nahlasit-obsah` (i bez účtu, číslo oznámení + potvrzení e-mailem), vyřizování v Administrace → Nezákonný obsah (rozhodnutí s odůvodněním se pošle oznamovateli i autorovi), námitky autorů `/namitka` (čl. 20) a roční statistiky pro zprávu o transparentnosti.
+
+## Administrace
+
+- Důvod u zásahů administrace (topování, zvýraznění, úpravy, zamítnutí, blokace) je **nepovinný**; akce se vždy zapíše do auditního logu. Povinné odůvodnění zůstává jen u rozhodnutí o nezákonném obsahu a námitkách (DSA). Podrobně v [docs/ADMIN-DUVODY.md](docs/ADMIN-DUVODY.md).
 
 ## Zálohy
 

@@ -9,24 +9,14 @@ import { ZodPipe } from '../common/zod';
 import { assessListingDetailed } from '../listings/moderation';
 import { priceInCzk } from '../listings/price';
 import { LISTING_INCLUDE, SearchService } from '../search/search.service';
+import { ModerateDto, moderationReason, PromoteDto, StaffEditDto } from './admin-dto';
 import { audit, diff } from './audit';
+import { adminListingList, LISTING_STATUSES, LISTINGS_PAGE_SIZE, ListingsQuery } from './listing-list';
+import { adminMessageList, CONVERSATIONS_PAGE_SIZE, MessagesQuery } from './message-list';
 import { AuditQuery, auditWhere, encodeCursor } from './audit-query';
 import { ListingPolicyService } from './listing-policy.service';
 
-const STATUSES = ['DRAFT', 'PENDING', 'ACTIVE', 'RESERVED', 'SOLD', 'EXPIRED', 'REJECTED', 'DELETED'] as const;
-const reason = z.string({ error: 'Uveďte důvod úpravy.' }).trim().min(3, 'Uveďte důvod (alespoň 3 znaky).').max(500);
-
-const ModerateDto = z.object({ action: z.enum(['approve', 'reject', 'delete']), reason: z.string().trim().max(500).optional() })
-  .refine((d) => d.action === 'approve' || (d.reason?.length ?? 0) >= 3, { message: 'Uveďte důvod (uvidí ho autor).', path: ['reason'] });
-const StaffEditDto = z.object({
-  title: z.string().trim().min(5, 'Název musí mít alespoň 5 znaků.').max(90).optional(),
-  description: z.string().trim().min(20, 'Popis musí mít alespoň 20 znaků.').max(8000).optional(),
-  price: z.number().int().min(0).max(2_000_000_000).nullable().optional(),
-  status: z.enum(['ACTIVE', 'RESERVED', 'SOLD', 'EXPIRED']).optional(),
-  reason,
-});
-const PromoteDto = z.object({ topDays: z.number().int().min(0).max(90).optional(), highlightDays: z.number().int().min(0).max(90).optional(), bump: z.boolean().optional(), reason });
-
+const STATUSES = LISTING_STATUSES;
 /** Administrace: přehled, moderace inzerátů, auditní log. Oprávnění podle mapy rolí (@Can). */
 @Controller('admin')
 export class AdminController {
@@ -80,27 +70,75 @@ export class AdminController {
     return { count: n, median: r?.median != null ? Math.round(r.median) : null, p90: r?.p90 != null ? Math.round(r.p90) : null, under60Share: n ? Number(r.under60) / n : null };
   }
 
+  /** Seznam inzerátů: ?status=&q=&dni=1|7|30 (jen nové za období, od nejnovějších)&strana= → { rows, total, page, pages }. */
   @Can('listings.read')
   @Get('listings')
-  async listings(@Query('status') status = 'PENDING', @Query('q') q?: string) {
-    const st = z.enum([...STATUSES, 'ALL']).catch('PENDING').parse(status);
-    const rows = await this.prisma.listing.findMany({
-      where: { ...(st !== 'ALL' ? { status: st } : {}), ...(q ? { OR: [{ title: { contains: q, mode: 'insensitive' } }, { id: q }, { user: { email: { contains: q, mode: 'insensitive' } } }] } : {}) },
-      include: { ...LISTING_INCLUDE, images: { orderBy: { position: 'asc' } }, user: { select: { id: true, name: true, email: true, status: true, phoneVerifiedAt: true, emailVerifiedAt: true, isBusiness: true, companyName: true, companyVerifiedAt: true } } },
-      orderBy: [{ spamScore: 'desc' }, { createdAt: 'desc' }], take: 100,
-    });
+  async listings(@Query() raw: Record<string, string>) {
+    const query = ListingsQuery.parse(raw);
+    const args = adminListingList(query);
+    const [rows, total] = await Promise.all([
+      this.prisma.listing.findMany({
+        ...args,
+        include: { ...LISTING_INCLUDE, images: { orderBy: { position: 'asc' } }, user: { select: { id: true, name: true, email: true, status: true, phoneVerifiedAt: true, emailVerifiedAt: true, isBusiness: true, companyName: true, companyVerifiedAt: true } } },
+      }),
+      this.prisma.listing.count({ where: args.where }),
+    ]);
     const reportCounts = await this.prisma.report.groupBy({ by: ['targetId'], where: { targetType: 'LISTING', status: 'OPEN', targetId: { in: rows.map((r) => r.id) } }, _count: true });
-    return rows.map((l) => {
-      const risk = assessListingDetailed({ title: l.title, description: l.description, price: l.price, categorySlug: l.category.parent?.slug ?? l.category.slug });
-      return {
-        ...this.search.toCard(l), spamScore: l.spamScore, riskReasons: [...new Set([...(Array.isArray(l.riskReasons) ? (l.riskReasons as string[]) : []), ...risk.reasons])], riskLabels: risk.labels,
-        images: l.images.map((i) => ({ id: i.id, url: i.url, thumbUrl: i.thumbUrl })),
-        userEmail: l.user.email, userName: l.user.name, userId: l.userId, userStatus: l.user.status,
-        description: l.description, rejectReason: l.rejectReason, topUntil: l.topUntil, highlightedUntil: l.highlightedUntil,
-        openReports: reportCounts.find((r) => r.targetId === l.id)?._count ?? 0,
-      };
-    });
+    return {
+      rows: rows.map((l) => {
+        const risk = assessListingDetailed({ title: l.title, description: l.description, price: l.price, categorySlug: l.category.parent?.slug ?? l.category.slug });
+        return {
+          ...this.search.toCard(l), spamScore: l.spamScore, riskReasons: [...new Set([...(Array.isArray(l.riskReasons) ? (l.riskReasons as string[]) : []), ...risk.reasons])], riskLabels: risk.labels,
+          images: l.images.map((i) => ({ id: i.id, url: i.url, thumbUrl: i.thumbUrl })),
+          userEmail: l.user.email, userName: l.user.name, userId: l.userId, userStatus: l.user.status,
+          description: l.description, rejectReason: l.rejectReason, topUntil: l.topUntil, highlightedUntil: l.highlightedUntil,
+          openReports: reportCounts.find((r) => r.targetId === l.id)?._count ?? 0,
+        };
+      }),
+      total, page: query.strana, pages: Math.max(1, Math.ceil(total / LISTINGS_PAGE_SIZE)), pageSize: LISTINGS_PAGE_SIZE,
+    };
+  }
 
+  /**
+   * Přehled zpráv (dlaždice „Zprávy“): konverzace s novou zprávou za období, kdo s kým a kolik zpráv.
+   * Obsah zpráv se tu nevrací – soukromé konverzace zůstávají soukromé; nahlášené jdou otevřít přes /admin/conversations/:id.
+   */
+  @Can('reports.read')
+  @Get('messages')
+  async messages(@Query() raw: Record<string, string>) {
+    const query = MessagesQuery.parse(raw);
+    const reported = await this.prisma.report.findMany({ where: { conversationId: { not: null } }, select: { conversationId: true, status: true } });
+    const reportedIds = [...new Set(reported.map((r) => r.conversationId!))];
+    const args = adminMessageList(query, query.nahlasene ? reportedIds : null);
+    const person = { select: { id: true, name: true, email: true, status: true } };
+    const [rows, total, messages, conversationsNew] = await Promise.all([
+      this.prisma.conversation.findMany({
+        where: args.where, orderBy: args.orderBy, skip: args.skip, take: args.take,
+        include: {
+          listing: { select: { id: true, slug: true, title: true, status: true } }, buyer: person, seller: person,
+          _count: { select: { messages: true } },
+        },
+      }),
+      this.prisma.conversation.count({ where: args.where }),
+      this.prisma.message.count({ where: { ...args.messageWhere, conversation: args.where } }),
+      this.prisma.conversation.count({ where: { AND: [args.where, { createdAt: { gte: args.from } }] } }),
+    ]);
+    const inPeriod = rows.length
+      ? await this.prisma.message.groupBy({ by: ['conversationId'], where: { ...args.messageWhere, conversationId: { in: rows.map((r) => r.id) } }, _count: true })
+      : [];
+    return {
+      rows: rows.map((c) => {
+        const reports = reported.filter((r) => r.conversationId === c.id);
+        return {
+          id: c.id, createdAt: c.createdAt, lastMessageAt: c.lastMessageAt,
+          listing: c.listing, buyer: c.buyer, seller: c.seller,
+          messagesInPeriod: inPeriod.find((m) => m.conversationId === c.id)?._count ?? 0, messagesTotal: c._count.messages,
+          reports: reports.length, openReports: reports.filter((r) => r.status === 'OPEN').length,
+        };
+      }),
+      summary: { messages, conversations: total, conversationsNew, days: query.dni },
+      total, page: query.strana, pages: Math.max(1, Math.ceil(total / CONVERSATIONS_PAGE_SIZE)), pageSize: CONVERSATIONS_PAGE_SIZE,
+    };
   }
 
   @Can('listings.moderate')
@@ -111,16 +149,17 @@ export class AdminController {
     const status: ListingStatus = dto.action === 'approve' ? 'ACTIVE' : dto.action === 'reject' ? 'REJECTED' : 'DELETED';
     // Schválený inzerát má plnou platnost od schválení (čekání ve frontě se do platnosti nepočítá)
     const renew = status === 'ACTIVE' && (!l.publishedAt || !l.expiresAt || l.expiresAt < new Date());
-    const data = { status, rejectReason: dto.action === 'approve' ? null : (dto.reason ?? null), publishedAt: status === 'ACTIVE' ? (l.publishedAt ?? new Date()) : l.publishedAt, ...(renew ? { expiresAt: await this.policy.expiresAt(), expiryNotifiedAt: null } : {}) };
+    const why = moderationReason(dto.action, dto.reason);
+    const data = { status, rejectReason: why, publishedAt: status === 'ACTIVE' ? (l.publishedAt ?? new Date()) : l.publishedAt, ...(renew ? { expiresAt: await this.policy.expiresAt(), expiryNotifiedAt: null } : {}) };
     await this.prisma.listing.update({ where: { id }, data });
     const title = { approve: `Inzerát „${l.title}“ byl schválen`, reject: `Inzerát „${l.title}“ byl zamítnut`, delete: `Inzerát „${l.title}“ byl odstraněn moderátorem` }[dto.action];
-    await this.prisma.notification.create({ data: { userId: l.userId, type: 'moderation', title, body: dto.reason, link: '/muj-ucet/inzeraty' } });
+    await this.prisma.notification.create({ data: { userId: l.userId, type: 'moderation', title, body: why, link: '/muj-ucet/inzeraty' } });
     await audit(this.prisma, u, `listing.${dto.action}`, 'listing', id, { reason: dto.reason ?? null, from: l.status, to: status, owner: l.userId, changes: diff(l as unknown as Record<string, unknown>, data) });
     await this.search.index(id);
     return { ok: true };
   }
 
-  /** Úprava cizího inzerátu členem týmu – vždy s důvodem, zapisuje se do auditu a autor dostane upozornění. */
+  /** Úprava cizího inzerátu členem týmu – důvod je nepovinný; zapisuje se do auditu a autor dostane upozornění. */
   @Can('listings.edit')
   @Patch('listings/:id')
   async staffEdit(@Param('id') id: string, @CurrentUser() u: AuthUser, @Body(new ZodPipe(StaffEditDto)) dto: z.infer<typeof StaffEditDto>) {
@@ -132,8 +171,8 @@ export class AdminController {
     const reactivate = patch.status === 'ACTIVE' && l.status !== 'ACTIVE';
     const priceCzk = patch.price !== undefined ? { priceCzk: priceInCzk(patch.price, l.currency, await this.policy.eurRate()) } : {};
     await this.prisma.listing.update({ where: { id }, data: { ...patch, ...priceCzk, ...(reactivate && !l.publishedAt ? { publishedAt: new Date() } : {}), ...(reactivate && (!l.expiresAt || l.expiresAt < new Date()) ? { expiresAt: await this.policy.expiresAt(), expiryNotifiedAt: null } : {}) } });
-    await this.prisma.notification.create({ data: { userId: l.userId, type: 'moderation', title: `Moderátor upravil váš inzerát „${patch.title ?? l.title}“`, body: why, link: '/muj-ucet/inzeraty' } });
-    await audit(this.prisma, u, 'listing.staff_edit', 'listing', id, { reason: why, owner: l.userId, changes });
+    await this.prisma.notification.create({ data: { userId: l.userId, type: 'moderation', title: `Moderátor upravil váš inzerát „${patch.title ?? l.title}“`, body: why ?? null, link: '/muj-ucet/inzeraty' } });
+    await audit(this.prisma, u, 'listing.staff_edit', 'listing', id, { reason: why ?? null, owner: l.userId, changes });
     await this.search.index(id);
     return { ok: true, changed: Object.keys(changes) };
   }
@@ -148,7 +187,7 @@ export class AdminController {
     const data = { topUntil: until(dto.topDays), highlightedUntil: until(dto.highlightDays), bumpedAt: dto.bump ? new Date() : undefined };
     if (Object.values(data).every((v) => v === undefined)) throw new BadRequestException('Vyberte službu.');
     await this.prisma.listing.update({ where: { id }, data });
-    await audit(this.prisma, u, 'listing.promote', 'listing', id, { owner: l.userId, ...dto, changes: diff(l as unknown as Record<string, unknown>, data) });
+    await audit(this.prisma, u, 'listing.promote', 'listing', id, { owner: l.userId, ...dto, reason: dto.reason ?? null, changes: diff(l as unknown as Record<string, unknown>, data) });
     await this.search.index(id);
     return { ok: true };
   }

@@ -8,6 +8,7 @@ import { shrinkImage } from '@/lib/image';
 import { listingUrl, price, STATUS_LABEL } from '@/lib/format';
 import { refreshUnread } from '@/lib/unread';
 import { Avatar } from './avatar';
+import { PhotoButton } from './lightbox';
 import { ChatReport } from './messages/chat-report';
 import { MessageWarning, type MessageWarningData } from './messages/message-warning';
 import { useToast } from './toast';
@@ -91,7 +92,7 @@ export function Thread({ initial, meId }: { initial: ThreadData; meId: string })
                 <div className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-[15px] leading-snug sm:max-w-[80%] ${mine ? 'rounded-br-md bg-ink text-paper' : 'rounded-bl-md border border-line bg-surface'}`}>
                   {/* Fotky jsou vždy z našeho úložiště (server přijímá jen vlastní přílohy). */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {m.imageUrl && <a href={m.imageUrl} target="_blank" rel="noopener noreferrer"><img src={m.imageUrl} alt="Fotka ve zprávě" className="mb-1 max-h-64 rounded-xl" loading="lazy" /></a>}
+                  {m.imageUrl && <PhotoButton images={[{ url: m.imageUrl, alt: 'Fotka ve zprávě' }]} className="block"><img src={m.imageUrl} alt="Fotka ve zprávě" className="mb-1 max-h-64 rounded-xl" loading="lazy" /></PhotoButton>}
                   {/* Text se zobrazuje jako prostý text – odkazy záměrně nejsou klikací. */}
                   {m.body && <p className="whitespace-pre-line break-words">{m.body}</p>}
                   <div className={`mt-0.5 flex items-center justify-end gap-2 text-[11px] ${mine ? 'text-paper/60' : 'text-muted'}`}>
