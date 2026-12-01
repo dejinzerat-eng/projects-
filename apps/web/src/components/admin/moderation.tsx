@@ -19,7 +19,14 @@ interface Row {
 const active = (v: string | null) => !!v && new Date(v) > new Date();
 const until = (v: string) => new Date(v).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', timeZone: 'Europe/Prague' });
 
-export function ModerationList({ rows, perms }: { rows: Row[]; perms: Permission[] }) {
+/** Pořadí stavů v přehledu jednoho uživatele (počty z API, prázdné stavy se nezobrazí). */
+const USER_STATUSES = ['ACTIVE', 'PENDING', 'DRAFT', 'RESERVED', 'SOLD', 'EXPIRED', 'REJECTED', 'DELETED'];
+
+/**
+ * Seznam inzerátů v administraci. S `counts` (Admin › Uživatelé › Inzeráty) je to přehled jednoho uživatele:
+ * stavy s počty včetně konceptů a smazaných a hledání jen v jeho inzerátech.
+ */
+export function ModerationList({ rows, perms, counts }: { rows: Row[]; perms: Permission[]; counts?: Record<string, number> | null }) {
   const sp = useSearchParams()!; const act = useAct(); const { ask, dialog } = useReasonDialog();
   const [edit, setEdit] = useState<Row | null>(null);
   const canModerate = perms.includes('listings.moderate'), canEdit = perms.includes('listings.edit'), canPromote = perms.includes('listings.promote');
@@ -34,16 +41,20 @@ export function ModerationList({ rows, perms }: { rows: Row[]; perms: Permission
     await act(() => call(`/admin/listings/${r.id}/moderate`, 'POST', { action, reason }), action === 'approve' ? 'Schváleno' : action === 'reject' ? 'Zamítnuto' : 'Smazáno');
   }
 
-  const status = sp.get('status') ?? 'PENDING';
+  const uzivatel = sp.get('uzivatel') ?? '';
+  const status = sp.get('status') ?? (uzivatel ? 'ALL' : 'PENDING');
   /** Období „Vloženo“ (24 h / 7 / 30 dní) se při přepnutí stavu nebo hledání zachová. */
   const dni = sp.get('dni') ?? '';
   const propagace = sp.get('propagace') ?? '';
-  const keep = `${dni ? `&dni=${dni}` : ''}${propagace ? `&propagace=${propagace}` : ''}`;
+  const keep = `${dni ? `&dni=${dni}` : ''}${propagace ? `&propagace=${propagace}` : ''}${uzivatel ? `&uzivatel=${encodeURIComponent(uzivatel)}` : ''}`;
+  const chips: [string, string][] = counts
+    ? [['ALL', `Vše (${Object.values(counts).reduce((a, b) => a + b, 0)})`], ...USER_STATUSES.filter((s) => counts[s]).map((s): [string, string] => [s, `${STATUS_LABEL[s]} (${counts[s]})`])]
+    : ['PENDING', 'ACTIVE', 'REJECTED', 'EXPIRED', 'ALL'].map((s) => [s, s === 'ALL' ? 'Vše' : STATUS_LABEL[s]]);
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-1.5">
-        {['PENDING', 'ACTIVE', 'REJECTED', 'EXPIRED', 'ALL'].map((s) => <Link key={s} href={`?status=${s}${keep}`} className={`chip ${status === s ? 'chip-active' : ''}`}>{s === 'ALL' ? 'Vše' : STATUS_LABEL[s]}</Link>)}
-        <form className="w-full sm:ml-auto sm:w-auto"><input type="hidden" name="status" value={status} />{dni && <input type="hidden" name="dni" value={dni} />}{propagace && <input type="hidden" name="propagace" value={propagace} />}<input name="q" defaultValue={sp.get('q') ?? ''} placeholder="Hledat název, ID, e-mail, IČO…" aria-label="Hledat inzeráty" className="input h-9 w-full text-sm sm:w-60" /></form>
+        {chips.map(([s, label]) => <Link key={s} href={`?status=${s}${keep}`} className={`chip ${status === s ? 'chip-active' : ''}`}>{label}</Link>)}
+        <form className="w-full sm:ml-auto sm:w-auto"><input type="hidden" name="status" value={status} />{dni && <input type="hidden" name="dni" value={dni} />}{propagace && <input type="hidden" name="propagace" value={propagace} />}{uzivatel && <input type="hidden" name="uzivatel" value={uzivatel} />}<input name="q" defaultValue={sp.get('q') ?? ''} placeholder={uzivatel ? 'Hledat v inzerátech uživatele…' : 'Hledat název, ID, e-mail, IČO…'} aria-label="Hledat inzeráty" className="input h-9 w-full text-sm sm:w-60" /></form>
       </div>
       {!rows.length ? <div className="card p-10 text-center text-muted">Nic k zobrazení.</div> : (
         <ul className="space-y-3">{rows.map((r) => {
@@ -66,9 +77,12 @@ export function ModerationList({ rows, perms }: { rows: Row[]; perms: Permission
               </div>
             ) : <div className="text-xs text-muted">Bez fotografií</div>}
             <div className="min-w-0">
-              <Link href={listingUrl(r)} target="_blank" className="block font-semibold hover:underline">{r.title} – {price(r.price, r.priceNegotiable, r.currency, r.offerType)}</Link>
+              {/* Smazaný inzerát už na webu nejde otevřít (ani pro tým) – název proto není odkaz. */}
+              {r.status === 'DELETED'
+                ? <p className="font-semibold">{r.title} – {price(r.price, r.priceNegotiable, r.currency, r.offerType)}</p>
+                : <Link href={listingUrl(r)} target="_blank" className="block font-semibold hover:underline">{r.title} – {price(r.price, r.priceNegotiable, r.currency, r.offerType)}</Link>}
               <p className="mt-1 line-clamp-3 whitespace-pre-line text-sm text-muted">{r.description}</p>
-              <p className="mt-1 text-xs text-muted">{r.userName} · {r.userEmail} · <Link href={`/admin/uzivatele?q=${encodeURIComponent(r.userEmail)}`} className="underline">účet</Link></p>
+              {!uzivatel && <p className="mt-1 text-xs text-muted">{r.userName} · {r.userEmail} · <Link href={`/admin/uzivatele?q=${encodeURIComponent(r.userEmail)}`} className="underline">účet</Link> · <Link href={`/admin/inzeraty?uzivatel=${encodeURIComponent(r.userId)}`} className="underline">všechny jeho inzeráty</Link></p>}
               {(r.riskLabels.length > 0 || r.riskReasons.length > 0) && <p className="mt-1 text-xs text-danger">Automat: {[...r.riskReasons.filter((x) => !x.startsWith('Možný') && !x.startsWith('Znaky')), ...r.riskLabels].join(' · ')}</p>}
               {r.rejectReason && <p className="mt-1 text-xs text-danger">Důvod zamítnutí: {r.rejectReason}</p>}
             </div>
@@ -77,7 +91,7 @@ export function ModerationList({ rows, perms }: { rows: Row[]; perms: Permission
               {canModerate && r.status !== 'ACTIVE' && <button onClick={() => moderate(r, 'approve')} className="btn btn-sm bg-trust text-white">Schválit</button>}
               {canModerate && r.status !== 'REJECTED' && <button onClick={() => moderate(r, 'reject')} className="btn btn-outline btn-sm">Zamítnout</button>}
               {canEdit && <button onClick={() => setEdit(r)} className="btn btn-outline btn-sm">Upravit</button>}
-              {canModerate && <button onClick={() => moderate(r, 'delete')} className="btn btn-danger btn-sm">Smazat</button>}
+              {canModerate && r.status !== 'DELETED' && <button onClick={() => moderate(r, 'delete')} className="btn btn-danger btn-sm">Smazat</button>}
 
             </div>
           </li>
