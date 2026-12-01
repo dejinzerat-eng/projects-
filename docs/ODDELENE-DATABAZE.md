@@ -1,6 +1,6 @@
 # Oddělené databáze: ostrý web, zkušební verze, vývoj
 
-Stav k 30. 11. 2026.
+Stav k 1. 12. 2026: testovací databáze `dejinzerat-test` je založená v „dejinzerat-eng's Org“ a připojená k zkušebním verzím (proměnné jen pro Preview).
 
 ## Tři prostředí
 
