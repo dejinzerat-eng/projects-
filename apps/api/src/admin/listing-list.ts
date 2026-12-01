@@ -14,19 +14,22 @@ export const ListingsQuery = z.object({
   dni: optionalPeriod(),
   /** Jen propagované: `top` = topované, `zvyrazneni` = zvýrazněné, `ano` = topované nebo zvýrazněné (právě běžící). */
   propagace: z.enum(['ano', 'top', 'zvyrazneni']).optional().catch(undefined),
+  /** Jen inzeráty jednoho uživatele (ID účtu) – „všechen obsah uživatele“ z Admin › Uživatelé, od nejnovějších. */
+  uzivatel: z.string().trim().max(64).optional().catch('-'),
   strana: z.coerce.number().int().min(1).max(10_000).catch(1).default(1),
 });
 export type ListingsQuery = z.infer<typeof ListingsQuery>;
 
 /**
  * Podmínky a řazení seznamu Inzeráty v administraci.
- * Bez období: nejrizikovější nahoře (fronta ke schválení). S obdobím (`dni`): nejnovější nahoře.
+ * Bez období: nejrizikovější nahoře (fronta ke schválení). S obdobím (`dni`) nebo pro jednoho uživatele (`uzivatel`): nejnovější nahoře.
  * S filtrem propagace: nejdřív ty, kterým propagace skončí nejpozději.
  * Poslední klíč řazení je vždy `id`, aby se při stránkování nic neopakovalo.
  */
 export function adminListingList(query: ListingsQuery, now = new Date()) {
-  const { status, q, dni, propagace, strana } = query;
+  const { status, q, dni, propagace, uzivatel, strana } = query;
   const and: Prisma.ListingWhereInput[] = [];
+  if (uzivatel) and.push({ userId: uzivatel });
   if (status !== 'ALL') and.push({ status });
   if (dni) and.push({ createdAt: { gte: since(dni, now) } });
   if (propagace === 'top') and.push({ topUntil: { gt: now } });
@@ -39,7 +42,7 @@ export function adminListingList(query: ListingsQuery, now = new Date()) {
     ? [{ highlightedUntil: { sort: 'desc', nulls: 'last' } }, { id: 'desc' }]
     : propagace
     ? [{ topUntil: { sort: 'desc', nulls: 'last' } }, { highlightedUntil: { sort: 'desc', nulls: 'last' } }, { id: 'desc' }]
-    : dni
+    : dni || uzivatel
     ? [{ createdAt: 'desc' }, { id: 'desc' }]
     : [{ spamScore: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }];
   return { where, orderBy, skip: (strana - 1) * LISTINGS_PAGE_SIZE, take: LISTINGS_PAGE_SIZE };

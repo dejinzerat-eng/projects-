@@ -1,10 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
+import { Images } from 'lucide-react';
 import { isAdminRole, Permission, Role, ROLE_LABEL, ROLES } from '@dej/shared';
 import { call } from '@/lib/client';
 import { ago, dateTime, listingUrl, STATUS_LABEL } from '@/lib/format';
 import { useAct, useReasonDialog } from './dialog';
+import { LinkPending } from './link-pending';
 
 interface U {
   id: string; email: string; name: string; role: Role; status: 'ACTIVE' | 'BLOCKED' | 'RESTRICTED'; createdAt: string; lastActiveAt: string | null;
@@ -72,6 +74,8 @@ export function UsersTable({ rows, perms, meId }: { rows: U[]; perms: Permission
                 {mayTouch(u) && u.status !== 'BLOCKED' && can('users.block') && <button onClick={() => status(u, 'BLOCKED')} className="btn btn-danger btn-sm">Zablokovat</button>}
                 {mayTouch(u) && u.status === 'BLOCKED' && can('users.unblock') && <button onClick={() => status(u, 'ACTIVE')} className="btn btn-outline btn-sm">Odblokovat</button>}
                 {!u.emailVerifiedAt && can('users.resendVerification') && <button onClick={() => act(() => call(`/admin/users/${u.id}/resend-verification`, 'POST'), 'Ověřovací e-mail odeslán')} className="btn btn-ghost btn-sm">Poslat ověření</button>}
+                {/* Všechen obsah uživatele: jeho inzeráty ve všech stavech (i koncepty, zamítnuté a smazané) s fotkami a akcemi */}
+                {can('listings.read') && <Link href={`/admin/inzeraty?uzivatel=${encodeURIComponent(u.id)}`} className="btn btn-primary btn-sm"><Images className="size-4" />Inzeráty ({u._count.listings})<LinkPending /></Link>}
                 <button onClick={() => toggle(u)} aria-expanded={!!d} className="btn btn-ghost btn-sm">{d ? 'Skrýt' : 'Detail'}</button>
               </div>
             </div>
@@ -81,8 +85,9 @@ export function UsersTable({ rows, perms, meId }: { rows: U[]; perms: Permission
                 <div>
                   <p className="break-words text-muted">Telefon: {d.phone ?? '—'} · Město: {d.city ?? '—'} · Přihlášení: {d.activeSessions}</p>
                   <p className="text-muted">Nahlášení účtu: {d.reportsAgainst} · různých oznamovatelů za 7 dní: {d.reporters7}</p>
-                  <h3 className="mt-2 font-semibold">Inzeráty</h3>
+                  <h3 className="mt-2 font-semibold">Inzeráty{u._count.listings > d.listings.length ? ` (posledních ${d.listings.length} z ${u._count.listings})` : ''}</h3>
                   <ul className="mt-1 space-y-0.5">{d.listings.length ? d.listings.map((l) => <li key={l.id} className="truncate"><Link href={listingUrl(l)} target="_blank" className="hover:underline">{l.title}</Link> <span className="text-muted">· {STATUS_LABEL[l.status]}{l.spamScore ? ` · riziko ${l.spamScore}` : ''}</span></li>) : <li className="text-muted">Žádné</li>}</ul>
+                  {can('listings.read') && u._count.listings > 0 && <Link href={`/admin/inzeraty?uzivatel=${encodeURIComponent(u.id)}`} className="btn btn-outline btn-sm mt-2">Zobrazit všechny s fotkami<LinkPending /></Link>}
                 </div>
                 <div>
                   <h3 className="font-semibold">Historie omezení</h3>

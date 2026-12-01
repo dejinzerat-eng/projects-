@@ -70,7 +70,7 @@ export class AdminController {
     return { count: n, median: r?.median != null ? Math.round(r.median) : null, p90: r?.p90 != null ? Math.round(r.p90) : null, under60Share: n ? Number(r.under60) / n : null };
   }
 
-  /** Seznam inzerátů: ?status=&q=&dni=1|7|30 (jen nové za období, od nejnovějších)&propagace=ano|top|zvyrazneni&strana= → { rows, total, page, pages }. */
+  /** Seznam inzerátů: ?status=&q=&dni=1|7|30 (jen nové za období, od nejnovějších)&propagace=ano|top|zvyrazneni&uzivatel=ID (jen jeden účet, + hlavička owner)&strana= → { rows, total, page, pages, owner }. */
   @Can('listings.read')
   @Get('listings')
   async listings(@Query() raw: Record<string, string>) {
@@ -83,6 +83,7 @@ export class AdminController {
       }),
       this.prisma.listing.count({ where: args.where }),
     ]);
+    const owner = query.uzivatel ? await this.listingOwner(query.uzivatel) : null;
     const reportCounts = await this.prisma.report.groupBy({ by: ['targetId'], where: { targetType: 'LISTING', status: 'OPEN', targetId: { in: rows.map((r) => r.id) } }, _count: true });
     return {
       rows: rows.map((l) => {
@@ -96,7 +97,22 @@ export class AdminController {
         };
       }),
       total, page: query.strana, pages: Math.max(1, Math.ceil(total / LISTINGS_PAGE_SIZE)), pageSize: LISTINGS_PAGE_SIZE,
+      owner,
     };
+  }
+
+  /**
+   * Hlavička „Inzeráty uživatele“: kdo to je a kolik má inzerátů v jednotlivých stavech (včetně konceptů a smazaných),
+   * aby admin viděl všechen obsah účtu na jednom místě. Neexistující účet → null (seznam bude prázdný).
+   */
+  private async listingOwner(userId: string) {
+    const [user, byStatus] = await Promise.all([
+      this.prisma.user.findUnique({ where: { id: userId }, select: { id: true, name: true, email: true, status: true, role: true, phone: true, city: true, isBusiness: true, companyName: true, companyId: true, createdAt: true, lastActiveAt: true } }),
+      this.prisma.listing.groupBy({ by: ['status'], where: { userId }, _count: true }),
+    ]);
+    if (!user) return null;
+    const counts = Object.fromEntries(byStatus.map((s) => [s.status, s._count])) as Record<string, number>;
+    return { ...user, counts, total: byStatus.reduce((n, s) => n + s._count, 0) };
   }
 
   /**

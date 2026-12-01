@@ -44,4 +44,15 @@ describe('seznam inzerátů v administraci', () => {
   it('neplatná propagace se ignoruje', () => {
     assert.deepEqual(list({ status: 'ACTIVE', propagace: 'xyz' }).where, { status: 'ACTIVE' });
   });
+  it('inzeráty jednoho uživatele: všechny stavy, od nejnovějších, kombinuje se se stavem', () => {
+    const a = list({ status: 'ALL', uzivatel: 'cmabc123' });
+    assert.deepEqual(a.where, { userId: 'cmabc123' });
+    assert.deepEqual(a.orderBy, [{ createdAt: 'desc' }, { id: 'desc' }]);
+    assert.deepEqual(list({ status: 'DRAFT', uzivatel: 'cmabc123' }).where, { AND: [{ userId: 'cmabc123' }, { status: 'DRAFT' }] });
+  });
+  it('neznámé nebo nesmyslné ID uživatele nevrátí cizí inzeráty (filtr zůstane, nic nenajde)', () => {
+    assert.equal(ListingsQuery.parse({ uzivatel: '  cmabc123 ' }).uzivatel, 'cmabc123');
+    assert.equal(ListingsQuery.parse({ uzivatel: 'x'.repeat(200) }).uzivatel, '-');
+    assert.deepEqual(list({ status: 'ALL', uzivatel: 'x'.repeat(200) }).where, { userId: '-' });
+  });
 });
