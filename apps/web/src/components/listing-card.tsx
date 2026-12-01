@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { BadgeCheck, Building2, MapPin, Zap } from 'lucide-react';
-import { ago, CONDITION_LABEL, listingUrl, price } from '@/lib/format';
+import { ago, CONDITION_LABEL, listingUrl, offerBadge, price } from '@/lib/format';
 import { mixFeed } from '@dej/shared';
 import type { GridAds } from '@/lib/feed-banners';
 import type { ListingCard as L } from '@/lib/types';
@@ -8,6 +8,7 @@ import { FavoriteButton } from './favorite-button';
 import { FeedBanner } from './feed-banner';
 
 export function ListingCard({ l, priority, favorite }: { l: L; priority?: boolean; favorite?: boolean }) {
+  const offer = offerBadge(l.offerType);
   return (
     <article className={`group relative flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface border transition-shadow hover:shadow-card ${l.highlighted ? 'border-brand' : 'border-line'}`}>
       <Link href={listingUrl(l)} className="absolute inset-0 z-10" aria-label={l.title} />
@@ -33,8 +34,9 @@ export function ListingCard({ l, priority, favorite }: { l: L; priority?: boolea
           <span aria-hidden>·</span>
           <span className="shrink-0">{ago(l.createdAt)}</span>
         </div>
-        {(l.verified || l.condition || l.isBusiness) && (
+        {(offer || l.verified || l.condition || l.isBusiness) && (
           <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
+            {offer && <span className="rounded-md bg-brand-soft px-1.5 py-0.5 font-semibold text-brand-ink">{offer}</span>}
             {l.condition && <span className="rounded-md bg-surface-2 px-1.5 py-0.5 text-ink-2">{CONDITION_LABEL[l.condition]}</span>}
             {l.isBusiness && <span className="inline-flex items-center gap-1 font-medium text-ink-2"><Building2 className="size-3.5" />Firma</span>}
             {l.verified && <span className="inline-flex items-center gap-1 text-trust font-medium"><BadgeCheck className="size-3.5" />Ověřený</span>}

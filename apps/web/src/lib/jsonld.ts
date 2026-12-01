@@ -70,15 +70,16 @@ export function listingJsonLd(l: ListingLd): Json[] {
   const seller = { '@type': l.seller.isBusiness ? 'Organization' : 'Person', name: sellerName, url: abs(`/uzivatel/${l.seller.id}`) };
   const place = { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: l.city, ...(l.zip ? { postalCode: l.zip } : {}), addressCountry: 'CZ' } };
   const available = ['ACTIVE', 'RESERVED'].includes(l.status);
-  // Dar má cenu 0 Kč (schema.org to připouští) – Offer tak nechybí ani u věcí zdarma
-  const gift = l.offerType === 'GIVE';
+  // Dar a „Za odvoz“ mají cenu 0 Kč (schema.org to připouští) – Offer tak nechybí ani u věcí zdarma
+  const gift = l.offerType === 'GIVE' || l.offerType === 'PICKUP';
   const offer = l.price != null || gift ? {
     '@type': 'Offer', price: gift ? 0 : l.price, priceCurrency: gift ? 'CZK' : l.currency, url, seller, areaServed: l.city,
     availability: l.status === 'SOLD' ? 'https://schema.org/SoldOut' : available ? 'https://schema.org/InStock' : 'https://schema.org/Discontinued',
     ...(l.condition ? { itemCondition: CONDITION[l.condition] } : {}),
     ...(l.offerType === 'RENT' ? { businessFunction: 'http://purl.org/goodrelations/v1#LeaseOut' } : {}),
   } : undefined;
-  const kind = listingKind(parent.slug, l.category.slug);
+  // Typ nabídky „Služby“ je služba v jakékoli kategorii (např. stěhování v kategorii Nábytek)
+  const kind = l.offerType === 'SERVICE' ? 'service' : listingKind(parent.slug, l.category.slug);
   let main: Json;
 
   if (kind === 'job') {

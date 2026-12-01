@@ -14,7 +14,7 @@ export const PRICE_REQUIRED: ReadonlySet<ExportFormat> = new Set(['google', 'heu
 export const EXPORT_MAX_IMAGES = 10;
 
 const CONDITION_CS: Record<string, string> = { NEW: 'nové', LIKE_NEW: 'jako nové', USED: 'použité', DAMAGED: 'poškozené' };
-const OFFER_CS: Record<string, string> = { SELL: 'prodej', BUY: 'koupím', EXCHANGE: 'výměna', GIVE: 'daruji', RENT: 'pronájem' };
+const OFFER_CS: Record<string, string> = { SELL: 'prodej', BUY: 'koupím', EXCHANGE: 'výměna', GIVE: 'daruji', RENT: 'pronájem', SERVICE: 'služby', PICKUP: 'za odvoz' };
 
 /** Inzerát, jak ho načte služba exportu (jen pole, která feed potřebuje). */
 export interface ExportListing {

@@ -20,7 +20,8 @@
     "promote:e2e": "node --env-file-if-exists=.env scripts/promote-e2e.mjs",
     "partners:e2e": "node --env-file-if-exists=.env scripts/partners-e2e.mjs",
     "user-listings:e2e": "node --env-file-if-exists=.env scripts/user-listings-e2e.mjs",
-    "bulk-emails:e2e": "node --env-file-if-exists=.env scripts/bulk-emails-e2e.mjs"
+    "bulk-emails:e2e": "node --env-file-if-exists=.env scripts/bulk-emails-e2e.mjs",
+    "offer-types:e2e": "node --env-file-if-exists=.env scripts/offer-types-e2e.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1177.0",

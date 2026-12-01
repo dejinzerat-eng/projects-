@@ -1,5 +1,5 @@
 'use client';
-import { cleanParams, CONDITIONS, type FilterDef, OFFER_TYPES, parseVideoUrl, VIDEO_URL_ERROR } from '@dej/shared';
+import { cleanParams, CONDITIONS, type FilterDef, freeOfferPrice, isFreeOffer, OFFER_TYPES, offerHasCondition, parseVideoUrl, VIDEO_URL_ERROR } from '@dej/shared';
 import { ArrowLeft, ArrowRight, Camera, Check, ChevronLeft, ChevronRight, ImagePlus, Lightbulb, Loader2, Mail, MailCheck, MapPin, MessageSquare, Phone, Save, Sparkles, Star, Trash2, Wand2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -183,10 +183,10 @@ export function ListingWizard({ initial, defaultCity, categories, userId, guest:
   function back() { go(Math.max(0, step - 1)); }
 
   function buildBody(publish: boolean) {
-    const free = d.offerType === 'GIVE';
+    const free = isFreeOffer(d.offerType);
     return {
       title: d.title, description: d.description, price: free ? null : d.price, priceNegotiable: free ? false : d.priceNegotiable, currency: d.currency,
-      categorySlug: d.categorySlug, subSlug: d.subSlug, condition: d.condition, offerType: d.offerType, city: d.city, zip: d.zip, attributes: d.attributes,
+      categorySlug: d.categorySlug, subSlug: d.subSlug, condition: d.offerType === 'SERVICE' ? null : d.condition, offerType: d.offerType, city: d.city, zip: d.zip, attributes: d.attributes,
       imageIds: d.images.map((i) => i.id), videoUrl: d.videoUrl.trim(), publish: live ? true : publish,
       ...(publish && isDraft ? { composeMs: Date.now() - startedAt.current } : {}),
     };
@@ -396,7 +396,7 @@ function StepBasics({ d, up, categories }: StepProps & { categories: WizardCateg
   }, [d.title]);
   // Návrhy jen z kategorií, které jsou v nabídce (správce mohl kategorii vypnout)
   const shown = sugg.map((s) => { const c = categories.find((x) => x.slug === s.parent); const ch = c?.children.find((x) => x.slug === s.sub); return c && ch ? { c, ch } : null; }).filter((x) => !!x);
-  const setOffer = (offerType: string) => up(offerType === 'GIVE' ? { offerType, price: null, priceNegotiable: false } : { offerType });
+  const setOffer = (offerType: string) => up(isFreeOffer(offerType) ? { offerType, price: null, priceNegotiable: false } : { offerType });
   return (
     <div className="space-y-6">
       <div>
@@ -406,7 +406,8 @@ function StepBasics({ d, up, categories }: StepProps & { categories: WizardCateg
       </div>
       <div>
         <div className="label">Typ nabídky</div>
-        <div className="flex flex-wrap gap-2">{OFFER_TYPES.map((o) => <button type="button" key={o.value} onClick={() => setOffer(o.value)} className={`chip h-10 px-4 ${d.offerType === o.value ? 'chip-active' : ''}`}>{o.label}</button>)}</div>
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Typ nabídky">{OFFER_TYPES.map((o) => <button type="button" role="radio" aria-checked={d.offerType === o.value} key={o.value} onClick={() => setOffer(o.value)} className={`chip h-10 px-4 ${d.offerType === o.value ? 'chip-active' : ''}`}>{o.label}</button>)}</div>
+        {OFFER_HINT[d.offerType] && <p className="mt-2 text-sm text-muted">{OFFER_HINT[d.offerType]}</p>}
       </div>
       <div>
         <div className="label">Kategorie</div>
@@ -520,19 +521,36 @@ function VideoFrame({ src, className = '' }: { src: string; className?: string }
   return <iframe src={src} title="Náhled videa" className={`aspect-video w-full rounded-2xl border border-line bg-surface-2 ${className}`} allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />;
 }
 
+/** Krátká nápověda pod výběrem typu nabídky (u nových typů, aby bylo jasné, co znamenají). */
+const OFFER_HINT: Record<string, string> = {
+  SERVICE: 'Nabízíte práci nebo službu (opravy, úklid, hlídání, stěhování…). Cenu můžete zadat za hodinu nebo dohodou.',
+  PICKUP: 'Věc je zdarma, ale zájemce si ji musí sám odvézt nebo odnést. Cenu nezadáváte.',
+  GIVE: 'Věc darujete zdarma. Cenu nezadáváte.',
+};
+
+/** Návrh popisu podle typu nabídky (tlačítko „Navrhnout popis“). */
+function draftText(d: Pick<WizardInitial, 'offerType' | 'title' | 'city'>, cond: string | undefined, parts: string[]) {
+  const params = parts.length ? `\nParametry:\n${parts.join('\n')}\n` : '';
+  const where = d.city ? ` v lokalitě ${d.city}` : '';
+  if (d.offerType === 'SERVICE') return `Nabízím: ${d.title}.\n\nCo přesně dělám: …\nZkušenosti / ukázky práce: …\n${params}\nPůsobím${where || ' v okolí'}, termín podle domluvy. Cena: …`;
+  if (d.offerType === 'PICKUP') return `Zdarma za odvoz: ${d.title}.\n\n${cond}\n${params}\nOdvoz si zajistí zájemce${where}. Rozměry / patro / výtah: …\nVyzvednutí možné: …`;
+  const verb = { BUY: 'Koupím', RENT: 'Pronajmu', GIVE: 'Daruji', EXCHANGE: 'Vyměním' }[d.offerType] ?? 'Nabízím';
+  return `${verb} ${d.title}.\n\n${cond}\n${params}\n${d.offerType === 'GIVE' ? '' : 'Důvod prodeje: …\n'}V balení / příslušenství: …\n\nOsobní předání${where}, případně zašlu.${d.offerType === 'SELL' ? ' Při rychlém jednání možná sleva.' : ''}`;
+}
+
 function StepDetails({ d, up, fields }: StepProps & { fields: FilterDef[] }) {
   const filters = fields;
   const setA = (k: string, v: unknown) => up({ attributes: { ...d.attributes, [k]: v } });
   function draft() {
     const parts = filters.map((f) => { const v = d.attributes[f.key]; if (v === undefined || v === '' || v === false) return null; return `• ${f.label}: ${f.type === 'boolean' ? 'ano' : Array.isArray(v) ? v.join(', ') : v}${f.unit ? ` ${f.unit}` : ''}`; }).filter(Boolean);
     const cond = d.condition ? { NEW: 'Zboží je nové, nepoužité.', LIKE_NEW: 'Ve stavu jako nové, bez viditelných známek používání.', USED: 'Používané, plně funkční, s běžnými stopami používání.', DAMAGED: 'Poškozené – vhodné na opravu nebo na díly.' }[d.condition] : '';
-    const text = `${d.offerType === 'BUY' ? 'Koupím' : d.offerType === 'RENT' ? 'Pronajmu' : d.offerType === 'GIVE' ? 'Daruji' : 'Nabízím'} ${d.title}.\n\n${cond}\n${parts.length ? `\nParametry:\n${parts.join('\n')}\n` : ''}\n${d.offerType === 'GIVE' ? '' : 'Důvod prodeje: …\n'}V balení / příslušenství: …\n\nOsobní předání${d.city ? ` v lokalitě ${d.city}` : ''}, případně zašlu.${d.offerType === 'SELL' ? ' Při rychlém jednání možná sleva.' : ''}`;
+    const text = draftText(d, cond ?? "", parts as string[]);
     up({ description: text.replace(/\n{3,}/g, '\n\n') });
   }
   return (
     <div className="space-y-6">
       <PriceFields d={d} up={up} />
-      {!['GIVE'].includes(d.offerType) && (
+      {offerHasCondition(d.offerType) && (
         <div>
           <div className="label">Stav</div>
           <div className="flex flex-wrap gap-2">{CONDITIONS.map((c) => <button type="button" key={c.value} onClick={() => up({ condition: d.condition === c.value ? null : c.value })} className={`chip h-10 px-4 ${d.condition === c.value ? 'chip-active' : ''}`}>{c.label}</button>)}</div>
@@ -558,7 +576,7 @@ function StepDetails({ d, up, fields }: StepProps & { fields: FilterDef[] }) {
           <label className="label" htmlFor="desc">Popis</label>
           <button type="button" onClick={draft} className="mb-1.5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-ink hover:underline"><Wand2 className="size-4" />Navrhnout popis</button>
         </div>
-        <textarea id="desc" className="input min-h-44" maxLength={8000} value={d.description} onChange={(e) => up({ description: e.target.value })} placeholder="Popište stav, stáří, důvod prodeje, co je v balení a jak předáte zboží." />
+        <textarea id="desc" className="input min-h-44" maxLength={8000} value={d.description} onChange={(e) => up({ description: e.target.value })} placeholder={d.offerType === 'SERVICE' ? 'Popište, co nabízíte, kde působíte, kdy máte čas a jak se počítá cena (za hodinu, za zakázku…).' : d.offerType === 'PICKUP' ? 'Popište stav věci, rozměry, patro / výtah a kdy si ji lze vyzvednout.' : 'Popište stav, stáří, důvod prodeje, co je v balení a jak předáte zboží.'} />
         <div className="mt-1.5 text-right text-xs text-muted">{d.description.length}/8000</div>
       </div>
     </div>
@@ -567,12 +585,14 @@ function StepDetails({ d, up, fields }: StepProps & { fields: FilterDef[] }) {
 
 function PriceFields({ d, up }: StepProps) {
   const [sugg, setSugg] = useState<{ sample: number; median: number | null; low?: number; high?: number } | null>(null);
-  const free = d.offerType === 'GIVE';
-  useEffect(() => { if (free) return; call<typeof sugg>(`/listings/price-suggestion?title=${encodeURIComponent(d.title)}&kategorie=${d.categorySlug}&pod=${d.subSlug}`).then(setSugg).catch(() => {}); }, [d.title, d.categorySlug, d.subSlug, free]);
-  if (free) return <div className="rounded-2xl border border-line bg-surface p-4"><div className="label mb-0">Cena</div><div className="text-2xl font-bold">Zdarma</div><div className="text-sm text-muted">Darujete – cenu nezadáváte.</div></div>;
+  const free = isFreeOffer(d.offerType);
+  const service = d.offerType === 'SERVICE';
+  useEffect(() => { if (free || service) return; call<typeof sugg>(`/listings/price-suggestion?title=${encodeURIComponent(d.title)}&kategorie=${d.categorySlug}&pod=${d.subSlug}`).then(setSugg).catch(() => {}); }, [d.title, d.categorySlug, d.subSlug, free, service]);
+  if (free) return <div className="rounded-2xl border border-line bg-surface p-4"><div className="label mb-0">Cena</div><div className="text-2xl font-bold">{freeOfferPrice(d.offerType)}</div><div className="text-sm text-muted">{d.offerType === 'PICKUP' ? 'Zdarma pro toho, kdo si věc sám odveze – cenu nezadáváte.' : 'Darujete – cenu nezadáváte.'}</div></div>;
   return (
     <div>
-      <label className="label" htmlFor="price">Cena</label>
+      <label className="label" htmlFor="price">{service ? 'Cena služby' : 'Cena'}</label>
+      {service && <p className="-mt-1 mb-2 text-sm text-muted">Např. cena za hodinu nebo za zakázku (jednotku napište do popisu). Když cenu nevíte, nechte pole prázdné a zaškrtněte „Cena dohodou“.</p>}
       <div className="flex gap-2">
         <div className="relative flex-1">
           <input id="price" inputMode="numeric" className="input h-13 pr-14 text-lg font-semibold" value={d.price == null ? '' : new Intl.NumberFormat('cs-CZ').format(d.price)} onChange={(e) => { const n = e.target.value.replace(/\D/g, ''); up({ price: n === '' ? null : Math.min(2_000_000_000, Number(n)) }); }} placeholder="0" />
@@ -581,7 +601,7 @@ function PriceFields({ d, up }: StepProps) {
         <select className="input h-13 w-24" value={d.currency} onChange={(e) => up({ currency: e.target.value as 'CZK' | 'EUR' })} aria-label="Měna"><option value="CZK">Kč</option><option value="EUR">€</option></select>
       </div>
       <label className="mt-3 flex items-center gap-3 text-[15px]"><input type="checkbox" className="size-5 accent-[var(--brand)]" checked={d.priceNegotiable} onChange={(e) => up({ priceNegotiable: e.target.checked })} />Cena dohodou / k jednání</label>
-      {sugg?.median && (
+      {!service && sugg?.median && (
         <div className="mt-4 rounded-2xl border border-line bg-surface p-4">
           <div className="flex items-center gap-1.5 text-sm font-semibold"><Sparkles className="size-4 text-brand" />Doporučená cena podle {sugg.sample} podobných nabídek</div>
           <div className="mt-2 flex flex-wrap items-baseline gap-x-3"><span className="text-2xl font-bold">{fmtPrice(sugg.median)}</span><span className="text-sm text-muted">obvykle {fmtPrice(sugg.low!)} – {fmtPrice(sugg.high!)}</span></div>
@@ -645,7 +665,7 @@ function StepPreview({ d, categories, ph }: { d: WizardInitial; categories: Wiza
       <div className="space-y-3 p-6">
         <div className="text-sm text-muted">{cat?.name} › {sub?.name}</div>
         <h2 className="h-display text-2xl font-bold">{d.title}</h2>
-        <div className="text-2xl font-bold">{d.offerType === 'GIVE' ? 'Zdarma' : fmtPrice(d.price, d.priceNegotiable, d.currency)}</div>
+        <div className="text-2xl font-bold">{fmtPrice(d.price, d.priceNegotiable, d.currency, d.offerType)}</div>
         <div className="flex flex-wrap gap-2 text-sm"><span className="inline-flex items-center gap-1"><MapPin className="size-4 text-muted" />{d.city}</span>{d.condition && <span className="rounded-md bg-surface-2 px-2">{CONDITION_LABEL[d.condition]}</span>}<span className="text-muted">· {d.images.length} fotek</span></div>
         <p className="flex items-center gap-1.5 text-sm text-muted">{phoneShown
           ? <><Phone className="size-4" />Telefon {normalizePhone(ph.value) ?? ph.value} uvidí přihlášení po kliknutí na „Zobrazit telefon“</>

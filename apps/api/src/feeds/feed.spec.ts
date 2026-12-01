@@ -196,6 +196,11 @@ describe('hodnoty', () => {
     assert.equal(parseOffer('Prodej'), 'SELL');
     assert.equal(parseOffer('nájem'), 'RENT');
     assert.equal(parseOffer(undefined, 'Pronájem bytu 2+1'), 'RENT');
+    assert.equal(parseOffer('za odvoz'), 'PICKUP');
+    assert.equal(parseOffer('Zdarma za odvoz'), 'PICKUP');
+    assert.equal(parseOffer('služby'), 'SERVICE');
+    // z textu inzerátu nové typy neodhadujeme (slovo „služby“ v popisu auta nic neznamená)
+    assert.equal(parseOffer(undefined, 'Prodám auto, servisní služby v ceně, za odvoz nic nechci'), 'SELL');
   });
   it('klíč pole', () => {
     assert.equal(fieldKey('param:Rok výroby'), 'rokvyroby');
