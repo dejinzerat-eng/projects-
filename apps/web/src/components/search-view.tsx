@@ -95,7 +95,7 @@ export async function SearchView({ searchParams, category, sub, basePath, headin
         <div className="space-y-4">
           {regionCounts && <div className="max-w-sm lg:max-w-none"><RegionMap counts={regionCounts} /></div>}
           <div className="flex items-center justify-between gap-3 lg:block">
-            <Filters categories={cats} filters={filters} fixedCategory={basePath !== '/hledat'} />
+            <Filters categories={cats} filters={filters} fixedCategory={basePath !== '/hledat'} total={res.total} />
             <div className="lg:hidden"><SortSelect hasGeo={hasGeo} /></div>
           </div>
         </div>
