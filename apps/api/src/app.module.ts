@@ -14,6 +14,8 @@ import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
 import { AuthGuard } from './common/auth.guard';
 import { MailerService, SmsService } from './common/mailer.service';
+import { BulkEmailAdminController, NewsletterController } from './emails/bulk-email.controller';
+import { BulkEmailService } from './emails/bulk-email.service';
 import { PrismaService } from './common/prisma.service';
 import { RedisService } from './common/redis.service';
 import { HealthController } from './health.controller';
@@ -33,9 +35,9 @@ import { UsersController } from './users/users.controller';
 
 @Module({
   imports: [ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 300 }])],
-  controllers: [HealthController, AuthController, DiscoveryController, GuestListingController, ListingsController, MessagesController, UsersController, MediaController, JobsController, NoticesController, NoticesAdminController, SeoController, SeoAdminController, LegacyAdminController, LegacyPublicController, BannersController, BannersAdminController, FeedsAdminController, PartnerApplicationsController, ExportPublicController, ExportAdminController, ...ADMIN_CONTROLLERS],
+  controllers: [HealthController, AuthController, DiscoveryController, GuestListingController, ListingsController, MessagesController, UsersController, MediaController, JobsController, NoticesController, NoticesAdminController, SeoController, SeoAdminController, LegacyAdminController, LegacyPublicController, BannersController, BannersAdminController, FeedsAdminController, PartnerApplicationsController, ExportPublicController, ExportAdminController, BulkEmailAdminController, NewsletterController, ...ADMIN_CONTROLLERS],
   providers: [
-    PrismaService, RedisService, MailerService, SmsService, StorageService, SearchService, AuthService, ListingsService, JobsService, LegacyImportService, FeedImportService, FeedExportService, ...ADMIN_PROVIDERS,
+    PrismaService, RedisService, MailerService, SmsService, StorageService, SearchService, AuthService, ListingsService, JobsService, LegacyImportService, FeedImportService, FeedExportService, BulkEmailService, ...ADMIN_PROVIDERS,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: AuthGuard },
   ],

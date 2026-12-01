@@ -88,6 +88,9 @@ jobs:
       - name: XML export inzerátů (feed ve všech formátech, zpětné načtení importem)
         run: pnpm --filter @dej/api exports:e2e
 
+      - name: Hromadné e-maily (souhlas, dávky, odhlášení)
+        run: pnpm --filter @dej/api bulk-emails:e2e
+
       - name: Zabalení API pro Vercel
         working-directory: apps/api
         run: node scripts/bundle.mjs

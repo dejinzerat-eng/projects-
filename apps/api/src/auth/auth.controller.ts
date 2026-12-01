@@ -25,6 +25,8 @@ const password = z.string().min(8, 'Heslo musí mít alespoň 8 znaků.').max(20
 const email = z.email('Zadejte platný e-mail.').max(200);
 const RegisterDto = z.object({
   email, password, name: z.string().trim().min(2, 'Zadejte jméno.').max(60), captcha: z.string().max(4096).optional(), terms: z.literal(true, { error: 'Je potřeba souhlasit s podmínkami.' }),
+  /** Nepovinný souhlas s novinkami a nabídkami e-mailem (zaškrtávátko je ve výchozím stavu prázdné). */
+  newsletter: z.boolean().optional(),
   /** Typ účtu: soukromá osoba (výchozí), nebo firma s IČO ověřeným v ARES */
   accountType: z.enum(['private', 'business'], { error: 'Zvolte typ účtu.' }).default('private'),
   companyId: z.string().trim().regex(/^\d{8}$/, 'IČO má 8 číslic.').optional().or(z.literal('')),
@@ -72,7 +74,7 @@ export class AuthController {
     const company = dto.accountType === 'business'
       ? await resolveCompany(NO_COMPANY, { isBusiness: true, companyId: dto.companyId, companyName: dto.companyName }, undefined, undefined, icoTakenCheck(this.prisma))
       : null;
-    const user = await this.auth.register(dto.email, dto.password, dto.name, client, company?.data);
+    const user = await this.auth.register(dto.email, dto.password, dto.name, client, { ...company?.data, ...(dto.newsletter ? { newsletter: true, newsletterAt: new Date() } : {}) });
     const s = await this.auth.createSession(user.id, client);
     this.setCookie(res, s.token, s.expiresAt);
     return { ok: true, company: company?.status ?? 'none' };

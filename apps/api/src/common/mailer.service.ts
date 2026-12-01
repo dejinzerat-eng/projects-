@@ -19,33 +19,71 @@ export function emailLayout(content: string, origin = config.webOrigin) {
     + `</td></tr></table></body></html>`;
 }
 
+/** Jeden e-mail hromadného rozesílání (obsah bez rámečku – rámeček s logem se přidá při odeslání). */
+export interface BatchItem { to: string; subject: string; html: string; headers?: Record<string, string> }
+/** Výsledek pro jeden e-mail z dávky: odešel, nebo ho Resend odmítl (např. neplatná adresa). */
+export type BatchResult = { ok: true } | { ok: false; error: string };
+
 /** Odesílání e-mailů přes Resend API. Bez klíče se e-maily jen vypisují do logu (vývoj). */
 @Injectable()
 export class MailerService {
   private log = new Logger('Mailer');
-  /**
-   * Odešle e-mail. Při překročení limitu Resendu (429) to po chvíli zkusí znovu.
-   * Běžně chybu jen zapíše do logu; se `strict: true` ji vyhodí (hromadné rozesílání ji musí poznat).
-   * `replyTo` = kam půjde odpověď (jinak na adresu odesílatele noreply@).
-   */
-  async send(to: string, subject: string, html: string, opts: { strict?: boolean; replyTo?: string } = {}) {
-    if (!config.resendKey) { this.log.log(`[DEV e-mail] ${to} | ${subject}\n${html.replace(/<[^>]+>/g, ' ')}`); return; }
+
+  /** POST na Resend; při překročení limitu (429) to po chvíli zkusí znovu (nejvýš 4×). */
+  private async post(path: string, body: unknown): Promise<{ ok: boolean; status: number; text: string }> {
     for (let attempt = 1; ; attempt++) {
-      const r = await fetch(`${config.resendUrl}/emails`, {
+      const r = await fetch(`${config.resendUrl}${path}`, {
         method: 'POST', headers: { Authorization: `Bearer ${config.resendKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: config.mailFrom, to, subject, html: emailLayout(html), ...(opts.replyTo ? { reply_to: opts.replyTo } : {}) }),
+        body: JSON.stringify(body),
       });
-      if (r.ok) return;
-      const text = await r.text();
+      const text = r.ok ? '' : await r.text();
       if (r.status === 429 && attempt < 4) {
         const wait = Math.min(5, Number(r.headers.get('retry-after')) || attempt);
         await new Promise((ok) => setTimeout(ok, wait * 1000));
         continue;
       }
-      this.log.error(`E-mail se nepodařilo odeslat: ${r.status} ${text}`);
-      if (opts.strict) throw new Error(`Resend odmítl e-mail pro ${to} (${r.status}): ${text.slice(0, 300)}`);
-      return;
+      return { ok: r.ok, status: r.status, text };
     }
+  }
+
+  /**
+   * Odešle e-mail. Při překročení limitu Resendu (429) to po chvíli zkusí znovu.
+   * Běžně chybu jen zapíše do logu; se `strict: true` ji vyhodí (hromadné rozesílání ji musí poznat).
+   * `replyTo` = kam půjde odpověď (jinak na adresu odesílatele noreply@).
+   */
+  async send(to: string, subject: string, html: string, opts: { strict?: boolean; replyTo?: string; headers?: Record<string, string> } = {}) {
+    if (!config.resendKey) { this.log.log(`[DEV e-mail] ${to} | ${subject}\n${html.replace(/<[^>]+>/g, ' ')}`); return; }
+    const r = await this.post('/emails', { from: config.mailFrom, to, subject, html: emailLayout(html), ...(opts.replyTo ? { reply_to: opts.replyTo } : {}), ...(opts.headers ? { headers: opts.headers } : {}) });
+    if (r.ok) return;
+    this.log.error(`E-mail se nepodařilo odeslat: ${r.status} ${r.text}`);
+    if (opts.strict) throw new Error(`Resend odmítl e-mail pro ${to} (${r.status}): ${r.text.slice(0, 300)}`);
+  }
+
+  /**
+   * Hromadné odeslání přes Resend batch API (až 100 e-mailů jedním požadavkem). Vrátí výsledek pro každý e-mail.
+   * Když Resend dávku odmítne kvůli některé adrese (400/422), pošle e-maily po jednom a označí jen ty vadné.
+   * Chyba celé služby (neplatný klíč, neověřená doména, výpadek) vyhodí výjimku – rozesílání se má zastavit.
+   */
+  async sendBatch(items: BatchItem[], intervalMs = config.mailIntervalMs): Promise<BatchResult[]> {
+    if (!items.length) return [];
+    if (!config.resendKey) {
+      for (const i of items) this.log.log(`[DEV hromadný e-mail] ${i.to} | ${i.subject}`);
+      return items.map(() => ({ ok: true }));
+    }
+    const payload = (i: BatchItem) => ({ from: config.mailFrom, to: [i.to], subject: i.subject, html: emailLayout(i.html), ...(i.headers ? { headers: i.headers } : {}) });
+    const r = await this.post('/emails/batch', items.map(payload));
+    if (r.ok) return items.map(() => ({ ok: true }));
+    if (r.status !== 400 && r.status !== 422) throw new Error(`Resend odmítl rozesílání (${r.status}): ${r.text.slice(0, 300)}`);
+    this.log.warn(`Dávku Resend odmítl (${r.status}), posílám po jednom: ${r.text.slice(0, 200)}`);
+    const out: BatchResult[] = [];
+    for (const [n, i] of items.entries()) {
+      if (n && intervalMs > 0) await new Promise((ok) => setTimeout(ok, intervalMs));
+      const one = await this.post('/emails', payload(i));
+      if (one.ok) out.push({ ok: true });
+      else if (one.status === 400 || one.status === 422) out.push({ ok: false, error: `Resend odmítl adresu (${one.status}): ${one.text.slice(0, 200)}` });
+      else throw new Error(`Resend odmítl rozesílání (${one.status}): ${one.text.slice(0, 300)}`);
+    }
+    return out;
   }
 }
 

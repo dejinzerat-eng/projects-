@@ -44,13 +44,14 @@ export class AuthService {
   }
 
   /** `company` = firemní údaje z resolveCompany (firma s IČO), u soukromé osoby se nevyplňuje. */
-  async register(email: string, password: string, name: string, client: ClientInfo = {}, company?: CompanyUpdate['data']) {
+  /** `extra` = údaje firmy z ARES a nepovinný souhlas s novinkami (docs/HROMADNE-EMAILY.md). */
+  async register(email: string, password: string, name: string, client: ClientInfo = {}, company?: Partial<CompanyUpdate['data']> & { newsletter?: boolean; newsletterAt?: Date }) {
     email = email.toLowerCase().trim();
     if (await this.prisma.user.findUnique({ where: { email } })) throw new BadRequestException('Účet s tímto e-mailem už existuje.');
     const user = await this.prisma.user.create({
       data: { email, name, passwordHash: await bcrypt.hash(password, 12), termsAcceptedAt: new Date(), termsVersion: config.termsVersion, ...company },
     });
-    await this.audit(user.id, 'auth.register', client, { termsVersion: config.termsVersion });
+    await this.audit(user.id, 'auth.register', client, { termsVersion: config.termsVersion, ...(company?.newsletter ? { newsletter: true } : {}) });
     await this.sendEmailVerification(user);
     return user;
   }

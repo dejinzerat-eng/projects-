@@ -6,8 +6,11 @@
 export interface WriteRequest { method: string; path: string; origin?: string; referer?: string; hasCookie: boolean; hasBearer: boolean }
 
 const SAFE = new Set(['GET', 'HEAD', 'OPTIONS']);
-/** Odpověď Apple chodí jako POST z appleid.apple.com, chrání ji state + nonce. */
-const EXEMPT = new Set(['/auth/apple/callback']);
+/**
+ * Odpověď Apple chodí jako POST z appleid.apple.com, chrání ji state + nonce.
+ * Odhlášení z novinek jedním kliknutím posílá poštovní program (Gmail, Seznam…) bez Origin – chrání ho náhodný klíč v odkazu.
+ */
+const EXEMPT = new Set(['/auth/apple/callback', '/newsletter/unsubscribe']);
 
 export function originOf(url?: string): string | null {
   if (!url) return null;

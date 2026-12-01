@@ -140,7 +140,7 @@ export function RegisterForm() {
   const sp = useSearchParams()!;
   const providers = useProviders();
   const { error, busy, run } = useSubmit();
-  const [f, setF] = useState({ name: '', email: '', password: '', terms: false, accountType: 'private' as 'private' | 'business', companyId: '', companyName: '' });
+  const [f, setF] = useState({ name: '', email: '', password: '', terms: false, newsletter: false, accountType: 'private' as 'private' | 'business', companyId: '', companyName: '' });
   const [captcha, setCaptcha] = useState('');
   const [reset, setReset] = useState(0);
   const zpet = safeBack(sp.get('zpet'));
@@ -188,6 +188,11 @@ export function RegisterForm() {
         <label className="flex items-start gap-3 text-sm text-ink-2">
           <input type="checkbox" className="mt-0.5 size-5 accent-[var(--brand)]" checked={f.terms} onChange={(e) => setF({ ...f, terms: e.target.checked })} required />
           <span>Souhlasím s <Link href="/stranka/podminky" className="underline">podmínkami používání</Link> a beru na vědomí <Link href="/stranka/ochrana-udaju" className="underline">zpracování osobních údajů</Link>.</span>
+        </label>
+        {/* Nepovinný souhlas s obchodními sděleními – ve výchozím stavu nezaškrtnutý (docs/HROMADNE-EMAILY.md) */}
+        <label className="flex items-start gap-3 text-sm text-ink-2">
+          <input type="checkbox" className="mt-0.5 size-5 accent-[var(--brand)]" checked={f.newsletter} onChange={(e) => setF({ ...f, newsletter: e.target.checked })} />
+          <span>Chci e-mailem dostávat novinky a nabídky DEJINZERAT.cz <span className="text-muted">(nepovinné, kdykoli můžete zrušit)</span>.</span>
         </label>
         {siteKey && <Turnstile siteKey={siteKey} onToken={setCaptcha} resetKey={reset} />}
         <ErrorBox error={error} />

@@ -122,6 +122,10 @@ model User {
   website           String?
   /// Zaváděcí akce pro prvních 10 autobazarů / realitních kanceláří: účet (u RK prémiový) zdarma do tohoto data. docs/PRIHLASKA-PARTNERU.md
   partnerPromoUntil DateTime?
+  /// Novinky a nabídky e-mailem (obchodní sdělení): null = nerozhodnuto, true = souhlas, false = odhlášeno. docs/HROMADNE-EMAILY.md
+  newsletter        Boolean?
+  /// Kdy uživatel souhlas dal nebo odvolal (doklad souhlasu)
+  newsletterAt      DateTime?
 
   listings        Listing[]
   favorites       Favorite[]
@@ -141,6 +145,7 @@ model User {
   tokens          VerificationToken[]
   auditLogs       AuditLog[]
   partnerFeeds    PartnerFeed[]
+  bulkEmails      BulkEmailRecipient[]
 
   @@index([lastActiveAt])
   @@index([partnerKind])
@@ -753,4 +758,52 @@ model BannerImage {
   createdAt DateTime @default(now())
 
   @@index([bannerId, position])
+}
+
+/// Hromadný e-mail z administrace (Administrace › Hromadné e-maily). docs/HROMADNE-EMAILY.md
+model BulkEmail {
+  id          String    @id @default(cuid())
+  /// NEWS = novinky a nabídky (jen se souhlasem, s odkazem na odhlášení) | SERVICE = důležité provozní oznámení (všem)
+  kind        String
+  subject     String
+  /// Text e-mailu tak, jak ho administrátor napsal (prázdný řádek = nový odstavec)
+  body        String
+  buttonLabel String?
+  buttonUrl   String?
+  /// Komu: { group: 'all' | 'sellers' | 'business' | 'new', days?: number }
+  audience    Json
+  /// SENDING = rozesílá se / čeká na pokračování | DONE = hotovo | STOPPED = zastaveno administrátorem
+  status      String    @default("SENDING")
+  total       Int       @default(0)
+  sent        Int       @default(0)
+  failed      Int       @default(0)
+  skipped     Int       @default(0)
+  lastError   String?
+  /// Zámek proti souběžnému rozesílání ze dvou oken
+  lockedUntil DateTime?
+  createdById String?
+  createdAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  recipients  BulkEmailRecipient[]
+
+  @@index([createdAt])
+}
+
+/// Příjemce hromadného e-mailu – seznam se uloží při potvrzení, aby nikdo nedostal e-mail dvakrát.
+model BulkEmailRecipient {
+  id        String    @id @default(cuid())
+  emailId   String
+  bulkEmail BulkEmail @relation(fields: [emailId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Náhodný klíč do odkazu „Odhlásit z novinek“ v tomto e-mailu
+  token     String    @unique
+  /// PENDING | SENT | FAILED | SKIPPED (mezitím se odhlásil / zablokován)
+  status    String    @default("PENDING")
+  error     String?
+  sentAt    DateTime?
+
+  @@unique([emailId, userId])
+  @@index([emailId, status])
+  @@index([userId])
 }

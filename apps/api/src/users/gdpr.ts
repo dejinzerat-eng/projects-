@@ -8,7 +8,7 @@ export const EXPORT_USER_SELECT = {
   id: true, email: true, name: true, role: true, status: true, phone: true, phoneVerifiedAt: true, emailVerifiedAt: true, showPhone: true, showEmail: true,
   avatarUrl: true, bio: true, city: true, region: true, createdAt: true, updatedAt: true, lastSeenAt: true, lastActiveAt: true,
   isBusiness: true, companyName: true, companyId: true, companyAddress: true, vatId: true, companyVerifiedAt: true,
-  passwordHash: true, googleId: true, appleId: true, termsAcceptedAt: true, termsVersion: true,
+  passwordHash: true, googleId: true, appleId: true, termsAcceptedAt: true, termsVersion: true, newsletter: true, newsletterAt: true,
 } as const;
 
 const SECRET_KEYS = ['passwordHash', 'tokenHash', 'codeHash'];
@@ -158,7 +158,7 @@ export function anonymizeOps(db: Db, user: AnonymizeTarget) {
     db.user.update({
       where: { id: userId },
       data: {
-        email: `deleted-${userId}@dejinzerat.invalid`, name: 'Smazaný uživatel', phone: null, phoneVerifiedAt: null, emailVerifiedAt: null, showPhone: false, showEmail: null,
+        email: `deleted-${userId}@dejinzerat.invalid`, name: 'Smazaný uživatel', phone: null, phoneVerifiedAt: null, emailVerifiedAt: null, showPhone: false, showEmail: null, newsletter: null, newsletterAt: null,
         bio: null, avatarUrl: null, passwordHash: null, googleId: null, appleId: null, city: null, region: null, lastSeenAt: null, lastActiveAt: null,
         isBusiness: false, companyName: null, companyId: null, companyAddress: null, vatId: null, companyVerifiedAt: null, failedLogins: 0, lastFailedLoginAt: null, lockedUntil: null, status: 'BLOCKED',
       },
