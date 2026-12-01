@@ -21,6 +21,9 @@ describe('parseNaturalQuery (chytré hledání)', () => {
   it('rozpozná typ nabídky', () => {
     assert.equal(parseNaturalQuery('sedačka zdarma').params.offerType, 'GIVE');
     assert.equal(parseNaturalQuery('byty pronájem Ostrava').params.offerType, 'RENT');
+    assert.equal(parseNaturalQuery('lednička za odvoz').params.offerType, 'PICKUP');
+    assert.equal(parseNaturalQuery('skříň zdarma za odvoz Brno').params.offerType, 'PICKUP');
+    assert.equal(parseNaturalQuery('skříň zdarma za odvoz').params.q, 'skříň');
   });
 
   it('rozpozná podkategorii', () => {

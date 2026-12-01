@@ -114,4 +114,19 @@ describe('XML export inzerátů', () => {
     assert.equal(cat.name, 'Byty k pronájmu');
     assert.equal(normalizeAttrs(item!, defs).area, 54);
   });
+
+  it('typy „Služby“ a „Za odvoz“ projdou exportem a zpět importem', () => {
+    const re = CATEGORIES.find((c) => c.slug === 'reality')!;
+    const flat = re.children.find((c) => c.name === 'Byty k pronájmu')!;
+    const defs = effectiveFilters(re.slug, re.filters, flat.slug, flat.filters ?? []);
+    const cat = { name: flat.name, slug: flat.slug, parent: { name: re.name, slug: re.slug } };
+    for (const [offerType, cs] of [['SERVICE', 'služby'], ['PICKUP', 'za odvoz']] as const) {
+      const l = listing({ title: `Test ${offerType}`, offerType, price: null, priceNegotiable: offerType === 'SERVICE', attributes: {}, category: cat });
+      const xml = renderFeed('dejinzerat', head, [toExportItem(l, defs, ORIGIN)]);
+      assert.match(xml, new RegExp(`<typ_nabidky>${cs}</typ_nabidky>`));
+      const feed = parseFeed(xml);
+      const { item } = mapItem(feed.items[0], suggestFieldMap(feed.format, feed.fields));
+      assert.equal(item!.offer, offerType);
+    }
+  });
 });

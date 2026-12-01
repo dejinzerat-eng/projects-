@@ -113,7 +113,8 @@ export default async function Page({ params }: Props) {
 
           <div className="mt-6 lg:hidden"><Summary l={l} /></div>
 
-          {params2.length > 0 && (
+          {/* Typ nabídky a stav ukážeme i u kategorií bez parametrů (např. Služby, Za odvoz) */}
+          {(params2.length > 0 || l.condition || l.offerType !== 'SELL') && (
             <section className="mt-8">
               <h2 className="mb-3 text-xl font-bold">Parametry</h2>
               <dl className="grid grid-cols-1 overflow-hidden rounded-2xl border border-line bg-surface sm:grid-cols-2">

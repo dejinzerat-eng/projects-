@@ -48,7 +48,7 @@ Ukázka položky ve formátu DEJINZERAT XML:
     <cena>289000</cena>                <!-- prázdné = dohodou -->
     <mena>CZK</mena>
     <kategorie>Auto-moto › Osobní automobily</kategorie>
-    <typ_nabidky>prodej</typ_nabidky>  <!-- prodej / pronájem / koupím / výměna / daruji -->
+    <typ_nabidky>prodej</typ_nabidky>  <!-- prodej / pronájem / koupím / výměna / daruji / služby / za odvoz -->
     <stav>použité</stav>
     <mesto>Brno</mesto>
     <psc>60200</psc>

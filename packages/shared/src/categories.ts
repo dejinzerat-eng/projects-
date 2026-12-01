@@ -307,7 +307,22 @@ export const OFFER_TYPES = [
   { value: 'EXCHANGE', label: 'Vyměním' },
   { value: 'GIVE', label: 'Daruji' },
   { value: 'RENT', label: 'Pronajmu' },
+  { value: 'SERVICE', label: 'Služby' },
+  { value: 'PICKUP', label: 'Za odvoz' },
 ] as const;
+
+/**
+ * Typy nabídky, u kterých se cena nezadává – věc je zdarma (docs/TYPY-NABIDKY.md).
+ * Daruji = dárek; Za odvoz = zdarma, ale zájemce si věc musí sám odvézt / odnést.
+ */
+export const FREE_OFFER_TYPES: readonly string[] = ['GIVE', 'PICKUP'];
+export const isFreeOffer = (offerType: string | null | undefined) => !!offerType && FREE_OFFER_TYPES.includes(offerType);
+/** Text místo ceny u nabídek zdarma (karta, detail, zprávy, náhled). */
+export function freeOfferPrice(offerType: string | null | undefined): string | null {
+  return offerType === 'PICKUP' ? 'Za odvoz' : offerType === 'GIVE' ? 'Zdarma' : null;
+}
+/** Má u nabídky smysl stav zboží? Služba stav nemá; u daru se dosud neukazoval. „Za odvoz“ ano (často „na díly“). */
+export const offerHasCondition = (offerType: string | null | undefined) => offerType !== 'SERVICE' && offerType !== 'GIVE';
 
 export type Condition = (typeof CONDITIONS)[number]['value'];
 export type OfferType = (typeof OFFER_TYPES)[number]['value'];

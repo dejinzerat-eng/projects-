@@ -130,8 +130,8 @@ export class FeedImportService {
     return {
       cat, catSource: source, loc, attributes, risk: { score: risk.score, reasons },
       data: {
-        slug: slugify(item.title) || 'inzerat', title: item.title, description: item.description, price: item.price, priceCzk: priceInCzk(item.price, item.currency, eurRate),
-        priceNegotiable: item.price == null, currency: item.currency, condition: item.condition, offerType: item.offer === 'RENT' ? 'RENT' as const : 'SELL' as const,
+        slug: slugify(item.title) || 'inzerat', title: item.title, description: item.description, price: item.offer === 'PICKUP' ? null : item.price, priceCzk: item.offer === 'PICKUP' ? null : priceInCzk(item.price, item.currency, eurRate),
+        priceNegotiable: item.offer !== 'PICKUP' && item.price == null, currency: item.currency, condition: item.condition, offerType: item.offer,
         categoryId: cat.id, city: loc.city, region: loc.region, zip: loc.zip, lat: loc.lat, lng: loc.lng, attributes: attributes as Prisma.InputJsonValue,
         searchText: buildSearchText({ title: item.title, description: item.description, attributes, city: loc.city }),
         spamScore: risk.score, riskReasons: reasons as Prisma.InputJsonValue, contentHash: contentHash(item.title, item.description), sourceUrl: item.url,

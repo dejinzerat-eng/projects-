@@ -99,7 +99,8 @@ export function parseNaturalQuery(input: string): ParsedQuery {
   }
 
   // Typ nabídky
-  if (/\s(?:daruji|zdarma|za odvoz)(?=\s)/i.test(text)) { params.offerType = 'GIVE'; recognized.push('Zdarma'); text = text.replace(/\s(?:daruji|zdarma|za odvoz)(?=\s)/i, ' '); }
+  if (/\s(?:za odvoz|zdarma za odvoz|k odvozu)(?=\s)/i.test(text)) { params.offerType = 'PICKUP'; recognized.push('Za odvoz'); text = text.replace(/\s(?:zdarma za odvoz|za odvoz|k odvozu)(?=\s)/i, ' '); }
+  if (/\s(?:daruji|zdarma)(?=\s)/i.test(text)) { params.offerType = 'GIVE'; recognized.push('Zdarma'); text = text.replace(/\s(?:daruji|zdarma)(?=\s)/i, ' '); }
   if (/\s(?:pronájem|pronajmu|k pronájmu)(?=\s)/i.test(text)) { params.offerType = 'RENT'; recognized.push('Pronájem'); text = text.replace(/\s(?:pronájem|pronajmu|k pronájmu)(?=\s)/i, ' '); }
 
   // Kategorie: přímá shoda s názvem podkategorie (např. „byty“, „kočárky“)

@@ -141,15 +141,21 @@ export function parseCondition(raw: string | undefined): ConditionValue | null {
   return null;
 }
 
-export function parseOffer(raw: string | undefined, text = ''): 'SELL' | 'RENT' {
+/** Typy nabídky, které umí import z XML (docs/XML-IMPORT-PARTNERU.md, docs/TYPY-NABIDKY.md). */
+export type FeedOffer = 'SELL' | 'RENT' | 'SERVICE' | 'PICKUP';
+
+export function parseOffer(raw: string | undefined, text = ''): FeedOffer {
   const s = normalizeSearchText(raw ?? '');
+  // „Služby“ a „Za odvoz“ jen z výslovného pole typu nabídky (např. <typ_nabidky> z našeho XML exportu), ne z textu
+  if (s && /\bza odvoz\b|\bk odvozu\b|pickup/.test(s)) return 'PICKUP';
+  if (s && /\bsluzb|\bservice/.test(s)) return 'SERVICE';
   if (s) return /pronaj|najem|rent|lease|let\b/.test(s) ? 'RENT' : 'SELL';
   return /\b(k pronajmu|pronajem|pronajmu)\b/.test(normalizeSearchText(text).slice(0, 200)) ? 'RENT' : 'SELL';
 }
 
 export interface FeedItem {
   id: string; title: string; description: string; price: number | null; currency: 'CZK' | 'EUR'; url: string | null; images: string[];
-  category: string; city: string; zip: string | null; condition: ConditionValue | null; offer: 'SELL' | 'RENT';
+  category: string; city: string; zip: string | null; condition: ConditionValue | null; offer: FeedOffer;
   /** Surové hodnoty parametrů (přepočítají se podle kategorie v normalizeAttrs) */
   attrs: Partial<Record<(typeof ATTR_FIELDS)[number], string>>;
 }
@@ -296,7 +302,7 @@ const CATEGORY_RULES: [RegExp, string][] = [
 ];
 
 /** Odhad naší podkategorie podle textu kategorie feedu (a parametrů). null = nevíme, použije se výchozí kategorie feedu. */
-export function suggestCategory(text: string, cats: CatRef[], hints: { offer?: 'SELL' | 'RENT'; attrs?: FeedItem['attrs'] } = {}): CatRef | null {
+export function suggestCategory(text: string, cats: CatRef[], hints: { offer?: FeedOffer; attrs?: FeedItem['attrs'] } = {}): CatRef | null {
   const byName = (s: string) => cats.find((c) => `${c.parentSlug}/${c.name}` === s) ?? null;
   const rent = (c: CatRef | null) => (c && c.parentSlug === 'reality' && c.name === 'Byty na prodej' && hints.offer === 'RENT' ? byName('reality/Byty k pronájmu') ?? c : c);
   const segments = text.split(/\s*(?:\||>|›|»|\/|;|\\)\s*/).map(nk).filter(Boolean);

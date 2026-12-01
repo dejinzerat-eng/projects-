@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { ListingStatus, Prisma } from '@prisma/client';
-import { buildSearchText, can, cleanParams, effectiveFilters, type FilterDef, findCity, parseVideoUrl, slugify, VIDEO_URL_ERROR } from '@dej/shared';
+import { buildSearchText, can, cleanParams, effectiveFilters, type FilterDef, findCity, isFreeOffer, parseVideoUrl, slugify, VIDEO_URL_ERROR } from '@dej/shared';
 import { resolveLocation } from '@dej/shared/dist/municipalities';
 import { z } from 'zod';
 import { AuthUser } from '../common/auth.guard';
@@ -30,7 +30,7 @@ export const ListingDto = z.object({
   categorySlug: z.string({ error: 'Vyberte kategorii.' }).min(1, 'Vyberte kategorii.'),
   subSlug: z.string({ error: 'Vyberte podkategorii.' }).min(1, 'Vyberte podkategorii.'),
   condition: z.enum(['NEW', 'LIKE_NEW', 'USED', 'DAMAGED']).nullable().optional(),
-  offerType: z.enum(['SELL', 'BUY', 'EXCHANGE', 'GIVE', 'RENT']).default('SELL'),
+  offerType: z.enum(['SELL', 'BUY', 'EXCHANGE', 'GIVE', 'RENT', 'SERVICE', 'PICKUP']).default('SELL'),
   city: z.string({ error: 'Zadejte lokalitu.' }).trim().min(2, 'Zadejte lokalitu.').max(80),
   zip: z.string().regex(/^\d{3}\s?\d{2}$/, 'PSČ má 5 číslic.').optional().or(z.literal('')),
   attributes: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.array(z.string())])).default({}),
@@ -171,8 +171,8 @@ export class ListingsService {
   }
 
   private async priceFields(dto: ListingInput) {
-    // Dar je vždy zdarma: cenu neukládáme, aby se nikde neukázala stará zadaná částka
-    if (dto.offerType === 'GIVE') return { price: null, priceCzk: null, priceNegotiable: false };
+    // Dar a „Za odvoz“ jsou vždy zdarma: cenu neukládáme, aby se nikde neukázala stará zadaná částka
+    if (isFreeOffer(dto.offerType)) return { price: null, priceCzk: null, priceNegotiable: false };
     const price = dto.price ?? null;
     return { price, priceCzk: priceInCzk(price, dto.currency, await this.policy.eurRate()), priceNegotiable: dto.priceNegotiable };
   }
@@ -200,7 +200,7 @@ export class ListingsService {
     const listing = await this.prisma.listing.create({
       data: {
         slug: slugify(dto.title) || 'inzerat', title: dto.title, description: dto.description, ...(await this.priceFields(dto)),
-        currency: dto.currency, categoryId: cat.id, userId: user.id, condition: dto.condition ?? null, offerType: dto.offerType,
+        currency: dto.currency, categoryId: cat.id, userId: user.id, condition: dto.offerType === 'SERVICE' ? null : dto.condition ?? null, offerType: dto.offerType,
         city: loc.city, region: loc.region, zip: loc.zip, lat: loc.lat, lng: loc.lng,
         attributes: attributes as Prisma.InputJsonValue, searchText: buildSearchText({ ...dto, attributes, city: loc.city }),
         videoUrl: dto.videoUrl || null, status, spamScore: risk.score, riskReasons: risk.reasons, contentHash: risk.hash,
@@ -281,7 +281,7 @@ export class ListingsService {
       where: { id },
       data: {
         slug: slugify(dto.title) || 'inzerat', title: dto.title, description: dto.description, ...(await this.priceFields(dto)), currency: dto.currency,
-        categoryId: cat.id, condition: dto.condition ?? null, offerType: dto.offerType,
+        categoryId: cat.id, condition: dto.offerType === 'SERVICE' ? null : dto.condition ?? null, offerType: dto.offerType,
         city: loc.city, region: loc.region, zip: loc.zip, lat: loc.lat, lng: loc.lng,
         attributes: attributes as Prisma.InputJsonValue, searchText: buildSearchText({ ...dto, attributes, city: loc.city }),
         videoUrl: dto.videoUrl || null, status, spamScore: risk.score, riskReasons: risk.reasons, contentHash: risk.hash,

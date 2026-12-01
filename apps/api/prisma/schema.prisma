@@ -50,6 +50,8 @@ enum OfferType {
   EXCHANGE
   GIVE
   RENT
+  SERVICE // Služby (docs/TYPY-NABIDKY.md)
+  PICKUP // Za odvoz – zdarma, zájemce si věc odveze
 }
 
 enum ReportTarget {
