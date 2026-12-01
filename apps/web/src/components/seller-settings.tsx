@@ -55,7 +55,7 @@ export function SellerSettings({ refreshKey }: { refreshKey?: unknown }) {
             </form>
           ) : (
             <div className="flex flex-wrap items-center gap-2 rounded-xl bg-surface-2 p-3 text-sm">
-              <Phone className="size-4 text-muted" /><span className="flex-1 font-medium">{d.phone}</span>
+              <Phone className="size-4 text-muted" /><span className="flex-1 whitespace-nowrap font-medium">{d.phone}</span>
               {d.phoneVerified && <span className="inline-flex items-center gap-1 font-semibold text-trust"><BadgeCheck className="size-4" />Ověřeno</span>}
               <button type="button" disabled={busy} onClick={() => { setPhone(d.phone ?? ''); setPhoneEdit(true); }} className="btn btn-ghost btn-sm">Změnit</button>
               <button type="button" disabled={busy} onClick={() => { if (confirm('Odebrat telefon z účtu? U inzerátů se přestane zobrazovat.')) void act(() => call('/me/phone', 'DELETE'), 'Telefon odebrán'); }} className="btn btn-ghost btn-sm">Odebrat</button>

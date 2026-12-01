@@ -168,7 +168,9 @@ export class AuthService {
   }
 
   async sendEmailVerification(user: User) {
-    const token = await this.issueToken(user.id, 'EMAIL_VERIFY', 60 * 48);
+    // Starší odkazy nechá platit: kdo klikne na „Poslat ověřovací e-mail“ víckrát, nesmí si tím zneplatnit
+    // e-mail, který už má ve schránce (dřív platil jen ten poslední a ostatní hlásily „vypršel“).
+    const token = await this.issueToken(user.id, 'EMAIL_VERIFY', 60 * 48, { keepOthers: true });
     const link = `${config.webOrigin}/overeni-emailu?token=${token}`;
     await this.send(user.email, 'Potvrďte svůj e-mail',
       `<p>Dobrý den, ${escapeHtml(user.name)},</p><p>potvrďte prosím svůj e-mail kliknutím na odkaz:</p><p><a href="${link}">${link}</a></p>`);
@@ -237,10 +239,19 @@ export class AuthService {
     return { user, listingId, pending };
   }
 
-  async verifyEmail(token: string) {
-    const t = await this.consumeToken('EMAIL_VERIFY', token);
+  /** `already`: odkaz už byl použitý (nebo je to starší z více poslaných), ale e-mail je ověřený – to není chyba. */
+  async verifyEmail(token: string): Promise<{ already: boolean }> {
+    let t;
+    try { t = await this.consumeToken('EMAIL_VERIFY', token); } catch (e) {
+      const used = token ? await this.prisma.verificationToken.findFirst({ where: { type: 'EMAIL_VERIFY', codeHash: hashToken(token) }, select: { user: { select: { emailVerifiedAt: true } } } }) : null;
+      if (used?.user.emailVerifiedAt) return { already: true };
+      throw e;
+    }
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: t.userId }, select: { emailVerifiedAt: true } });
+    if (user.emailVerifiedAt) return { already: true };
     await this.prisma.user.update({ where: { id: t.userId }, data: { emailVerifiedAt: new Date() } });
     await this.flushUser(t.userId);
+    return { already: false };
   }
 
   /** Změna e-mailu: odkaz se pošle na novou adresu, změna platí až po jeho otevření. */

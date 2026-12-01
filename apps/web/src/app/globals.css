@@ -85,7 +85,7 @@
   --radius-card: 16px;
 }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: rgb(14 159 110 / 0.2); }
 body { background: var(--paper); color: var(--ink); font-feature-settings: 'ss01', 'cv11'; }
 ::selection { background: var(--brand-soft); color: var(--brand-ink); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
@@ -94,7 +94,9 @@ body { background: var(--paper); color: var(--ink); font-feature-settings: 'ss01
 @layer components {
   .container-x { @apply mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8; }
   .card { @apply rounded-[var(--radius-card)] border border-line bg-surface; box-shadow: var(--shadow-card); }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 h-11 text-[15px] font-semibold transition-colors disabled:opacity-50 disabled:pointer-events-none select-none whitespace-nowrap; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 h-11 text-[15px] font-semibold disabled:opacity-50 disabled:pointer-events-none select-none whitespace-nowrap; transition: background-color .15s, color .15s, border-color .15s, opacity .15s, transform .08s ease-out, filter .08s; touch-action: manipulation; }
+  /* Stisknutí je vidět hned: tlačítko se lehce zmáčkne a ztmavne (docs/MOBIL-CITELNOST.md) */
+  .btn:active:not(:disabled), .chip:active { transform: scale(0.95); filter: brightness(0.88); }
   .btn-sm { @apply h-9 px-3 text-sm rounded-lg; }
   .btn-lg { @apply h-13 px-6 text-base; }
   .btn-primary { @apply bg-brand text-white hover:bg-brand-hover; }
@@ -106,7 +108,7 @@ body { background: var(--paper); color: var(--ink); font-feature-settings: 'ss01
   textarea.input { @apply h-auto py-3 leading-relaxed; }
   select.input { @apply pr-9 appearance-none bg-no-repeat; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236e6c67' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-position: right 12px center; }
   .label { @apply mb-1.5 block text-sm font-semibold text-ink-2; }
-  .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 h-8 text-sm text-ink-2 hover:border-ink-2 transition-colors whitespace-nowrap; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 h-8 text-sm text-ink-2 hover:border-ink-2 whitespace-nowrap; transition: background-color .15s, color .15s, border-color .15s, transform .08s ease-out, filter .08s; touch-action: manipulation; }
   .chip-active { @apply border-ink bg-ink text-paper hover:border-ink; }
   .badge { @apply inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide; }
   /* Kompaktní panel filtrů ve výsledcích hledání (menší pole a štítky, víc filtrů na jednu obrazovku) */
@@ -129,6 +131,51 @@ body { background: var(--paper); color: var(--ink); font-feature-settings: 'ss01
   .cat-art { @apply grid shrink-0 place-items-center rounded-[14px]; background: color-mix(in srgb, var(--c2) var(--cat-tint), var(--surface)); }
   .cat-art img { width: 73%; height: 73%; filter: drop-shadow(0 3px 4px rgb(0 0 0 / .14)); transition: transform .25s cubic-bezier(.3, 1.4, .5, 1); }
   .cat-card:hover .cat-art img, .cat-card:focus-visible .cat-art img { transform: scale(1.12) rotate(-4deg); }
+}
+
+/* ===== Odezva stisknutí na celém webu (docs/MOBIL-CITELNOST.md) =====
+   Mimo vrstvy, aby platila i pro tlačítka bez třídy .btn (ikony, odkazy v textu, karty, navigace). */
+button, [role='button'], a, summary, label:has(> input[type='checkbox']), label:has(> input[type='radio']) { -webkit-tap-highlight-color: rgb(14 159 110 / 0.2); }
+:where(button, [role='button'], summary):not(:disabled):active { transform: scale(0.95); filter: brightness(0.88); }
+:where(a):active { opacity: 0.7; }
+/* Zaškrtávátka a přepínače: popisek při dotyku zesvětlí, samotné políčko se zmáčkne */
+:where(label:has(input[type='checkbox'], input[type='radio'])) { transition: opacity .1s; touch-action: manipulation; }
+:where(label:has(input[type='checkbox'], input[type='radio'])):active { opacity: 0.7; }
+:where(input[type='checkbox'], input[type='radio']) { transition: transform .08s ease-out; }
+:where(input[type='checkbox'], input[type='radio']):not(:disabled):active { transform: scale(0.85); }
+:where(button, [role='button'], summary) { transition: transform .08s ease-out, filter .08s, background-color .15s, color .15s, opacity .15s; touch-action: manipulation; }
+/* Zaneprázdněné tlačítko (čeká na odpověď serveru): kolečko a nejde zmáčknout znovu – nastavuje components/press-feedback.tsx */
+[data-busy] { cursor: progress; pointer-events: none; opacity: 0.85; }
+.btn[data-busy]::before, button[data-busy]:not(.btn):has(> svg)::after { content: ''; flex: none; width: 1.05em; height: 1.05em; border-radius: 9999px; border: 2.5px solid currentColor; border-right-color: transparent; animation: dej-spin .7s linear infinite; }
+button[data-busy]:not(.btn):has(> svg) > svg { display: none; }
+/* Hotovo: na chvíli fajfka */
+.btn[data-done]::before { content: ''; flex: none; width: 0.45em; height: 0.85em; margin: 0 0.15em 0.2em; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); animation: dej-pop .25s ease-out; }
+@keyframes dej-spin { to { transform: rotate(360deg); } }
+@keyframes dej-pop { from { opacity: 0; transform: rotate(45deg) scale(.4); } to { opacity: 1; transform: rotate(45deg) scale(1); } }
+
+/* ===== Čitelnost na mobilu (docs/MOBIL-CITELNOST.md) =====
+   Na telefonu (do 639 px) je všechno drobné písmo o 1–2 px větší, pole a tlačítka vyšší, zaškrtávátka větší. */
+@media (max-width: 639px) {
+  :root { --text-xs: 0.875rem; --text-xs--line-height: 1.4; --text-sm: 1rem; --text-sm--line-height: 1.45; --text-base: 1.0625rem; }
+  .text-\[10px\] { font-size: 12px; }
+  .text-\[11px\] { font-size: 13px; }
+  .text-\[12px\], .text-\[12\.5px\] { font-size: 14px; }
+  .text-\[13px\], .text-\[13\.5px\] { font-size: 15px; }
+  .text-\[14\.5px\], .text-\[15px\] { font-size: 16px; }
+  .badge { font-size: 12px; }
+  input[type='checkbox']:not(.sr-only), input[type='radio']:not(.sr-only) { width: 1.375rem; height: 1.375rem; flex-shrink: 0; }
+}
+@layer components {
+  @media (max-width: 639px) {
+    .btn { height: 3rem; font-size: 16px; }
+    .btn-sm { height: 2.75rem; font-size: 15px; padding-inline: 0.875rem; }
+    .btn svg.size-4 { width: 1.25rem; height: 1.25rem; }
+    .input { height: 3rem; font-size: 16px; }
+    .label { font-size: 15px; }
+    .chip { height: 2.5rem; font-size: 15px; padding-inline: 0.875rem; }
+    .filters-compact .input { height: 2.75rem; font-size: 16px; }
+    .filters-compact .chip { height: 2.25rem; font-size: 14px; }
+  }
 }
 
 @keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

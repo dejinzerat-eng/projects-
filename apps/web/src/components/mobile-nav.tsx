@@ -25,7 +25,7 @@ export function MobileNav({ unread = NONE, loggedIn }: { unread?: Unread; logged
           return (
             <li key={i.href}>
               <Link href={i.href} className={`relative flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${active ? 'text-ink' : 'text-muted'}`}>
-                {i.primary ? <span className="grid size-10 place-items-center rounded-2xl bg-brand text-white"><i.icon className="size-5" strokeWidth={2.5} /></span> : <i.icon className="size-[22px]" strokeWidth={active ? 2.25 : 1.75} />}
+                {i.primary ? <span className="grid size-11 place-items-center rounded-2xl bg-brand text-white"><i.icon className="size-6" strokeWidth={2.5} /></span> : <i.icon className="size-6" strokeWidth={active ? 2.25 : 1.75} />}
                 {!i.primary && i.label}
                 {!!i.badge && <span className="absolute left-1/2 top-2 ml-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-white">{i.badge}</span>}
               </Link>

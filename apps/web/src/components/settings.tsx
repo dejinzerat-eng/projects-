@@ -1,7 +1,7 @@
 'use client';
 import { BadgeCheck, Camera, Download, Laptop, Mail, Phone, Smartphone, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CITIES, isValidIco } from '@dej/shared';
 import type { Me } from '@/lib/api';
 import { call } from '@/lib/client';
@@ -35,6 +35,10 @@ export function Settings({ me, blocked, sessions, smsEnabled, welcome }: { me: A
   const [emailEdit, setEmailEdit] = useState(false);
   const [newEmail, setNewEmail] = useState({ email: '', password: '' });
   const [emailSentTo, setEmailSentTo] = useState<string | null>(null);
+  // ověřovací e-mail: po odeslání jasná zpráva a minuta pauza, ať nikdo neklikne víckrát (docs/MOBIL-CITELNOST.md)
+  const [verifySent, setVerifySent] = useState(false);
+  const [verifyWait, setVerifyWait] = useState(0);
+  useEffect(() => { if (verifyWait <= 0) return; const t = setTimeout(() => setVerifyWait((s) => s - 1), 1000); return () => clearTimeout(t); }, [verifyWait]);
   // heslo, fotka, smazání účtu
   const [pw, setPw] = useState({ current: '', password: '' });
   const [uploading, setUploading] = useState(false);
@@ -95,9 +99,10 @@ export function Settings({ me, blocked, sessions, smsEnabled, welcome }: { me: A
               {me.emailVerifiedAt ? <Verified /> : <span className="text-sm font-semibold text-muted">Neověřeno</span>}
             </div>
             <div className="mt-2 flex flex-wrap gap-2 pl-8">
-              {!me.emailVerifiedAt && <button onClick={() => run(() => call('/auth/resend-verification', 'POST'), 'Ověřovací e-mail odeslán')} className="btn btn-outline btn-sm">Poslat ověřovací e-mail</button>}
+              {!me.emailVerifiedAt && <button onClick={async () => { if (await run(() => call('/auth/resend-verification', 'POST'), 'Ověřovací e-mail odeslán')) { setVerifySent(true); setVerifyWait(60); } }} disabled={verifyWait > 0} className="btn btn-outline btn-sm">{verifyWait > 0 ? `Odesláno – znovu za ${verifyWait} s` : verifySent ? 'Poslat ověřovací e-mail znovu' : 'Poslat ověřovací e-mail'}</button>}
               {!emailEdit && <button onClick={() => { setEmailEdit(true); setEmailSentTo(null); }} className={`btn btn-ghost btn-sm ${me.emailVerifiedAt ? "-ml-3" : ""}`}>Změnit e-mail</button>}
             </div>
+            {verifySent && !me.emailVerifiedAt && <p role="status" className="mt-3 rounded-xl bg-trust-soft p-3 text-sm text-trust">Ověřovací e-mail jsme poslali na <b>{me.email}</b>. Otevřete odkaz v něm (platí 48 hodin, starší odkazy platí dál). Nevidíte ho? Podívejte se i do složky Spam nebo Hromadné.</p>}
             {emailSentTo && <p className="mt-3 rounded-xl bg-trust-soft p-3 text-sm text-trust">Na adresu <b>{emailSentTo}</b> jsme poslali odkaz. Změna proběhne, až ho otevřete (platí 24 hodin).</p>}
             {emailEdit && (
               <form className="mt-4 grid gap-3 rounded-xl bg-surface-2 p-4 sm:grid-cols-2" onSubmit={async (e) => {

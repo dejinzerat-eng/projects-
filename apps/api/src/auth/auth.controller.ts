@@ -19,6 +19,8 @@ import { icoTakenCheck, resolveCompany } from '../users/company';
 import { termsOutdated } from '../users/terms';
 import { packOAuthState, safeBack, sameState, unpackOAuthState } from './oauth-state';
 
+/** Ověřovacích e-mailů na hodinu (víc nepošleme – chrání cizí schránku i naši pověst odesílatele). */
+const RESEND_VERIFY_PER_HOUR = 5;
 const password = z.string().min(8, 'Heslo musí mít alespoň 8 znaků.').max(200);
 const email = z.email('Zadejte platný e-mail.').max(200);
 const RegisterDto = z.object({
@@ -109,13 +111,18 @@ export class AuthController {
   }
 
   @Get('verify-email')
-  async verifyEmail(@Query('token') token: string) { await this.auth.verifyEmail(token ?? ''); return { ok: true }; }
+  async verifyEmail(@Query('token') token: string) { return { ok: true, ...(await this.auth.verifyEmail(token ?? '')) }; }
 
   @Auth()
   @Throttle({ default: { limit: 3, ttl: 60_000 } })
   @Post('resend-verification')
   async resend(@CurrentUser() u: AuthUser) {
-    await this.auth.sendEmailVerification(await this.prisma.user.findUniqueOrThrow({ where: { id: u.id } }));
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: u.id } });
+    if (user.emailVerifiedAt) return { ok: true, already: true };
+    if ((await this.auth.recentVerificationMails(u.id)) >= RESEND_VERIFY_PER_HOUR) {
+      throw new BadRequestException(`Za poslední hodinu jsme vám poslali už ${RESEND_VERIFY_PER_HOUR} ověřovacích e-mailů. Zkontrolujte schránku i složku Spam – všechny odkazy platí 48 hodin.`);
+    }
+    await this.auth.sendEmailVerification(user);
     return { ok: true };
   }
 
