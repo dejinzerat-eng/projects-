@@ -37,6 +37,7 @@ export const PERMISSIONS = {
   'pages.edit': 'Texty a informační stránky',
   'prices.edit': 'Ceník prémiových služeb',
   'banners.manage': 'Reklamní bannery na úvodní stránce',
+  'emails.bulk': 'Hromadné e-maily uživatelům',
   'settings.manage': 'Systémová nastavení',
   'audit.read': 'Auditní log',
   'search.reindex': 'Přeindexování vyhledávání',

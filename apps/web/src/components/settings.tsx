@@ -8,6 +8,7 @@ import { call } from '@/lib/client';
 import { ago } from '@/lib/format';
 import { shrinkImage } from '@/lib/image';
 import { Avatar } from './avatar';
+import { NewsletterSetting } from './newsletter-setting';
 import { SellerSettings } from './seller-settings';
 import { useToast } from './toast';
 
@@ -185,6 +186,10 @@ export function Settings({ me, blocked, sessions, smsEnabled, welcome }: { me: A
           <ul className="divide-y divide-line">{blocked.map((b) => <li key={b.id} className="flex items-center justify-between py-2.5"><span>{b.name}</span><button onClick={() => run(() => call(`/users/${b.id}/unblock`, 'POST'), 'Odblokováno')} className="btn btn-outline btn-sm">Odblokovat</button></li>)}</ul>
         </Section>
       )}
+
+      <Section id="emaily" title="E-maily od nás" desc="Vyberte si, co vám smíme posílat.">
+        <NewsletterSetting />
+      </Section>
 
       <Section id="gdpr" title="Osobní údaje (GDPR)" desc="Kdykoli si můžete stáhnout všechna svá data nebo účet smazat.">
         <div className="flex flex-wrap gap-2">
