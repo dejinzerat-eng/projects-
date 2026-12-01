@@ -5,6 +5,7 @@ import { randomBytes } from 'crypto';
 import sharp from 'sharp';
 import { z } from 'zod';
 import { audit, diff } from '../admin/audit';
+import { FeedBannerDto, SettingsService } from '../admin/settings.service';
 import { AuthUser, CurrentUser } from '../common/auth.guard';
 import { Can } from '../common/permissions';
 import { PrismaService } from '../common/prisma.service';
@@ -15,10 +16,19 @@ import { BannerFields, DEFAULT_ROTATE_SECONDS, MAX_BANNER_BYTES, MAX_BANNER_IMAG
 const IMAGES = { orderBy: [{ position: 'asc' as const }, { createdAt: 'asc' as const }] };
 const Direction = z.object({ direction: z.enum(['up', 'down']) });
 
-/** Veřejná část: bannery pro úvodní stránku a počítání kliknutí. */
+/** Aktivní bannery v pořadí (nejvýše 30), každý se svými variantami. `imageUrl` = první varianta (pro starší verzi webu). */
+async function activeBanners(prisma: PrismaService) {
+  const rows = await prisma.banner.findMany({
+    where: { active: true }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }], take: PUBLIC_BANNERS,
+    select: { id: true, imageUrl: true, linkUrl: true, alt: true, rotateSeconds: true, images: { ...IMAGES, select: { id: true, imageUrl: true } } },
+  });
+  return rows.map(({ images, ...b }) => ({ ...b, imageUrl: variantsOf({ imageUrl: b.imageUrl, images })[0].imageUrl, images: variantsOf({ imageUrl: b.imageUrl, images }) }));
+}
+
+/** Veřejná část: bannery pro úvodní stránku, bannery mezi inzeráty a počítání kliknutí. */
 @Controller('banners')
 export class BannersController {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService, private settings: SettingsService) {}
 
   /**
    * Všechny aktivní bannery v pořadí (nejvýše 30), každý se svými variantami (obrázky). Web je ukazuje
@@ -26,12 +36,18 @@ export class BannersController {
    * Prázdné pole = řada se na webu nezobrazí. `imageUrl` = první varianta (pro starší verzi webu).
    */
   @Get()
-  async list() {
-    const rows = await this.prisma.banner.findMany({
-      where: { active: true }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }], take: PUBLIC_BANNERS,
-      select: { id: true, imageUrl: true, linkUrl: true, alt: true, rotateSeconds: true, images: { ...IMAGES, select: { id: true, imageUrl: true } } },
-    });
-    return rows.map(({ images, ...b }) => ({ ...b, imageUrl: variantsOf({ imageUrl: b.imageUrl, images })[0].imageUrl, images: variantsOf({ imageUrl: b.imageUrl, images }) }));
+  list() {
+    return activeBanners(this.prisma);
+  }
+
+  /**
+   * Bannery pro úvodní stránku i pro mřížky inzerátů: `every` = banner za každým N-tým inzerátem
+   * (0 = mezi inzeráty vypnuto; nastavení v administraci › Reklamní bannery), `banners` = totéž co GET /banners.
+   */
+  @Get('feed')
+  async feed() {
+    const [every, banners] = await Promise.all([this.settings.get('feedBannerEvery'), activeBanners(this.prisma)]);
+    return { every, banners };
   }
 
   /** Kliknutí na banner (posílá prohlížeč na pozadí přes sendBeacon; odkaz vede přímo na cíl). `?v=` = id varianty. */
@@ -47,7 +63,7 @@ export class BannersController {
 /** Správa bannerů v administraci: nahrání obrázku, odkaz, popis, zapnutí/vypnutí, pořadí. */
 @Controller('admin/banners')
 export class BannersAdminController {
-  constructor(private prisma: PrismaService, private storage: StorageService) {}
+  constructor(private prisma: PrismaService, private storage: StorageService, private settings: SettingsService) {}
 
   /** Obrázek banneru: kontrola, že jde opravdu o obrázek, zmenšení na max. 1200 px a převod na WebP (animace GIF zůstane). */
   private async saveImage(file: Express.Multer.File | undefined) {
@@ -91,6 +107,21 @@ export class BannersAdminController {
   async list() {
     const rows = await this.prisma.banner.findMany({ orderBy: [{ position: 'asc' }, { createdAt: 'asc' }], include: { images: IMAGES } });
     return Promise.all(rows.map(async (b) => (b.images.length ? b : { ...b, images: (await this.images(b.id)).images })));
+  }
+
+  /** Bannery mezi inzeráty: za každým N-tým inzerátem (0 = vypnuto). Před `PUT :id`, ať „feed“ nebere jako id banneru. */
+  @Can('banners.manage')
+  @Get('feed')
+  async feedSettings() {
+    return { feedBannerEvery: await this.settings.get('feedBannerEvery') };
+  }
+
+  @Can('banners.manage')
+  @Put('feed')
+  async setFeed(@CurrentUser() u: AuthUser, @Body(new ZodPipe(FeedBannerDto)) dto: z.infer<typeof FeedBannerDto>) {
+    const { changed, settings } = await this.settings.update(dto);
+    if (Object.keys(changed).length) await audit(this.prisma, u, 'banner.feed', 'setting', 'feedBannerEvery', changed);
+    return { feedBannerEvery: settings.feedBannerEvery };
   }
 
   /**

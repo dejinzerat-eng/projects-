@@ -1,8 +1,11 @@
 import Link from 'next/link';
 import { BadgeCheck, Building2, MapPin, Zap } from 'lucide-react';
 import { ago, CONDITION_LABEL, listingUrl, price } from '@/lib/format';
+import { mixFeed } from '@dej/shared';
+import type { GridAds } from '@/lib/feed-banners';
 import type { ListingCard as L } from '@/lib/types';
 import { FavoriteButton } from './favorite-button';
+import { FeedBanner } from './feed-banner';
 
 export function ListingCard({ l, priority, favorite }: { l: L; priority?: boolean; favorite?: boolean }) {
   return (
@@ -42,11 +45,18 @@ export function ListingCard({ l, priority, favorite }: { l: L; priority?: boolea
   );
 }
 
-/** Mřížka inzerátů. `favorites` = ID oblíbených přihlášeného uživatele (srdíčka svítí správně). */
-export function ListingGrid({ items, favorites }: { items: L[]; favorites?: Set<string> }) {
+/**
+ * Mřížka inzerátů. `favorites` = ID oblíbených přihlášeného uživatele (srdíčka svítí správně).
+ * `ads` = reklamní bannery zamíchané mezi inzeráty (za každým N-tým, přes 2 sloupce; docs/BANNERY-MEZI-INZERATY.md).
+ * `grid-flow-dense`: když se banner na širší obrazovce nevejde na konec řádku, prázdné místo zaplní další inzerát.
+ */
+export function ListingGrid({ items, favorites, ads }: { items: L[]; favorites?: Set<string>; ads?: GridAds | null }) {
+  const entries = mixFeed(items, ads?.every ?? 0, ads?.banners.length ?? 0, ads?.start ?? 0);
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
-      {items.map((l, i) => <ListingCard key={l.id} l={l} priority={i < 4} favorite={favorites?.has(l.id)} />)}
+    <div className={`grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4 ${ads ? 'grid-flow-row-dense' : ''}`}>
+      {entries.map((e) => (e.kind === 'listing'
+        ? <ListingCard key={e.item.id} l={e.item} priority={e.index < 4} favorite={favorites?.has(e.item.id)} />
+        : <FeedBanner key={`ad-${e.slot}`} ad={ads!.banners[e.banner]} />))}
     </div>
   );
 }

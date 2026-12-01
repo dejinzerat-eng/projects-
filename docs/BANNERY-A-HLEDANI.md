@@ -7,6 +7,9 @@ Na úvodní stránce je pod „Doporučenými nabídkami“ řada až **3 reklam
 může mít navíc až 10 variant (obrázků), které se také střídají. Nahradila dřívější sekci „Nabídky v okolí“.
 Každý banner má v levém dolním rohu malý štítek „Reklama“ (obchodní sdělení musí být rozpoznatelné).
 
+Aktivní bannery se navíc ukazují **po jednom mezi inzeráty** (úvodní stránka, kategorie, hledání) –
+viz [BANNERY-MEZI-INZERATY.md](BANNERY-MEZI-INZERATY.md).
+
 ### Správa (Administrace › Reklamní bannery, `/admin/bannery`)
 
 1. **Vybrat obrázky** – JPG, PNG, WebP nebo GIF (animace zůstane) do 4 MB. Doporučený rozměr

@@ -3,11 +3,12 @@ import { Plus, Zap } from 'lucide-react';
 import { HomeSection as Section } from '@/components/home-section';
 import { CategoryArt } from '@/components/icons';
 import { ListingGrid } from '@/components/listing-card';
-import { HomeBanners, type Banner } from '@/components/home-banners';
+import { HomeBanners } from '@/components/home-banners';
 import { RecommendedListings } from '@/components/recommended-listings';
 import { SearchBox } from '@/components/search-box';
 import { api, getMe } from '@/lib/api';
 import { getFavoriteIds } from '@/lib/favorites';
+import { chainGridAds, getFeedBanners, planGridAds } from '@/lib/feed-banners';
 import type { Category, ListingCard } from '@/lib/types';
 import type { Metadata } from 'next';
 import { JsonLd } from '@/components/json-ld';
@@ -31,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const POPULAR = ['iPhone 15', 'Byt 2+kk Praha', 'Kočárek', 'Horské kolo do 15 000 Kč', 'Škoda Octavia'];
 
 export default async function Home() {
-  const [cats, premium, featured, latest, me, favorites, operator, banners] = await Promise.all([
+  const [cats, premium, featured, latest, me, favorites, operator, feed] = await Promise.all([
     api<Category[]>('/categories', { revalidate: 60, auth: false }).catch(() => [] as Category[]),
     api<ListingCard[]>('/search/premium?limit=8', { auth: false }).catch(() => [] as ListingCard[]),
     api<ListingCard[]>('/listings/featured?limit=8', { auth: false }).catch(() => [] as ListingCard[]),
@@ -39,8 +40,11 @@ export default async function Home() {
     getMe(),
     getFavoriteIds(),
     getOperator(),
-    api<Banner[]>('/banners', { revalidate: 30, auth: false }).catch(() => [] as Banner[]),
+    getFeedBanners(),
   ]);
+  const banners = feed.banners;
+  // Bannery i mezi inzeráty (za každým N-tým; nastavení v administraci › Reklamní bannery). Další sekce pokračuje dalším bannerem.
+  const [premiumAds, featuredAds, latestAds] = chainGridAds(planGridAds(feed), [premium.length, featured.length, latest.length]);
   const popularCats = [...cats].sort((a, b) => b.count - a.count).slice(0, 6);
 
   return (
@@ -74,13 +78,13 @@ export default async function Home() {
 
       {premium.length > 0 && (
         <Section id="premium" title="Prémiové a zvýrazněné nabídky" subtitle={<span className="inline-flex items-center gap-1"><Zap className="size-3.5 text-top" />Topované a zvýrazněné inzeráty</span>}>
-          <ListingGrid items={premium} favorites={favorites} />
+          <ListingGrid items={premium} favorites={favorites} ads={premiumAds} />
         </Section>
       )}
 
       {featured.length > 0 && (
         <Section id="dop" title="Doporučené nabídky" subtitle="Čerstvé nabídky ověřených prodejců a firem" href="/hledat">
-          <ListingGrid items={featured} favorites={favorites} />
+          <ListingGrid items={featured} favorites={favorites} ads={featuredAds} />
         </Section>
       )}
 
@@ -90,7 +94,7 @@ export default async function Home() {
       <RecommendedListings loggedIn={!!me} />
 
       <Section id="nove" title="Nejnovější nabídky" href="/hledat?razeni=newest">
-        {latest.length ? <ListingGrid items={latest} favorites={favorites} /> : <p className="card p-8 text-center text-muted">Zatím tu nejsou žádné inzeráty. Buďte první.</p>}
+        {latest.length ? <ListingGrid items={latest} favorites={favorites} ads={latestAds} /> : <p className="card p-8 text-center text-muted">Zatím tu nejsou žádné inzeráty. Buďte první.</p>}
       </Section>
 
       {popularCats.length > 0 && (

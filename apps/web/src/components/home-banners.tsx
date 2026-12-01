@@ -6,7 +6,7 @@ export interface BannerImage { id: string | null; imageUrl: string }
 export interface Banner { id: string; imageUrl: string; linkUrl: string | null; alt: string; rotateSeconds?: number; images?: BannerImage[] }
 
 /** Kliknutí započítáme na pozadí – odkaz vede rovnou na cíl, takže funguje i bez JavaScriptu. */
-function track(id: string, variant: string | null) {
+export function track(id: string, variant: string | null) {
   try { navigator.sendBeacon?.(`/api/banners/${id}/click${variant ? `?v=${encodeURIComponent(variant)}` : ''}`); } catch { /* */ }
 }
 

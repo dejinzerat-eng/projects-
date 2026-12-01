@@ -4,7 +4,7 @@ import { can, ROLE_PERMISSIONS, ROLES } from '@dej/shared';
 import { DEFAULT_REASON, ModerateDto, moderationReason, PromoteDto, StaffEditDto, StatusDto } from './admin-dto';
 import { AUDIT_TEXT_MAX, compactValue, diff, validIco } from './audit';
 import { groupReports } from './reports.service';
-import { envDefaults, HomeSeoDto, mergeSettings, SettingsSchema, SystemSettingsDto } from './settings.service';
+import { envDefaults, FeedBannerDto, HomeSeoDto, mergeSettings, SettingsSchema, SystemSettingsDto } from './settings.service';
 import { checkRoleChange, checkStatusChange } from './staff-policy';
 import { autoRestrictReason } from './trust.service';
 
@@ -109,6 +109,14 @@ describe('nastavení', () => {
     assert.deepEqual(HomeSeoDto.parse({ homeTitle: '  Bazar  ', homeDescription: '' }), { homeTitle: 'Bazar', homeDescription: '' });
     assert.equal('homeTitle' in SystemSettingsDto.parse({ homeTitle: 'Jiný', listingDays: 30 }), false);
     assert.equal(mergeSettings(d, [{ key: 'homeTitle', value: 'Inzerce' }]).homeTitle, 'Inzerce');
+  });
+  it('banner mezi inzeráty: výchozí každý 6., jen volby z nabídky, formulář nastavení ho nepřepíše', () => {
+    assert.equal(d.feedBannerEvery, 6);
+    assert.equal(mergeSettings(d, [{ key: 'feedBannerEvery', value: 0 }]).feedBannerEvery, 0);
+    assert.equal(mergeSettings(d, [{ key: 'feedBannerEvery', value: 7 }]).feedBannerEvery, 6);
+    assert.equal(FeedBannerDto.safeParse({ feedBannerEvery: 5 }).success, false);
+    assert.equal(FeedBannerDto.safeParse({ feedBannerEvery: 12 }).success, true);
+    assert.equal('feedBannerEvery' in SystemSettingsDto.parse({ feedBannerEvery: 4, listingDays: 30 }), false);
   });
   it('validuje IČO a e-mail podpory', () => {
     assert.equal(SettingsSchema.partial().safeParse({ operatorIco: '123' }).success, false);
