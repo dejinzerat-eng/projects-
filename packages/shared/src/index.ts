@@ -12,3 +12,4 @@ export * from './legacy';
 export * from './seller-query';
 export * from './banner-rotation';
 export * from './partners';
+export * from './feed-banners';

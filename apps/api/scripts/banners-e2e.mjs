@@ -1,7 +1,7 @@
 // Reklamní bannery s více variantami – celý průběh proti skutečné databázi (po `pnpm seed`):
 // založení banneru, přidání variant, limit 10 variant, pořadí, výměna obrázku, smazání varianty,
 // střídání (rotateSeconds), veřejný seznam, kliknutí na variantu, banner ze starší verze webu (bez variant)
-// a smazání banneru i se soubory. Spuštění: `pnpm --filter @dej/api banners:e2e`. Na konci vše uklidí.
+// a smazání banneru i se soubory, nastavení bannerů mezi inzeráty (GET/PUT /admin/banners/feed, GET /banners/feed). Spuštění: `pnpm --filter @dej/api banners:e2e`. Na konci vše uklidí.
 import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -197,6 +197,35 @@ try {
     await call('/admin/banners');
     assert.equal(await prisma.bannerImage.count({ where: { bannerId: old.id } }), 1);
   });
+
+  // Bannery mezi inzeráty (docs/BANNERY-MEZI-INZERATY.md): nastavení „za každým N-tým inzerátem“
+  const feedBefore = (await prisma.setting.findUnique({ where: { key: 'feedBannerEvery' } }))?.value;
+  await check('bannery mezi inzeráty: výchozí 6, uložení 8, vypnutí 0, neplatná hodnota 400', async () => {
+    const r0 = await call('/admin/banners/feed');
+    assert.equal(r0.status, 200);
+    assert.ok([0, 4, 6, 8, 10, 12, 16, 24].includes(r0.body.feedBannerEvery));
+    assert.equal((await call('/admin/banners/feed', 'PUT', { feedBannerEvery: 5 })).status, 400);
+    const r8 = await call('/admin/banners/feed', 'PUT', { feedBannerEvery: 8 });
+    assert.equal(r8.status, 200, JSON.stringify(r8.body));
+    assert.equal(r8.body.feedBannerEvery, 8);
+    const pub8 = await call('/banners/feed');
+    assert.equal(pub8.body.every, 8);
+    assert.ok(pub8.body.banners.some((b) => b.id === id), 'aktivní banner chybí v /banners/feed');
+    assert.deepEqual(Object.keys(pub8.body.banners[0]).sort(), ['alt', 'id', 'imageUrl', 'images', 'linkUrl', 'rotateSeconds']);
+    assert.equal((await call('/admin/banners/feed', 'PUT', { feedBannerEvery: 0 })).body.feedBannerEvery, 0);
+    assert.equal((await call('/banners/feed')).body.every, 0);
+    const log = await prisma.auditLog.findFirst({ where: { action: 'banner.feed' }, orderBy: { createdAt: 'desc' } });
+    assert.ok(log, 'změna nastavení chybí v auditním logu');
+  });
+  await check('bannery mezi inzeráty: bez oprávnění nastavení měnit nejde', async () => {
+    const save = cookie; cookie = '';
+    try {
+      assert.equal((await call('/admin/banners/feed', 'PUT', { feedBannerEvery: 4 })).status, 401);
+      assert.equal((await call('/admin/banners/feed')).status, 401);
+    } finally { cookie = save; }
+  });
+  if (feedBefore === undefined) await prisma.setting.deleteMany({ where: { key: 'feedBannerEvery' } });
+  else await call('/admin/banners/feed', 'PUT', { feedBannerEvery: feedBefore });
 
   await check('bez oprávnění: veřejnost do správy variant nesmí', async () => {
     const save = cookie; cookie = '';

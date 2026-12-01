@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { config } from '../common/config';
 import { PrismaService } from '../common/prisma.service';
 import { RedisService } from '../common/redis.service';
+import { DEFAULT_FEED_BANNER_EVERY, FEED_BANNER_CHOICES } from '@dej/shared';
 import { DEFAULT_EUR_RATE } from '../listings/price';
 
 const num = (v: string | undefined, d: number) => (v !== undefined && v !== '' && Number.isFinite(Number(v)) ? Number(v) : d);
@@ -27,11 +28,14 @@ export const SettingsSchema = z.object({
   /** SEO úvodní stránky (prázdné = výchozí text webu). Upravuje se ve Správě SEO. */
   homeTitle: z.string().trim().max(70, 'Titulek může mít nejvýše 70 znaků.'),
   homeDescription: z.string().trim().max(300, 'Popis může mít nejvýše 300 znaků.'),
+  /** Reklamní banner mezi inzeráty za každým N-tým inzerátem (0 = vypnuto). Upravuje se v Reklamních bannerech. */
+  feedBannerEvery: z.number().int().refine((v) => (FEED_BANNER_CHOICES as readonly number[]).includes(v), `Vyberte z nabídky (${FEED_BANNER_CHOICES.join(', ')}).`),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 export const PUBLIC_SETTING_KEYS = ['supportEmail', 'supportPhone', 'operatorName', 'operatorIco', 'operatorAddress', 'listingDays', 'freeActiveListings', 'homeTitle', 'homeDescription'] as const;
-/** Formulář Systémová nastavení nepřepisuje SEO úvodní stránky (to se upravuje ve Správě SEO). */
-export const SystemSettingsDto = SettingsSchema.omit({ homeTitle: true, homeDescription: true }).partial();
+/** Formulář Systémová nastavení nepřepisuje SEO úvodní stránky (Správa SEO) ani bannery mezi inzeráty (Reklamní bannery). */
+export const SystemSettingsDto = SettingsSchema.omit({ homeTitle: true, homeDescription: true, feedBannerEvery: true }).partial();
+export const FeedBannerDto = SettingsSchema.pick({ feedBannerEvery: true });
 export const HomeSeoDto = SettingsSchema.pick({ homeTitle: true, homeDescription: true });
 
 export function envDefaults(env: NodeJS.ProcessEnv = process.env): Settings {
@@ -49,6 +53,7 @@ export function envDefaults(env: NodeJS.ProcessEnv = process.env): Settings {
     operatorAddress: env.OPERATOR_ADDRESS ?? '',
     homeTitle: '',
     homeDescription: '',
+    feedBannerEvery: DEFAULT_FEED_BANNER_EVERY,
   };
 }
 

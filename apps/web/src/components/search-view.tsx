@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, SearchX, Sparkles, SpellCheck, UserSearch } 
 import { filtersFor, partnerKindForCategory, REGION_MAP_CATEGORIES, regionName, toSearchString, type SearchParams } from '@dej/shared';
 import { api } from '@/lib/api';
 import { getFavoriteIds, getSavedSearches, savedSearchKey } from '@/lib/favorites';
+import { getFeedBanners, planGridAds } from '@/lib/feed-banners';
 import { plural } from '@/lib/format';
 import type { Category, SearchResult } from '@/lib/types';
 import { CompareBar } from './compare';
@@ -27,12 +28,13 @@ export async function SearchView({ searchParams, category, sub, basePath, headin
   if (category) qs.set('kategorie', category);
   if (sub) qs.set('pod', sub);
   const mapCat = regionMap && REGION_MAP_CATEGORIES.includes(qs.get('kategorie') ?? '') ? qs.get('kategorie')! : null;
-  const [cats, res, favorites, saved, regionCounts] = await Promise.all([
+  const [cats, res, favorites, saved, regionCounts, feed] = await Promise.all([
     api<Category[]>('/categories', { revalidate: 60, auth: false }),
     api<SearchResult & { params: SearchParams }>(`/search?${qs}`, { auth: false }),
     getFavoriteIds(),
     getSavedSearches(),
     mapCat ? api<{ region: string; count: number }[]>(`/seo/regions?kategorie=${encodeURIComponent(mapCat)}${qs.get('pod') ? `&pod=${encodeURIComponent(qs.get('pod')!)}` : ''}`, { revalidate: 300, auth: false }).catch(() => []) : null,
+    getFeedBanners(),
   ]);
   const p = res.params;
   // Chytré hledání: přesměrujeme na URL s rozpoznanými filtry, ať je panel filtrů vyplněný a odkaz sdílitelný
@@ -107,7 +109,7 @@ export async function SearchView({ searchParams, category, sub, basePath, headin
               <SpellCheck className="mt-0.5 size-4 shrink-0 text-brand" />Přesnou shodu jsme nenašli, zobrazujeme podobné výsledky.
             </p>
           )}
-          {res.hits.length ? <ListingGrid items={res.hits} favorites={favorites} /> : (
+          {res.hits.length ? <ListingGrid items={res.hits} favorites={favorites} ads={planGridAds(feed)} /> : (
             <div className="card flex flex-col items-center gap-3 px-6 py-16 text-center">
               <SearchX className="size-10 text-muted" strokeWidth={1.5} />
               <h2 className="text-lg font-bold">Nic jsme nenašli</h2>

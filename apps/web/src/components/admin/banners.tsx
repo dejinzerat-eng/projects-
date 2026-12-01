@@ -1,6 +1,6 @@
 'use client';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ImagePlus, MousePointerClick, Plus, RefreshCw, Trash2, X } from 'lucide-react';
-import { BANNER_SLOTS } from '@dej/shared';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ImagePlus, LayoutGrid, MousePointerClick, Plus, RefreshCw, Trash2, X } from 'lucide-react';
+import { BANNER_SLOTS, DEFAULT_FEED_BANNER_EVERY, FEED_BANNER_CHOICES } from '@dej/shared';
 import { useEffect, useState } from 'react';
 import { call } from '@/lib/client';
 import { shrinkImage } from '@/lib/image';
@@ -76,12 +76,46 @@ function RotateSelect({ id, value, onChange }: { id: string; value: number; onCh
   );
 }
 
-/** Správa reklamních bannerů úvodní stránky: přidání, varianty, úprava, zapnutí/vypnutí, pořadí, smazání. */
-export function BannersEditor({ rows }: { rows: AdminBanner[] }) {
+const feedLabel = (n: number) => (n === 0 ? 'Vypnuto – bannery jen nahoře na úvodní stránce'
+  : `Za každým ${n}. inzerátem${n === DEFAULT_FEED_BANNER_EVERY ? ' (doporučeno)' : ''}`);
+
+/** Bannery mezi inzeráty: jak často se banner vloží do mřížky inzerátů (úvodní stránka, kategorie, hledání). */
+function FeedSetting({ every, active }: { every: number; active: number }) {
+  const act = useAct();
+  const [value, setValue] = useState(every);
+  useEffect(() => setValue(every), [every]);
+  return (
+    // Odezvu tlačítka (točící se kolečko při ukládání, fajfka po uložení) přidává web sám – viz docs/MOBIL-CITELNOST.md
+    <form className="card grid gap-3 p-4 sm:p-5" onSubmit={async (e) => {
+      e.preventDefault();
+      await act(() => call('/admin/banners/feed', 'PUT', { feedBannerEvery: value }), value ? `Banner mezi inzeráty za každým ${value}. inzerátem` : 'Bannery mezi inzeráty vypnuty');
+    }}>
+      <h2 className="flex items-center gap-2 font-bold"><LayoutGrid className="size-5 text-brand" />Bannery mezi inzeráty</h2>
+      <p className="text-sm text-muted">
+        Aktivní bannery se ukazují i <strong className="text-ink-2">po jednom mezi inzeráty</strong> – na úvodní stránce, v kategoriích a ve výsledcích hledání.
+        Banner má šířku dvou karet inzerátu a pod obrázkem štítek „Reklama“ s popisem banneru. Bannery se berou postupně, dva stejné nejsou za sebou.
+        {active === 0 && <> Teď není žádný banner aktivní, takže se mezi inzeráty nic neukáže.</>}
+      </p>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="min-w-[260px] flex-1 sm:max-w-sm">
+          <label className="label text-xs" htmlFor="feed-every">Jak často</label>
+          <select id="feed-every" className="input h-12 text-base" value={value} onChange={(e) => setValue(Number(e.target.value))}>
+            {FEED_BANNER_CHOICES.map((n) => <option key={n} value={n}>{feedLabel(n)}</option>)}
+          </select>
+        </div>
+        <button className="btn btn-dark h-12 px-5 text-base">Uložit</button>
+      </div>
+    </form>
+  );
+}
+
+/** Správa reklamních bannerů: nastavení bannerů mezi inzeráty, přidání, varianty, úprava, zapnutí/vypnutí, pořadí, smazání. */
+export function BannersEditor({ rows, feedEvery }: { rows: AdminBanner[]; feedEvery: number }) {
   const act = useAct();
   const active = rows.filter((r) => r.active).length;
   return (
     <div className="space-y-4">
+      <FeedSetting every={feedEvery} active={active} />
       {active > SHOWN && (
         <p className="card border-brand/30 bg-brand-soft/40 p-4 text-sm text-ink-2">
           Aktivních bannerů je <strong>{active}</strong>, ale na úvodní stránce jsou jen {SHOWN} místa – bannery se v nich proto
