@@ -15,28 +15,64 @@ export const DEFAULT_FEED_BANNER_EVERY = 6;
 
 export const isFeedBannerChoice = (v: unknown): v is number => typeof v === 'number' && (FEED_BANNER_CHOICES as readonly number[]).includes(v);
 
-export type FeedEntry<T> = { kind: 'listing'; item: T; index: number } | { kind: 'banner'; banner: number; slot: number };
+export type FeedEntry<T> = { kind: 'listing'; item: T; index: number } | { kind: 'banner'; banner: number; slot: number; trailing: boolean };
+
+export interface MixOptions {
+  /** Kolik inzerátů už bylo na stránce před touto mřížkou (úvodní stránka počítá řady přes všechny sekce). */
+  offset?: number;
+  /** Nejvýš bannerů v této mřížce. */
+  limit?: number;
+  /** Smí být banner i na konci mřížky (za posledním inzerátem)? Výchozí ne. */
+  trailing?: boolean;
+}
 
 /**
  * Pořadí karet v mřížce: inzeráty a mezi ně bannery.
  * - `every` = za kolik inzerátů banner (0 nebo neplatná volba = žádné bannery),
  * - `bannerCount` = kolik aktivních bannerů je k dispozici,
- * - `start` = který banner je první (náhodný začátek, případně pokračování z předchozí mřížky na stránce).
+ * - `start` = který banner je první (náhodný začátek, případně pokračování z předchozí mřížky na stránce),
+ * - `opts` – viz MixOptions (úvodní stránka: počítání přes sekce, nejvýš 3 bannery, banner i na konci sekce).
  * `slot` = pořadí banneru v této mřížce (0, 1, …) – pro další mřížku na stránce se pokračuje od `start + počet`.
  */
-export function mixFeed<T>(items: T[], every: number, bannerCount: number, start = 0): FeedEntry<T>[] {
+export function mixFeed<T>(items: T[], every: number, bannerCount: number, start = 0, opts: MixOptions = {}): FeedEntry<T>[] {
+  const { offset = 0, limit = Infinity, trailing = false } = opts;
   const out: FeedEntry<T>[] = [];
   const on = isFeedBannerChoice(every) && every > 0 && bannerCount > 0;
   let slot = 0;
   items.forEach((item, index) => {
     out.push({ kind: 'listing', item, index });
-    const n = index + 1;
-    if (on && n % every === 0 && n < items.length) {
-      out.push({ kind: 'banner', banner: (((start + slot) % bannerCount) + bannerCount) % bannerCount, slot });
+    const n = offset + index + 1;
+    const last = index + 1 === items.length;
+    if (on && slot < limit && n % every === 0 && (trailing || !last)) {
+      out.push({ kind: 'banner', banner: (((start + slot) % bannerCount) + bannerCount) % bannerCount, slot, trailing: last });
       slot++;
     }
   });
   return out;
+}
+
+/**
+ * Úvodní stránka (přání Kose 2. 12. 2026): 12 řad inzerátů po 2 (na mobilu), po každých 4 řadách (8 inzerátech)
+ * jeden banner, na celé stránce nejvýš 3. Řady se počítají přes všechny sekce (Prémiové, Doporučené, Nejnovější).
+ */
+export const HOME_BANNER_EVERY = 8;
+export const HOME_MAX_BANNERS = 3;
+/** Inzerátů na úvodní stránce celkem = 12 řad po 2; Doporučené 8 + Nejnovější 16 (bez Prémiových). */
+export const HOME_LISTINGS = 24;
+export const HOME_FEATURED = 8;
+export const HOME_LATEST = 16;
+/** Kolik Nejnovějších ukázat, aby bylo celkem 12 řad i s Prémiovými (ale aspoň 4 řady Nejnovějších). */
+export const homeLatestCount = (premium: number, featured: number) => Math.max(8, Math.min(HOME_LATEST, HOME_LISTINGS - premium - featured));
+
+/** Rozdělení bannerů úvodní stránky do sekcí: pro každou sekci offset, kolik bannerů smí mít a od kterého začíná. */
+export function homeAdSlots(counts: number[], every = HOME_BANNER_EVERY, max = HOME_MAX_BANNERS): { offset: number; limit: number; first: number }[] {
+  let offset = 0, used = 0;
+  return counts.map((n) => {
+    const here = Math.max(0, Math.min(max - used, Math.floor((offset + n) / every) - Math.floor(offset / every)));
+    const out = { offset, limit: here, first: used };
+    offset += n; used += here;
+    return out;
+  });
 }
 
 /** Kolik bannerů se do mřížky s `count` inzeráty vejde (pro posun začátku u další mřížky na stejné stránce). */

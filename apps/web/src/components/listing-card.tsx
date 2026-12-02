@@ -53,12 +53,12 @@ export function ListingCard({ l, priority, favorite }: { l: L; priority?: boolea
  * `grid-flow-dense`: když se banner na širší obrazovce nevejde na konec řádku, prázdné místo zaplní další inzerát.
  */
 export function ListingGrid({ items, favorites, ads }: { items: L[]; favorites?: Set<string>; ads?: GridAds | null }) {
-  const entries = mixFeed(items, ads?.every ?? 0, ads?.banners.length ?? 0, ads?.start ?? 0);
+  const entries = mixFeed(items, ads?.every ?? 0, ads?.banners.length ?? 0, ads?.start ?? 0, { offset: ads?.offset, limit: ads?.limit, trailing: ads?.trailing });
   return (
     <div className={`grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4 ${ads ? 'grid-flow-row-dense' : ''}`}>
       {entries.map((e) => (e.kind === 'listing'
         ? <ListingCard key={e.item.id} l={e.item} priority={e.index < 4} favorite={favorites?.has(e.item.id)} />
-        : <FeedBanner key={`ad-${e.slot}`} ad={ads!.banners[e.banner]} />))}
+        : <FeedBanner key={`ad-${e.slot}`} ad={ads!.banners[e.banner]} trailing={e.trailing} />))}
     </div>
   );
 }
