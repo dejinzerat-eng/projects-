@@ -7,14 +7,14 @@ Vývoj návrhu: kreslené proužky a čepice (Kos 2. 12. 2026: „moc amatérsk�
 
 | Co se mění | Jak |
 |---|---|
-| Ozdoba u loga (výchozí zapnutá, jde vypnout u každého tématu) | Vánoce: Mikulášská čepice, sníh na písmenech, cesmína na štítku .CZ, řetěz barevných světýlek a vločky (Kos: „logo více ozdobit vánoční“). Ostatní: párty čepička, srdíčka, zaječí uši, slaměný klobouk, čarodějnický klobouk. Písmena loga se nemění. |
+| Ozdoba u loga (výchozí zapnutá, jde vypnout u každého tématu) | Dvě velké ozdoby viditelné i z dálky (Kos: „aby to z dálky šlo vidět“): plastická čepice / klobouk na prvním „D“ (Vánoce Mikulášská čepice, Silvestr cylindr, Valentýn srdíčka, Velikonoce zaječí uši, Léto klobouk se stuhou, Halloween čarodějnický klobouk) a 3D ilustrace za štítkem .CZ (stromeček, šampaňské, srdce s mašlí, kuřátko, sluníčko, dýně). Písmena loga se nemění. |
 | Barva tlačítek a odkazů | Každé téma má vlastní odstín místo smaragdové (i pro tmavý režim). Bílé písmo na tlačítku má kontrast aspoň jako běžný vzhled. |
 | Linka pod hlavičkou | Tenká (3 px) barevná linka místo spodního okraje hlavičky, na všech stránkách. |
 | Úvod na úvodní stránce | Zůstává bílý (v tmavém režimu tmavý). Přibude jen slabé barevné světlo v rozích, krátké přání s malou ikonkou nad „Co hledáte?“ (prázdné = bez přání) a na počítači dvě drobné 3D ilustrace po stranách. |
 | Motiv vpravo dole v patičce | Tři malé 3D ilustrace na jemném světle, na všech stránkách. Na počítači je posazený výš, aby ho nezakrývalo tlačítko Podpora. |
 | Animace | Sníh, konfety, srdíčka nebo listí – výchozí jen v úvodu, řídká (10–22 částic). |
 
-**3D ilustrace** (`apps/web/public/img/sezona/<téma>-1..3.webp`, 192 × 192 px, ~8 kB; 1 = ikonka u přání, 2 a 3 = po stranách úvodu, všechny tři v patičce): Microsoft Fluent Emoji, licence MIT
+**3D ilustrace** (`apps/web/public/img/sezona/<téma>-1..3.webp` a klobouky u loga `logo-cylindr|klobouk|srdicka.webp`, 192 × 192 px, ~8 kB; 1 = ikonka u přání, 2 a 3 = po stranách úvodu, všechny tři v patičce): Microsoft Fluent Emoji, licence MIT
 (`LICENSE.txt` ve stejné složce), stejně jako ikony kategorií (docs/IKONY-KATEGORII.md).
 
 | Téma | Ilustrace |
