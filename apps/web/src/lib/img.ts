@@ -32,9 +32,5 @@ export const feedBannerImg = (url: string) =>
 export const homeBannerImg = (url: string) =>
   img(url, [384, 640, 828, 1080, 1200], '(min-width: 1280px) 400px, (min-width: 640px) 33vw, 100vw', 1200);
 
-/** Sváteční logo (výška 46 px, od 640 px 56 px) – `width`/`height` = rozměr souboru. */
-export const seasonLogoImg = (url: string, width: number, height: number) =>
-  img(url, [256, 384, 512, 640], `(min-width: 640px) ${Math.ceil((width * 56) / height)}px, ${Math.ceil((width * 46) / height)}px`, width);
-
 /** Fotka ve zprávě (originál až 1400 px, na stránce nejvýš 256 px vysoká) – plná velikost se otevře po klepnutí. */
 export const messageImg = (url: string) => img(url, [384, 640], '340px', 1400);

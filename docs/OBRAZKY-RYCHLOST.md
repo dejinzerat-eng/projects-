@@ -14,7 +14,9 @@ banner na mobilu asi 400 px. Web proto obrázky posílá přes optimalizaci obr�
 - Optimalizují se jen naše soubory: Vercel Blob a statické obrázky webu v `/img/`. Ostatní (lokální `/uploads/` při
   vývoji, profilové fotky z Google) zůstanou beze změny. Proxy `/_next/image` nepřijme žádný cizí web (dřív povoleno vše).
 - Fotka v celé obrazovce (lightbox) se dál otevírá v plné velikosti originálu – kvůli přiblížení.
-- První fotka v galerii inzerátu a první karty v mřížce se načítají přednostně (`fetchpriority="high"`).
+- První fotka v galerii inzerátu se načítá přednostně (`fetchpriority="high"`) – je to největší prvek stránky.
+- Sváteční logo zůstává přímý statický soubor: je to největší prvek úvodní stránky a cesta přes zmenšování ho zdržovala
+  (změřeno Lighthousem), úspora by byla jen ~13 KB. Karty inzerátů proto také nemají přednost před logem.
 
 | Místo | Šířky | Soubor |
 |---|---|---|
@@ -22,7 +24,6 @@ banner na mobilu asi 400 px. Web proto obrázky posílá přes optimalizaci obr�
 | Hlavní fotka v galerii | 640–1200 (nejvýš originál) | `galleryImg` |
 | Proužek fotek, Moje inzeráty, zprávy, porovnání | 64–640 podle místa | `thumbImg` |
 | Banner mezi inzeráty / na úvodní stránce | 384–1200 | `feedBannerImg`, `homeBannerImg` |
-| Sváteční logo | 256–640 | `seasonLogoImg` |
 | Fotka ve zprávě | 384–640 | `messageImg` |
 
 Kód: `packages/shared/src/image-url.ts` (výpočet adres a srcset), `apps/web/src/lib/img.ts` (předvolby pro jednotlivá místa),

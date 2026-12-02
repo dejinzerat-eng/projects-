@@ -16,7 +16,7 @@ export function ListingCard({ l, priority, favorite }: { l: L; priority?: boolea
       <div className="relative aspect-[4/3] overflow-hidden bg-surface-2">
         {l.image ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img {...cardImg(l.image)} alt="" loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : undefined} decoding="async" className="size-full object-cover" />
+          <img {...cardImg(l.image)} alt="" loading={priority ? 'eager' : 'lazy'} decoding="async" className="size-full object-cover" />
         ) : <div className="size-full grid place-items-center text-muted text-sm">Bez fotky</div>}
         <div className="absolute left-2 top-2 flex gap-1">
           {l.isTop && <span className="badge bg-surface text-ink shadow-card"><Zap className="size-3 text-brand" />Top</span>}
