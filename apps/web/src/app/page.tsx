@@ -62,7 +62,7 @@ export default async function Home() {
       {/* Kompaktní úvod: nadpis na jednom řádku, hledání včetně lokality (dříve sekce „Nabídky v okolí“) a tipy. */}
       <HomeHero season={season}>
         <div className="container-x py-4 sm:py-5">
-          {/* Sváteční přání (Administrace › Vzhled webu, docs/SVATECNI-VZHLED.md) – jen jemný detail nad nadpisem */}
+          {/* Sváteční přání (Administrace › Motiv, docs/SVATECNI-VZHLED.md) – jen jemný detail nad nadpisem */}
           {season?.greeting && (
             <p className="season-greeting mx-auto mb-1.5 flex max-w-3xl items-center justify-center gap-2 text-center text-[15px] font-semibold leading-snug">
               <SeasonIcon id={season.id} />{season.greeting}

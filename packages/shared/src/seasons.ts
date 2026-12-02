@@ -50,6 +50,8 @@ export interface SeasonThemeSettings {
   effect: SeasonEffect;
   /** Ilustrované sváteční logo místo běžného – výchozí zapnuté */
   logo: boolean;
+  /** Obrázek vpravo dole v patičce – výchozí zapnutý */
+  scene: boolean;
 }
 
 export interface SeasonConfig {
@@ -65,7 +67,7 @@ export function defaultSeasonConfig(): SeasonConfig {
     mode: 'off',
     manual: 'vanoce',
     effects: 'home',
-    themes: Object.fromEntries(SEASONS.map((s) => [s.id, { auto: true, from: s.from, to: s.to, greeting: s.greeting, effect: s.effect, logo: true }])) as Record<SeasonId, SeasonThemeSettings>,
+    themes: Object.fromEntries(SEASONS.map((s) => [s.id, { auto: true, from: s.from, to: s.to, greeting: s.greeting, effect: s.effect, logo: true, scene: true }])) as Record<SeasonId, SeasonThemeSettings>,
   };
 }
 
@@ -99,6 +101,7 @@ export function normalizeSeasonConfig(raw: unknown): SeasonConfig {
         greeting: typeof t.greeting === 'string' ? t.greeting.trim().slice(0, 140) : def.greeting,
         effect: (SEASON_EFFECTS as readonly string[]).includes(t.effect as string) ? (t.effect as SeasonEffect) : def.effect,
         logo: typeof t.logo === 'boolean' ? t.logo : def.logo,
+        scene: typeof t.scene === 'boolean' ? t.scene : def.scene,
       }];
     })) as Record<SeasonId, SeasonThemeSettings>,
   };
@@ -159,6 +162,8 @@ export interface ActiveSeason {
   effects: SeasonEffectScope;
   /** Ukázat sváteční logo */
   logo: boolean;
+  /** Ukázat obrázek vpravo dole v patičce */
+  scene: boolean;
   /** Do kdy téma běží (jen v automatickém režimu), YYYY-MM-DD */
   until?: string;
 }
@@ -171,7 +176,7 @@ export function activeSeason(rawConfig: unknown, now: Date = new Date(), preview
   const cfg = normalizeSeasonConfig(rawConfig);
   const pick = (id: SeasonId, source: ActiveSeason['source'], until?: string): ActiveSeason => {
     const t = cfg.themes[id];
-    return { id, source, greeting: t.greeting, effect: t.effect, effects: cfg.effects, logo: t.logo, ...(until ? { until } : {}) };
+    return { id, source, greeting: t.greeting, effect: t.effect, effects: cfg.effects, logo: t.logo, scene: t.scene, ...(until ? { until } : {}) };
   };
   if (preview && (SEASON_IDS as readonly string[]).includes(preview)) return pick(preview as SeasonId, 'preview');
   if (cfg.mode === 'manual') return pick(cfg.manual, 'manual');

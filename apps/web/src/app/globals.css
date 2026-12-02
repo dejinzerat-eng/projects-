@@ -193,7 +193,7 @@ button[data-busy]:not(.btn):has(> svg) > svg { display: none; }
 body:has(.bottom-bar) .support-fab { display: none; }
 
 /* ===== Sváteční vzhled webu (docs/SVATECNI-VZHLED.md) =====
-   <html data-season="…"> nastavuje layout podle Administrace › Vzhled webu. Jen jemné detaily (Kos 2. 12. 2026): tenká barevná
+   <html data-season="…"> nastavuje layout podle Administrace › Motiv. Jen jemné detaily (Kos 2. 12. 2026): tenká barevná
    linka pod hlavičkou, slabé barevné světlo v rozích úvodního pásu, malé přání s ilustrací a na počítači dvě drobné 3D ilustrace.
    Na přání Kose navíc: sváteční odstín tlačítek a odkazů, ozdoba u loga a malý motiv vpravo dole v patičce.
    Písmena loga, písmo, velikosti textu a tlačítek i bílé pozadí zůstávají stejné. [data-season-preview] = náhledy v administraci. */

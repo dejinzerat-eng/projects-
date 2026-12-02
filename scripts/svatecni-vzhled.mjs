@@ -5,7 +5,7 @@
 //           a jemné světlo na úvodní stránce (ilustrace po stranách jen na počítači), motiv vpravo dole v patičce nezakrytý tlačítkem Podpora,
 //           hlavička stejně vysoká, nic nepřetéká do strany, bílé písmo na tlačítku je čitelné (kontrast),
 //        3) animace jen tam, kde má být, a nikdy při „Omezit pohyb“, 4) tmavý režim,
-//        5) náhled „jen pro mě“ a jeho ukončení, 6) uložení v Administraci › Vzhled webu a jeho projevení na webu.
+//        5) náhled „jen pro mě“ a jeho ukončení, 6) uložení v Administraci › Motiv a jeho projevení na webu.
 // Na konci vrátí nastavení do stavu před testem.
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -147,11 +147,11 @@ try {
     await ctx.close();
   }
 
-  console.log('\n— Administrace › Vzhled webu —');
+  console.log('\n— Administrace › Motiv —');
   {
     const { ctx, p } = await context('mobil', { login: true });
-    await go(p, '/admin/vzhled');
-    ok(await p.isVisible('h1:has-text("Vzhled webu")'), 'stránka Vzhled webu v administraci');
+    await go(p, '/admin/motiv');
+    ok(await p.isVisible('h1:has-text("Motiv")'), 'stránka Motiv v administraci');
     ok((await p.$$('[data-season-preview]')).length === IDS.length, 'náhled každého tématu');
     ok((await state(p)).overflow <= 0, 'administrace na telefonu nepřetéká do strany');
     await p.fill('#vanoce-from', '40. 12.');
@@ -162,17 +162,19 @@ try {
     await p.fill('#leto-greeting', 'Test přání z administrace');
     ok(await p.locator('section[aria-labelledby=season-leto] input[type=checkbox]').nth(1).isChecked(), '„Sváteční logo“ je v administraci ve výchozím stavu zaškrtnuté');
     await p.locator('section[aria-labelledby=season-leto] input[type=checkbox]').nth(1).uncheck();
+    ok(await p.locator('section[aria-labelledby=season-leto] input[type=checkbox]').nth(2).isChecked(), '„Obrázek dole v rohu“ je ve výchozím stavu zaškrtnutý');
+    await p.locator('section[aria-labelledby=season-leto] input[type=checkbox]').nth(2).uncheck();
     await p.click('button:has-text("Uložit")');
-    await p.waitForSelector('text=Vzhled webu uložen', { timeout: 20_000 });
+    await p.waitForSelector('text=Motiv uložen', { timeout: 20_000 });
     const saved = (await api('/admin/season')).config;
-    ok(saved.mode === 'manual' && saved.manual === 'leto' && saved.themes.leto.greeting === 'Test přání z administrace' && saved.themes.leto.logo === false, 'uložení: ručně Léto s vlastním přáním a bez svátečního loga');
+    ok(saved.mode === 'manual' && saved.manual === 'leto' && saved.themes.leto.greeting === 'Test přání z administrace' && saved.themes.leto.logo === false && saved.themes.leto.scene === false, 'uložení: ručně Léto s vlastním přáním, bez svátečního loga a bez obrázku dole v rohu');
     await ctx.close();
 
     // Web si nastavení načítá s cache 60 s – počkáme, až se projeví (bez náhledu)
     const { ctx: c2, p: v } = await context('pocitac');
     let s;
     for (let i = 0; i < 20; i++) { await go(v, '/'); s = await state(v); if (s.season === 'leto') break; await v.waitForTimeout(5000); }
-    ok(s.season === 'leto' && s.greeting === 'Test přání z administrace' && !s.ornament && !s.previewBar, 'uložené téma (s běžným logem) vidí všichni návštěvníci (do 2 minut)');
+    ok(s.season === 'leto' && s.greeting === 'Test přání z administrace' && !s.ornament && !s.scene && !s.previewBar, 'uložené téma (s běžným logem, bez obrázku v rohu) vidí všichni návštěvníci (do 2 minut)');
     await c2.close();
   }
 } finally {

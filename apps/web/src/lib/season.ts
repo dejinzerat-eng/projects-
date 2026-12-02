@@ -4,7 +4,7 @@ import { cookies } from 'next/headers';
 import { activeSeason, seasonDef, type ActiveSeason } from '@dej/shared';
 import { api } from './api';
 
-/** Cookie náhledu z Administrace › Vzhled webu (jen v tomto prohlížeči; „zadny“ = náhled běžného vzhledu). */
+/** Cookie náhledu z Administrace › Motiv (jen v tomto prohlížeči; „zadny“ = náhled běžného vzhledu). */
 export const SEASON_PREVIEW_COOKIE = 'dej_vzhled';
 
 /** Zapnutý náhled (id tématu nebo „zadny“), jinak null. */

@@ -7,11 +7,11 @@ Vývoj návrhu: kreslené proužky a čepice (Kos 2. 12. 2026: „moc amatérsk�
 
 | Co se mění | Jak |
 |---|---|
-| Sváteční logo (výchozí zapnuté, jde vypnout u každého tématu) | Místo běžného loga se ukáže ilustrované sváteční logo, dobře viditelné i z dálky. Vánoce = obrázek vánočního loga od Kose (čepice, sníh na písmenech, větvičky, baňka, dárek, vločky; originál `dejinzerat/svatecni-vzhled/v3/vanoce-logo-od-kose.png`). Ostatní témata vytvořená stejným principem (Kos: „A další sváteční a sezónní motivy udělej stejným principem“) – Silvestr: večírková čepička, ohňostroj, šampaňské, serpentiny; Valentýn: srdce s mašlí, růže, girlanda srdíček, balónky; Velikonoce: zaječí uši, kočičky, kraslice, kuřátko, tulipány; Léto: slaměný klobouk s brýlemi, palmy, sluníčko, slunečník, moře a písek; Halloween: čarodějnický klobouk, netopýři, duch, měsíc, dýně. Navrženo ve Figmě (soubor https://www.figma.com/design/e1OwN6maqqpUuDi9hIxvIX), originály v projektových souborech `dejinzerat/svatecni-vzhled/v3/logo-<téma>-original.png`. Soubory `apps/web/public/img/sezona/logo-<téma>.webp`, výška 168 px, průhledné pozadí, 30–60 kB. V hlavičce je logo vysoké 56 px (telefon 46 px), hlavička zůstává stejně vysoká. Písmena a barvy loga zůstávají jako v originálu. |
+| Sváteční logo (výchozí zapnuté, jde vypnout u každého tématu) | Místo běžného loga se ukáže ilustrované sváteční logo, dobře viditelné i z dálky. Vánoce = obrázek vánočního loga od Kose (čepice, sníh na písmenech, větvičky, baňka, dárek, vločky; originál `dejinzerat/svatecni-vzhled/v3/vanoce-logo-od-kose.png`). Ostatní témata vytvořená stejným principem (Kos: „A další sváteční a sezónní motivy udělej stejným principem“) – Silvestr: večírková čepička, ohňostroj, šampaňské, serpentiny; Valentýn: srdce s mašlí, růže, girlanda srdíček, balónky; Velikonoce: zaječí uši, kočičky, kraslice, kuřátko, tulipány; Léto: slaměný klobouk s brýlemi, palmy, sluníčko, slunečník, moře a písek; Halloween: čarodějnický klobouk, netopýři, duch, měsíc, dýně. Ozdoby navržené ve Figmě (soubor https://www.figma.com/design/e1OwN6maqqpUuDi9hIxvIX, originály v projektových souborech `dejinzerat/svatecni-vzhled/v3/logo-<téma>-original.png`); písmena DEJINZERAT, štítek .cz a oblouk jsou u všech témat stejná jako ve vánočním logu (Kos: „samo logo tam dej původní“) – vytažená z vánočního loga (`pismena.py`) a vložená do návrhů (`slozit.py`, obojí ve stejné složce projektových souborů, výsledky `logo-<téma>-puvodni-pismena.png`). Soubory `apps/web/public/img/sezona/logo-<téma>.webp`, výška 168 px, průhledné pozadí, 30–60 kB. V hlavičce je logo vysoké 56 px (telefon 46 px), hlavička zůstává stejně vysoká. Písmena a barvy loga zůstávají jako v originálu. |
 | Barva tlačítek a odkazů | Každé téma má vlastní odstín místo smaragdové (i pro tmavý režim). Bílé písmo na tlačítku má kontrast aspoň jako běžný vzhled. |
 | Linka pod hlavičkou | Tenká (3 px) barevná linka místo spodního okraje hlavičky, na všech stránkách. |
 | Úvod na úvodní stránce | Zůstává bílý (v tmavém režimu tmavý). Přibude jen slabé barevné světlo v rozích, krátké přání s malou ikonkou nad „Co hledáte?“ (prázdné = bez přání) a na počítači dvě drobné 3D ilustrace po stranách. |
-| Motiv vpravo dole v patičce | Tři malé 3D ilustrace na jemném světle, na všech stránkách. Na počítači je posazený výš, aby ho nezakrývalo tlačítko Podpora. |
+| Motiv vpravo dole v patičce | Tři malé 3D ilustrace na jemném světle, na všech stránkách. Na počítači je posazený výš, aby ho nezakrývalo tlačítko Podpora. Jde vypnout u každého tématu zaškrtávátkem „Obrázek dole v rohu“ (výchozí zapnuté). |
 | Animace | Sníh, konfety, srdíčka nebo listí – výchozí jen v úvodu, řídká (10–22 částic). |
 
 **3D ilustrace** (`apps/web/public/img/sezona/<téma>-1..3.webp`, 192 × 192 px, ~8 kB; 1 = ikonka u přání, 2 a 3 = po stranách úvodu, všechny tři v patičce): Microsoft Fluent Emoji, licence MIT
@@ -28,16 +28,16 @@ Vývoj návrhu: kreslené proužky a čepice (Kos 2. 12. 2026: „moc amatérsk�
 
 Co se **nemění**: logo (tvar ani barvy písmen), písmo, velikost textu, velikost tlačítek a dotykových ploch, rozložení stránek.
 
-## Jak to zapnout (Administrace › Vzhled webu)
+## Jak to zapnout (Administrace › Motiv)
 
-1. V administraci klikněte vlevo na **Vzhled webu** (vidí ji role s oprávněním „Texty a informační stránky“).
+1. V administraci klikněte vlevo na **Motiv** (vidí ji role s oprávněním „Texty a informační stránky“).
 2. Nahoře je vidět, co se teď na webu zobrazuje a co je další v kalendáři.
 3. **Kdy se sváteční vzhled zapne**:
    - **Vypnuto** – web vypadá jako vždy (výchozí stav).
    - **Automaticky podle kalendáře** – každé téma se samo zapne a vypne ve svém období.
    - **Ručně jedno téma** – zvolené téma platí, dokud ho nevypnete.
 4. **Kde je animace**: nikde / v úvodu na úvodní stránce (doporučeno) / přes celou obrazovku na celém webu.
-5. U každého tématu: malý náhled, zaškrtávátka „Zapínat automaticky podle kalendáře“ a „Sváteční logo“ (obě výchozí zapnutá), období **Od – Do**
+5. U každého tématu: malý náhled, zaškrtávátka „Zapínat automaticky podle kalendáře“, „Sváteční logo“ a „Obrázek dole v rohu“ (všechna výchozí zapnutá), období **Od – Do**
    (den a měsíc, např. `1. 12.` – `26. 12.`), druh animace a text přání.
 6. Klikněte na **Uložit**. Na webu se změna projeví do 2 minut.
 
@@ -79,7 +79,7 @@ ukáže se to s kratším obdobím (konkrétnější svátek má přednost).
 | `apps/web/src/app/globals.css` | Barvy témat (`:root[data-season='…']`, světlý i tmavý režim: `--brand…`, `--season-line`, `--season-accent`, `--season-glow-a/b`), `.season-line`, `.season-hero`, `.season-greeting`, `.season-art`, `.season-scene` |
 | `apps/web/src/components/season/` | Úvod, ikonka přání a motiv v patičce (`season-hero.tsx`: `HomeHero`, `SeasonIcon`, `SeasonScene`), sváteční loga (`logo-ornament.tsx`: `SEASON_LOGOS`, `SeasonLogo`), animace (`season-effect.tsx`, `particles.ts`), lišta náhledu |
 | `apps/web/src/components/footer.tsx` | Motiv vpravo dole v patičce |
-| `apps/web/src/components/admin/season.tsx`, `app/admin/vzhled/` | Stránka Vzhled webu v administraci |
+| `apps/web/src/components/admin/season.tsx`, `app/admin/motiv/` | Stránka Motiv v administraci |
 
 Nové téma: přidat id do `SEASON_IDS` a záznam do `SEASONS`, barvy do `globals.css`, tři ilustrace
 `public/img/sezona/<id>-1..3.webp` (z https://github.com/microsoft/fluentui-emoji, složka `3D`, zmenšit na 192 px),

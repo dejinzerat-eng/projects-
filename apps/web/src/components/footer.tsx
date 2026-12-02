@@ -40,9 +40,9 @@ export async function Footer() {
   ]);
   return (
     <footer className="mt-20 border-t border-line bg-surface pb-24 md:pb-0">
-      <div className={`container-x relative grid gap-10 pt-12 lg:grid-cols-[1fr_2.4fr] ${season ? 'pb-36 sm:pb-48' : 'pb-12'}`}>
+      <div className={`container-x relative grid gap-10 pt-12 lg:grid-cols-[1fr_2.4fr] ${season?.scene ? 'pb-36 sm:pb-48' : 'pb-12'}`}>
         {/* Sváteční motiv vpravo dole (docs/SVATECNI-VZHLED.md) */}
-        {season && <SeasonScene id={season.id} />}
+        {season?.scene && <SeasonScene id={season.id} />}
         <div>
           <Wordmark className="h-7 w-auto" title="DEJINZERAT.cz" />
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">Jednoduchá a bezpečná inzerce pro celou Českou republiku.</p>

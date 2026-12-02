@@ -21,7 +21,7 @@ const ITEMS: { href: string; label: string; icon: typeof BarChart3; perm: Permis
   { href: '/admin/bannery', label: 'Reklamní bannery', icon: GalleryHorizontal, perm: 'banners.manage' },
   { href: '/admin/stranky', label: 'Texty a stránky', icon: FileText, perm: 'pages.edit' },
   { href: '/admin/seo', label: 'SEO', icon: Globe, perm: 'pages.edit' },
-  { href: '/admin/vzhled', label: 'Vzhled webu', icon: Palette, perm: 'pages.edit' },
+  { href: '/admin/motiv', label: 'Motiv', icon: Palette, perm: 'pages.edit' },
   { href: '/admin/nastaveni', label: 'Nastavení', icon: Settings, perm: 'settings.manage' },
   { href: '/admin/import', label: 'Import ze starého webu', icon: Import, perm: 'settings.manage' },
   { href: '/admin/audit', label: 'Auditní log', icon: History, perm: 'audit.read' },

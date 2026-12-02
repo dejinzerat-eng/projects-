@@ -47,7 +47,7 @@ function ThemeMini({ id, greeting, logo }: { id: SeasonId; greeting: string; log
   );
 }
 
-/** Administrace › Vzhled webu: sváteční témata, ruční zapnutí nebo automaticky podle kalendáře, náhled jen pro sebe. */
+/** Administrace › Motiv: sváteční témata, ruční zapnutí nebo automaticky podle kalendáře, náhled jen pro sebe. */
 export function SeasonEditor({ initial }: { initial: SeasonState }) {
   const act = useAct();
   const [cfg, setCfg] = useState<SeasonConfig>(initial.config);
@@ -66,7 +66,7 @@ export function SeasonEditor({ initial }: { initial: SeasonState }) {
     <form className="space-y-4 pb-24" onSubmit={async (e) => {
       e.preventDefault();
       if (errors.length) return;
-      await act(() => call('/admin/season', 'PUT', { seasonTheme: cfg }), 'Vzhled webu uložen. Na webu se projeví do 2 minut.');
+      await act(() => call('/admin/season', 'PUT', { seasonTheme: cfg }), 'Motiv uložen. Na webu se projeví do 2 minut.');
     }}>
       <section className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
         <div className="flex-1">
@@ -131,6 +131,10 @@ export function SeasonEditor({ initial }: { initial: SeasonState }) {
               <label className="flex items-center gap-3">
                 <input type="checkbox" className="size-5" checked={t.logo} onChange={(e) => setTheme(s.id, { logo: e.target.checked })} />
                 <span className="font-medium">Sváteční logo <span className="font-normal text-muted">(ilustrované logo místo běžného)</span></span>
+              </label>
+              <label className="flex items-center gap-3">
+                <input type="checkbox" className="size-5" checked={t.scene} onChange={(e) => setTheme(s.id, { scene: e.target.checked })} />
+                <span className="font-medium">Obrázek dole v rohu <span className="font-normal text-muted">(vpravo dole v patičce)</span></span>
               </label>
               {s.easter ? (
                 <p className="flex items-start gap-2 text-sm text-muted"><CalendarDays className="mt-0.5 size-4 shrink-0" />Od Květné neděle do Velikonočního pondělí, termín se počítá sám: {year} {czDate(easter[0].from).slice(0, -5)} – {czDate(easter[0].to)}, {year + 1} {czDate(easter[1].from).slice(0, -5)} – {czDate(easter[1].to)}.</p>

@@ -19,8 +19,9 @@ const SeasonThemeSchema = z.object({
   greeting: z.string().trim().max(140, 'Přání může mít nejvýše 140 znaků.'),
   effect: z.enum(SEASON_EFFECTS),
   logo: z.boolean(),
+  scene: z.boolean(),
 });
-/** Sváteční vzhled webu (docs/SVATECNI-VZHLED.md). Upravuje se v Administraci › Vzhled webu. */
+/** Sváteční vzhled webu (docs/SVATECNI-VZHLED.md). Upravuje se v Administraci › Motiv. */
 export const SeasonConfigSchema = z.object({
   mode: z.enum(['off', 'auto', 'manual']),
   manual: z.enum(SEASON_IDS),
@@ -52,7 +53,7 @@ export const SettingsSchema = z.object({
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 export const PUBLIC_SETTING_KEYS = ['supportEmail', 'supportPhone', 'operatorName', 'operatorIco', 'operatorAddress', 'listingDays', 'freeActiveListings', 'homeTitle', 'homeDescription'] as const;
-/** Formulář Systémová nastavení nepřepisuje SEO úvodní stránky (Správa SEO), bannery mezi inzeráty (Reklamní bannery) ani sváteční vzhled (Vzhled webu). */
+/** Formulář Systémová nastavení nepřepisuje SEO úvodní stránky (Správa SEO), bannery mezi inzeráty (Reklamní bannery) ani sváteční vzhled (Motiv). */
 export const SystemSettingsDto = SettingsSchema.omit({ homeTitle: true, homeDescription: true, feedBannerEvery: true, seasonTheme: true }).partial();
 export const SeasonThemeDto = SettingsSchema.pick({ seasonTheme: true });
 export const FeedBannerDto = SettingsSchema.pick({ feedBannerEvery: true });
