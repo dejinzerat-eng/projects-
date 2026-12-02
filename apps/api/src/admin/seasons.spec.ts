@@ -32,9 +32,11 @@ describe('sváteční vzhled – kalendář', () => {
 });
 
 describe('sváteční vzhled – které téma se ukáže', () => {
-  it('výchozí stav je vypnuto (běžný vzhled)', () => {
-    assert.equal(activeSeason(undefined, at('2026-12-24T12:00:00Z')), null);
-    assert.equal(activeSeason(defaultSeasonConfig(), at('2026-12-24T12:00:00Z')), null);
+  it('výchozí stav je automaticky podle kalendáře, vypnuto = běžný vzhled', () => {
+    assert.equal(activeSeason({ ...defaultSeasonConfig(), mode: 'off' }, at('2026-12-24T12:00:00Z')), null);
+    // výchozí = automaticky podle kalendáře (i bez uloženého nastavení)
+    assert.equal(activeSeason(undefined, at('2026-12-24T12:00:00Z'))?.id, 'vanoce');
+    assert.equal(activeSeason(defaultSeasonConfig(), at('2026-07-15T12:00:00Z'))?.id, 'leto');
   });
   it('automaticky podle data', () => {
     const c = auto();

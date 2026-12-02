@@ -64,7 +64,7 @@ export interface SeasonConfig {
 
 export function defaultSeasonConfig(): SeasonConfig {
   return {
-    mode: 'off',
+    mode: 'auto', // Kos 2. 12. 2026: „Automaticky“ – po nasazení se témata zapínají podle kalendáře
     manual: 'vanoce',
     effects: 'home',
     themes: Object.fromEntries(SEASONS.map((s) => [s.id, { auto: true, from: s.from, to: s.to, greeting: s.greeting, effect: s.effect, logo: true, scene: true }])) as Record<SeasonId, SeasonThemeSettings>,

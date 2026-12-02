@@ -33,8 +33,8 @@ Co se **nemění**: logo (tvar ani barvy písmen), písmo, velikost textu, velik
 1. V administraci klikněte vlevo na **Motiv** (vidí ji role s oprávněním „Texty a informační stránky“).
 2. Nahoře je vidět, co se teď na webu zobrazuje a co je další v kalendáři.
 3. **Kdy se sváteční vzhled zapne**:
-   - **Vypnuto** – web vypadá jako vždy (výchozí stav).
-   - **Automaticky podle kalendáře** – každé téma se samo zapne a vypne ve svém období.
+   - **Vypnuto** – web vypadá jako vždy.
+   - **Automaticky podle kalendáře** – každé téma se samo zapne a vypne ve svém období (výchozí stav, Kos 2. 12. 2026).
    - **Ručně jedno téma** – zvolené téma platí, dokud ho nevypnete.
 4. **Kde je animace**: nikde / v úvodu na úvodní stránce (doporučeno) / přes celou obrazovku na celém webu.
 5. U každého tématu: malý náhled, zaškrtávátka „Zapínat automaticky podle kalendáře“, „Sváteční logo“ a „Obrázek dole v rohu“ (všechna výchozí zapnutá), období **Od – Do**
