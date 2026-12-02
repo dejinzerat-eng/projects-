@@ -95,6 +95,10 @@ describe('dotaz na podporu', () => {
     assert.equal(FaqDto.safeParse({ ...base, linkUrl: '//evil.example', linkLabel: 'x' }).success, false);
     assert.equal(FaqDto.safeParse({ ...base, linkUrl: '/\\evil.example', linkLabel: 'x' }).success, false);
     assert.equal(FaqDto.safeParse({ ...base, linkUrl: '/cenik' }).success, false, 'odkaz bez textu');
+    const two = FaqDto.parse({ ...base, linkUrl: '/pridat-autobazar', linkLabel: 'Autobazar', link2Url: '/pridat-realitni-kancelar', link2Label: 'Realitní kancelář' });
+    assert.equal(two.link2Url, '/pridat-realitni-kancelar');
+    assert.equal(FaqDto.safeParse({ ...base, link2Url: 'javascript:alert(1)', link2Label: 'x' }).success, false, 'druhý odkaz stejně bezpečný');
+    assert.equal(FaqDto.safeParse({ ...base, link2Url: '/cenik' }).success, false, 'druhý odkaz bez textu');
     assert.equal(FaqDto.parse({ ...base, action: 'RESET_PASSWORD' }).action, 'RESET_PASSWORD');
     assert.equal(FaqDto.safeParse({ ...base, action: 'DELETE_ACCOUNT' }).success, false);
   });

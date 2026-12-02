@@ -20,7 +20,7 @@ import {
 
 const log = new Logger('Support');
 const notifyTo = () => (config.supportNotifyEmail ?? operatorFromEnv().email).split(',').map((s) => s.trim()).filter((s) => s.includes('@'));
-const FAQ_PUBLIC = { id: true, question: true, answer: true, keywords: true, linkLabel: true, linkUrl: true, action: true } as const;
+const FAQ_PUBLIC = { id: true, question: true, answer: true, keywords: true, linkLabel: true, linkUrl: true, link2Label: true, link2Url: true, action: true } as const;
 const STATUSES = ['OPEN', 'ANSWERED', 'CLOSED'] as const;
 
 type Ticket = Prisma.SupportTicketGetPayload<{ include: { messages: true } }>;

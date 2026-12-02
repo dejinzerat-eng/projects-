@@ -55,6 +55,8 @@ export const FaqDto = z.object({
   keywords: z.string().trim().max(500).default(''),
   linkLabel: z.string().trim().max(60).optional().transform((v) => v || null),
   linkUrl: faqLink,
+  link2Label: z.string().trim().max(60).optional().transform((v) => v || null),
+  link2Url: faqLink,
   /** Akce jen z pevného seznamu – nic jiného pomocník neumí */
   action: z.string().nullable().optional().transform((v, ctx) => {
     if (!v) return null;
@@ -65,6 +67,7 @@ export const FaqDto = z.object({
   active: z.boolean().default(true),
 }).superRefine((d, ctx) => {
   if (d.linkUrl && !d.linkLabel) ctx.addIssue({ code: 'custom', path: ['linkLabel'], message: 'Doplňte text odkazu (např. „Ceník“).' });
+  if (d.link2Url && !d.link2Label) ctx.addIssue({ code: 'custom', path: ['link2Label'], message: 'Doplňte text druhého odkazu.' });
 });
 export type FaqInput = z.infer<typeof FaqDto>;
 export const FaqOrderDto = z.object({ ids: z.array(z.string().max(40)).max(200) });
