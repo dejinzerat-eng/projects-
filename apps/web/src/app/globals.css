@@ -191,3 +191,39 @@ button[data-busy]:not(.btn):has(> svg) > svg { display: none; }
 .support-fab { bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
 @media (min-width: 768px) { .support-fab { bottom: 1.5rem; } }
 body:has(.bottom-bar) .support-fab { display: none; }
+
+/* ===== Sváteční vzhled webu (docs/SVATECNI-VZHLED.md) =====
+   <html data-season="…"> nastavuje layout podle Administrace › Motiv. Jen jemné detaily (Kos 2. 12. 2026): tenká barevná
+   linka pod hlavičkou, slabé barevné světlo v rozích úvodního pásu, malé přání s ilustrací a na počítači dvě drobné 3D ilustrace.
+   Na přání Kose navíc: sváteční odstín tlačítek a odkazů, ozdoba u loga a malý motiv vpravo dole v patičce.
+   Písmena loga, písmo, velikosti textu a tlačítek i bílé pozadí zůstávají stejné. [data-season-preview] = náhledy v administraci. */
+:root[data-season] { --logo-b: #0e9f6e; }
+:root[data-theme='dark'][data-season] { --logo-b: #2fbf8a; }
+.season-line { position: absolute; inset-inline: 0; bottom: -1px; height: 3px; pointer-events: none; background: var(--season-line); }
+.season-hero { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(520px 220px at 0% 100%, var(--season-glow-a), transparent 72%), radial-gradient(520px 220px at 100% 0%, var(--season-glow-b), transparent 72%), var(--surface); }
+.season-greeting { color: var(--season-accent); }
+.season-icon { filter: drop-shadow(0 2px 3px rgb(0 0 0 / .15)); }
+.season-art { position: absolute; z-index: -1; pointer-events: none; filter: drop-shadow(0 6px 10px rgb(0 0 0 / .16)); animation: season-float 8s ease-in-out infinite; }
+.season-art:nth-of-type(2) { animation-delay: -4s; }
+@keyframes season-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@media (prefers-reduced-motion: reduce) { .season-art { animation: none; } }
+
+:root[data-season='vanoce'], [data-season-preview='vanoce'] { --brand: #14804f; --brand-hover: #0f6d43; --brand-ink: #0b5d3b; --brand-soft: #e4f3ea; --season-line: linear-gradient(90deg,#b3122e,#e0b14a 50%,#14804f); --season-accent: #a51d2d; --season-glow-a: rgb(20 128 79 / .10); --season-glow-b: rgb(224 177 74 / .16); }
+:root[data-season='silvestr'], [data-season-preview='silvestr'] { --brand: #1e3a5f; --brand-hover: #162c49; --brand-ink: #1e3a5f; --brand-soft: #e7edf5; --season-line: linear-gradient(90deg,#8a6d1d,#f2d16b 50%,#8a6d1d); --season-accent: #7a5c0f; --season-glow-a: rgb(30 58 95 / .08); --season-glow-b: rgb(224 161 0 / .16); }
+:root[data-season='valentyn'], [data-season-preview='valentyn'] { --brand: #c2255c; --brand-hover: #a61e4d; --brand-ink: #a61e4d; --brand-soft: #fde8ef; --season-line: linear-gradient(90deg,#f783ac,#c2255c 50%,#f783ac); --season-accent: #c2255c; --season-glow-a: rgb(247 131 172 / .16); --season-glow-b: rgb(194 37 92 / .08); }
+:root[data-season='velikonoce'], [data-season-preview='velikonoce'] { --brand: #4a8a12; --brand-hover: #3f7710; --brand-ink: #3a6b0e; --brand-soft: #eef7e0; --season-line: linear-gradient(90deg,#9bd36b,#f2c230 50%,#f7a8c4); --season-accent: #3f7710; --season-glow-a: rgb(155 211 107 / .18); --season-glow-b: rgb(242 194 48 / .16); }
+:root[data-season='leto'], [data-season-preview='leto'] { --brand: #0b7f90; --brand-hover: #096b79; --brand-ink: #08606d; --brand-soft: #e0f4f6; --season-line: linear-gradient(90deg,#15aabf,#fcc419 50%,#15aabf); --season-accent: #0b7285; --season-glow-a: rgb(21 170 191 / .12); --season-glow-b: rgb(252 196 25 / .20); }
+:root[data-season='halloween'], [data-season-preview='halloween'] { --brand: #d9480f; --brand-hover: #c03d0b; --brand-ink: #a8380c; --brand-soft: #fff0e6; --season-line: linear-gradient(90deg,#5f3dc4,#f76707 50%,#5f3dc4); --season-accent: #c2410c; --season-glow-a: rgb(95 61 196 / .08); --season-glow-b: rgb(247 103 7 / .14); }
+/* Tmavý režim: světlejší přání a o něco výraznější světlo na tmavém pozadí */
+:root[data-theme='dark'][data-season='vanoce'], :root[data-theme='dark'] [data-season-preview='vanoce'] { --brand: #34b27a; --brand-hover: #48c08a; --brand-ink: #7fd9ae; --brand-soft: #133325; --season-accent: #ff8a8a; --season-glow-a: rgb(52 178 122 / .16); --season-glow-b: rgb(224 177 74 / .14); }
+:root[data-theme='dark'][data-season='silvestr'], :root[data-theme='dark'] [data-season-preview='silvestr'] { --brand: #5b8fd6; --brand-hover: #74a2e0; --brand-ink: #a9c6f0; --brand-soft: #1a2a40; --season-accent: #f2d16b; --season-glow-a: rgb(91 143 214 / .16); --season-glow-b: rgb(242 209 107 / .14); }
+:root[data-theme='dark'][data-season='valentyn'], :root[data-theme='dark'] [data-season-preview='valentyn'] { --brand: #e64980; --brand-hover: #f06595; --brand-ink: #faa2c1; --brand-soft: #3b1726; --season-accent: #faa2c1; --season-glow-a: rgb(230 73 128 / .18); --season-glow-b: rgb(247 131 172 / .12); }
+:root[data-theme='dark'][data-season='velikonoce'], :root[data-theme='dark'] [data-season-preview='velikonoce'] { --brand: #74b816; --brand-hover: #82c91e; --brand-ink: #b2e06b; --brand-soft: #26351a; --season-accent: #b2e06b; --season-glow-a: rgb(130 201 30 / .16); --season-glow-b: rgb(242 194 48 / .12); }
+:root[data-theme='dark'][data-season='leto'], :root[data-theme='dark'] [data-season-preview='leto'] { --brand: #1ba7bb; --brand-hover: #33b8ca; --brand-ink: #7fd6e2; --brand-soft: #10313a; --season-accent: #66d9e8; --season-glow-a: rgb(27 167 187 / .18); --season-glow-b: rgb(252 196 25 / .14); }
+:root[data-theme='dark'][data-season='halloween'], :root[data-theme='dark'] [data-season-preview='halloween'] { --brand: #f76707; --brand-hover: #fd7e14; --brand-ink: #ffa94d; --brand-soft: #3a2414; --season-accent: #ffa94d; --season-glow-a: rgb(132 94 247 / .18); --season-glow-b: rgb(247 103 7 / .16); }
+/* Motiv vpravo dole v patičce: tři ilustrace na jemném světle, za textem (nejde na ně kliknout) */
+.season-scene { position: absolute; right: 0; bottom: 0; width: 230px; height: 150px; pointer-events: none; z-index: 0; background: radial-gradient(closest-side, var(--season-glow-b), transparent); }
+@media (min-width: 640px) { .season-scene { bottom: 3rem; } } /* nad plovoucím tlačítkem Podpora */
+.season-scene img { position: absolute; filter: drop-shadow(0 6px 10px rgb(0 0 0 / .16)); }
+/* Ozdoba u loga (výchozí zapnutá, jde vypnout u každého tématu) */
+.season-ornament { pointer-events: none; }

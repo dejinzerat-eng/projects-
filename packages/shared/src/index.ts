@@ -14,3 +14,4 @@ export * from './banner-rotation';
 export * from './partners';
 export * from './feed-banners';
 export * from './support';
+export * from './seasons';

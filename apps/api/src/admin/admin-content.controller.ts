@@ -10,7 +10,8 @@ import { SearchService } from '../search/search.service';
 import { saveRedirects } from '../seo/seo.controller';
 import { categoryRedirects } from '../seo/seo.logic';
 import { audit, diff } from './audit';
-import { SettingsService, SystemSettingsDto } from './settings.service';
+import { activeSeason, upcomingSeasons } from '@dej/shared';
+import { SeasonThemeDto, SettingsService, SystemSettingsDto } from './settings.service';
 
 const slug = z.string().trim().min(2, 'Adresa musí mít alespoň 2 znaky.').max(60).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Adresa smí obsahovat jen malá písmena bez diakritiky, číslice a pomlčky.');
 const FilterDef = z.object({
@@ -217,6 +218,25 @@ export class AdminContentController {
     if (Object.keys(changed).length) await audit(this.prisma, u, 'settings.update', 'settings', 'system', { changes: changed });
     return settings;
   }
+
+  // ——— Sváteční vzhled webu (docs/SVATECNI-VZHLED.md) ———
+
+  @Can('pages.edit')
+  @Get('season')
+  async getSeason() { return this.seasonState(await this.settings.get('seasonTheme')); }
+
+  @Can('pages.edit')
+  @Put('season')
+  async saveSeason(@CurrentUser() u: AuthUser, @Body(new ZodPipe(SeasonThemeDto)) dto: z.infer<typeof SeasonThemeDto>) {
+    const { changed, settings } = await this.settings.update(dto);
+    if (Object.keys(changed).length) await audit(this.prisma, u, 'season.update', 'setting', 'seasonTheme', { mode: settings.seasonTheme.mode, manual: settings.seasonTheme.manual, effects: settings.seasonTheme.effects });
+    return this.seasonState(settings.seasonTheme);
+  }
+
+  /** Nastavení + co se právě zobrazuje + nejbližší termíny (pro přehled v administraci). */
+  private seasonState(config: z.infer<typeof SeasonThemeDto>['seasonTheme']) {
+    return { config, active: activeSeason(config), upcoming: upcomingSeasons(config) };
+  }
 }
 
 /** Veřejná nastavení (kontakt na podporu, identifikace provozovatele) pro patičku a právní stránky. */
@@ -225,4 +245,8 @@ export class PublicSettingsController {
   constructor(private settings: SettingsService) {}
   @Get('public')
   publicSettings() { return this.settings.publicSettings(); }
+
+  /** Sváteční vzhled webu – web si podle data sám vybere téma (activeSeason v @dej/shared). */
+  @Get('season')
+  async season() { return this.settings.get('seasonTheme'); }
 }

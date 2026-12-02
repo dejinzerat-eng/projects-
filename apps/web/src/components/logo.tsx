@@ -1,8 +1,12 @@
 import Link from 'next/link';
+import type { SeasonId } from '@dej/shared';
 import { LOGO_PATH_A, LOGO_PATH_B, LOGO_PATH_D, LOGO_VIEWBOX } from './logo-paths';
+import { SeasonLogo } from './season/logo-ornament';
 
 /** Celé logo „DEJINZERAT.CZ“ (původní tvar z www.dejinzerat.cz). Barvy bere z tokenů --logo-a / --logo-b, takže funguje ve světlém i tmavém režimu. */
-export function Wordmark({ className = 'h-7 w-auto', title }: { className?: string; title?: string }) {
+/** `season` = místo běžného loga ilustrované sváteční logo (SeasonLogo, docs/SVATECNI-VZHLED.md). */
+export function Wordmark({ className = 'h-7 w-auto', title, season }: { className?: string; title?: string; season?: SeasonId | null }) {
+  if (season) return <SeasonLogo season={season} className={className} title={title} />;
   return (
     <svg viewBox={LOGO_VIEWBOX} className={className} role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
       <path fill="var(--logo-a)" d={LOGO_PATH_A} />
@@ -21,10 +25,10 @@ export function LogoMark({ className = 'size-8' }: { className?: string }) {
   );
 }
 
-export function Logo() {
+export function Logo({ season }: { season?: SeasonId | null }) {
   return (
     <Link href="/" className="flex shrink-0 items-center" aria-label="DEJINZERAT.cz – úvodní stránka">
-      <Wordmark className="h-[22px] w-auto sm:h-7" />
+      <Wordmark className={season ? 'h-[46px] w-auto sm:h-14' : 'h-[22px] w-auto sm:h-7'} season={season} />
     </Link>
   );
 }

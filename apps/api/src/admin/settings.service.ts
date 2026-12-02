@@ -4,12 +4,30 @@ import { z } from 'zod';
 import { config } from '../common/config';
 import { PrismaService } from '../common/prisma.service';
 import { RedisService } from '../common/redis.service';
-import { DEFAULT_FEED_BANNER_EVERY, FEED_BANNER_CHOICES } from '@dej/shared';
+import { DEFAULT_FEED_BANNER_EVERY, defaultSeasonConfig, FEED_BANNER_CHOICES, isMonthDay, normalizeSeasonConfig, SEASON_EFFECT_SCOPES, SEASON_EFFECTS, SEASON_IDS } from '@dej/shared';
 import { DEFAULT_EUR_RATE } from '../listings/price';
 
 const num = (v: string | undefined, d: number) => (v !== undefined && v !== '' && Number.isFinite(Number(v)) ? Number(v) : d);
 /** Kurz eura z prostředí – celé Kč v rozsahu nastavení (1–1000), jinak výchozí. */
 const eurRateFromEnv = (v: string | undefined) => { const r = Math.round(num(v, DEFAULT_EUR_RATE)); return r >= 1 && r <= 1000 ? r : DEFAULT_EUR_RATE; };
+
+const monthDay = z.string().refine(isMonthDay, 'Datum zadejte jako den a měsíc (např. 24. 12.).');
+const SeasonThemeSchema = z.object({
+  auto: z.boolean(),
+  from: z.union([monthDay, z.literal('')]),
+  to: z.union([monthDay, z.literal('')]),
+  greeting: z.string().trim().max(140, 'Přání může mít nejvýše 140 znaků.'),
+  effect: z.enum(SEASON_EFFECTS),
+  logo: z.boolean(),
+  scene: z.boolean(),
+});
+/** Sváteční vzhled webu (docs/SVATECNI-VZHLED.md). Upravuje se v Administraci › Motiv. */
+export const SeasonConfigSchema = z.object({
+  mode: z.enum(['off', 'auto', 'manual']),
+  manual: z.enum(SEASON_IDS),
+  effects: z.enum(SEASON_EFFECT_SCOPES),
+  themes: z.object(Object.fromEntries(SEASON_IDS.map((id) => [id, SeasonThemeSchema])) as Record<(typeof SEASON_IDS)[number], typeof SeasonThemeSchema>),
+});
 
 /** Schéma všech nastavení. Výchozí hodnoty pocházejí z proměnných prostředí (záloha, když v DB nic není). */
 export const SettingsSchema = z.object({
@@ -30,11 +48,14 @@ export const SettingsSchema = z.object({
   homeDescription: z.string().trim().max(300, 'Popis může mít nejvýše 300 znaků.'),
   /** Reklamní banner mezi inzeráty za každým N-tým inzerátem (0 = vypnuto). Upravuje se v Reklamních bannerech. */
   feedBannerEvery: z.number().int().refine((v) => (FEED_BANNER_CHOICES as readonly number[]).includes(v), `Vyberte z nabídky (${FEED_BANNER_CHOICES.join(', ')}).`),
+  /** Sváteční vzhled webu. Upravuje se ve Vzhledu webu. */
+  seasonTheme: SeasonConfigSchema,
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 export const PUBLIC_SETTING_KEYS = ['supportEmail', 'supportPhone', 'operatorName', 'operatorIco', 'operatorAddress', 'listingDays', 'freeActiveListings', 'homeTitle', 'homeDescription'] as const;
-/** Formulář Systémová nastavení nepřepisuje SEO úvodní stránky (Správa SEO) ani bannery mezi inzeráty (Reklamní bannery). */
-export const SystemSettingsDto = SettingsSchema.omit({ homeTitle: true, homeDescription: true, feedBannerEvery: true }).partial();
+/** Formulář Systémová nastavení nepřepisuje SEO úvodní stránky (Správa SEO), bannery mezi inzeráty (Reklamní bannery) ani sváteční vzhled (Motiv). */
+export const SystemSettingsDto = SettingsSchema.omit({ homeTitle: true, homeDescription: true, feedBannerEvery: true, seasonTheme: true }).partial();
+export const SeasonThemeDto = SettingsSchema.pick({ seasonTheme: true });
 export const FeedBannerDto = SettingsSchema.pick({ feedBannerEvery: true });
 export const HomeSeoDto = SettingsSchema.pick({ homeTitle: true, homeDescription: true });
 
@@ -54,6 +75,7 @@ export function envDefaults(env: NodeJS.ProcessEnv = process.env): Settings {
     homeTitle: '',
     homeDescription: '',
     feedBannerEvery: DEFAULT_FEED_BANNER_EVERY,
+    seasonTheme: defaultSeasonConfig(),
   };
 }
 
@@ -61,6 +83,8 @@ export function envDefaults(env: NodeJS.ProcessEnv = process.env): Settings {
 export function mergeSettings(defaults: Settings, rows: { key: string; value: unknown }[]): Settings {
   const out: Record<string, unknown> = { ...defaults };
   for (const r of rows) {
+    // Sváteční vzhled: neúplné nebo starší uložené nastavení se doplní výchozími hodnotami (nové téma nesmaže ostatní)
+    if (r.key === 'seasonTheme') { out[r.key] = normalizeSeasonConfig(r.value); continue; }
     const field = SettingsSchema.shape[r.key as keyof Settings];
     if (field && field.safeParse(r.value).success) out[r.key] = r.value;
   }
@@ -97,7 +121,8 @@ export class SettingsService {
   /** Uloží změněné klíče; vrátí původní a nové hodnoty pro auditní log. */
   async update(patch: Partial<Settings>) {
     const before = await this.all();
-    const changed = (Object.keys(patch) as (keyof Settings)[]).filter((k) => patch[k] !== undefined && patch[k] !== before[k]);
+    const same = (a: unknown, b: unknown) => a === b || (typeof a === 'object' && a !== null && JSON.stringify(a) === JSON.stringify(b));
+    const changed = (Object.keys(patch) as (keyof Settings)[]).filter((k) => patch[k] !== undefined && !same(patch[k], before[k]));
     await this.prisma.$transaction(changed.map((key) => this.prisma.setting.upsert({ where: { key }, create: { key, value: patch[key] as Prisma.InputJsonValue }, update: { value: patch[key] as Prisma.InputJsonValue } })));
     await this.redis.del(CACHE_KEY).catch(() => undefined);
     // Nový kurz eura: přepočítat cenu v Kč u všech inzerátů v EUR (řazení a filtr ceny)

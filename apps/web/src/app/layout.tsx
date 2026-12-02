@@ -10,6 +10,10 @@ import { SupportButton } from '@/components/support/support-button';
 import { TermsBanner } from '@/components/terms-banner';
 import { ToastProvider } from '@/components/toast';
 import { getMe } from '@/lib/api';
+import { getSeason, getSeasonPreview } from '@/lib/season';
+import { SeasonEffect } from '@/components/season/season-effect';
+import { SeasonPreviewBar } from '@/components/season/preview-bar';
+import { seasonDef } from '@dej/shared';
 import { HOME_TITLE, SITE, SITE_DESCRIPTION, SITE_NAME, social } from '@/lib/seo';
 import './globals.css';
 
@@ -27,20 +31,23 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#f6f7f8' };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const me = await getMe();
+  const [me, season, preview] = await Promise.all([getMe(), getSeason(), getSeasonPreview()]);
   return (
-    <html lang="cs" className={body.variable} suppressHydrationWarning>
+    // data-season = sváteční vzhled (docs/SVATECNI-VZHLED.md); bez tématu atribut chybí a web vypadá jako vždy
+    <html lang="cs" className={body.variable} data-season={season?.id} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('dej_theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}" }} /></head>
       <body className="min-h-dvh font-sans antialiased">
         <ToastProvider>
           <a href="#obsah" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-ink focus:px-3 focus:py-2 focus:text-paper">Přeskočit na obsah</a>
-          <Header me={me} />
+          <Header me={me} season={season} />
           {me?.termsOutdated && <TermsBanner />}
           <main id="obsah">{children}</main>
           <Footer />
           <CookieBar />
           <PressFeedback />
           <BackTracker />
+          {season?.effects === 'all' && <SeasonEffect effect={season.effect} scope="all" />}
+          {preview && <SeasonPreviewBar label={preview === 'zadny' ? 'Běžný (bez svátku)' : seasonDef(preview)!.label} />}
           <SupportButton me={me ? { email: me.email, name: me.name, verified: !!me.emailVerifiedAt } : null} />
           <MobileNav unread={me ? { messages: me.unreadMessages, notifications: me.unreadNotifications } : undefined} loggedIn={!!me} />
         </ToastProvider>

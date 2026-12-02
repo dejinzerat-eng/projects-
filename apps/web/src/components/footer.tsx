@@ -8,6 +8,8 @@ import { CookieSettingsLink } from './cookie-bar';
 import { OpenSupportButton } from './support/open-support-button';
 import { Wordmark } from './logo';
 import { ThemeToggle } from './theme-toggle';
+import { SeasonScene } from './season/season-hero';
+import { getSeason } from '@/lib/season';
 
 const CITIES = ['Praha', 'Brno', 'Ostrava', 'Plzeň', 'Liberec', 'Olomouc', 'České Budějovice', 'Hradec Králové'];
 const LEGAL = [
@@ -31,13 +33,16 @@ function Col({ title, links }: { title: string; links: [string, string][] }) {
 }
 
 export async function Footer() {
-  const [cats, op] = await Promise.all([
+  const [cats, op, season] = await Promise.all([
     api<Category[]>('/categories', { revalidate: 300, auth: false }).catch(() => CATEGORIES.map((c) => ({ slug: c.slug, name: c.name }))),
     getOperator(),
+    getSeason(),
   ]);
   return (
     <footer className="mt-20 border-t border-line bg-surface pb-24 md:pb-0">
-      <div className="container-x grid gap-10 py-12 lg:grid-cols-[1fr_2.4fr]">
+      <div className={`container-x relative grid gap-10 pt-12 lg:grid-cols-[1fr_2.4fr] ${season?.scene ? 'pb-36 sm:pb-48' : 'pb-12'}`}>
+        {/* Sváteční motiv vpravo dole (docs/SVATECNI-VZHLED.md) */}
+        {season?.scene && <SeasonScene id={season.id} />}
         <div>
           <Wordmark className="h-7 w-auto" title="DEJINZERAT.cz" />
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">Jednoduchá a bezpečná inzerce pro celou Českou republiku.</p>
