@@ -19,19 +19,72 @@ function Heart({ x, y, s, fill, rotate = 0 }: { x: number; y: number; s: number;
   );
 }
 
+
+/** Sněhová čepička na horní hraně písmene (x0–x1, horní hrana y) s jedním stékajícím rampouškem. */
+function snowCap(x0: number, x1: number, y: number, drip = 0.5): string {
+  const w = x1 - x0, n = Math.max(2, Math.round(w / 5));
+  let d = `M${x0 - .5} ${y + .9}C${x0 - .9} ${y - 1} ${x0 + .4} ${y - 2.2} ${x0 + 1.8} ${y - 2}`;
+  for (let i = 1; i <= n; i++) {
+    const xa = x0 + 1.8 + ((w - 3.6) * i) / n, xm = x0 + 1.8 + ((w - 3.6) * (i - .5)) / n;
+    d += `Q${xm.toFixed(2)} ${(y - 3.4 + (i % 2) * .7).toFixed(2)} ${xa.toFixed(2)} ${y - 2}`;
+  }
+  const xd = x0 + w * drip;
+  d += `C${x1 + .4} ${y - 2.2} ${x1 + .9} ${y - 1} ${x1 + .5} ${y + .9}`;
+  d += `Q${((x1 + xd) / 2).toFixed(2)} ${y + 1.6} ${(xd + 1.2).toFixed(2)} ${y + 1.1}C${(xd + 1.2).toFixed(2)} ${y + 3.9} ${(xd - 1.2).toFixed(2)} ${y + 3.9} ${(xd - 1.2).toFixed(2)} ${y + 1.1}`;
+  d += `Q${((x0 + xd) / 2).toFixed(2)} ${y + 1.7} ${x0 - .5} ${y + .9}Z`;
+  return d;
+}
+/** Horní hrany písmen E J I N N Z E R A T a štítku .CZ (souřadnice loga) – na nich leží sníh. */
+const SNOW: [number, number, number, number?][] = [
+  [32.2, 52.6, 14.4, .3], [65.4, 74.3, 12.6, .6], [80.4, 87.8, 12.6], [92.8, 101.2, 14], [108.6, 116.7, 13.1, .4],
+  [120.5, 141.8, 11.9, .7], [147.6, 167.9, 14.1, .35], [173.1, 195.6, 14, .55], [207.9, 219.1, 12.7], [227.4, 254.6, 13.9, .3], [259.8, 313.6, 13.9, .62],
+];
+const SNOW_PATH = SNOW.map(([a, b, y, k]) => snowCap(a, b, y, k)).join('');
+const LIGHTS = ['#e03131', '#f2c230', '#1c7ed6', '#2f9e44', '#e8590c'];
+
 export function LogoOrnament({ season }: { season: SeasonId }) {
   switch (season) {
-    case 'vanoce':
-      // Mikulášská čepice (stejná jako ve vánočním logu z 2. 12. 2026)
+    case 'vanoce': {
+      // Vánoční logo (Kos 2. 12. 2026: „logo více ozdobit vánoční“): Mikulášská čepice na „D“, sníh na písmenech,
+      // cesmína na štítku .CZ, řetěz barevných světýlek pod logem a dvě vločky. Tvary písmen se nemění.
+      // Řetěz světýlek: drát se mezi úchyty prověšuje, žárovka visí v nejnižším bodě každého oblouku
+      const hooks = Array.from({ length: 17 }, (_, i) => 30 + i * 14);
+      const wire = 'M' + hooks.map((x, i) => (i ? `Q${x - 7} 55.6 ${x} 52` : `${x} 52`)).join('');
+      const bulbs = hooks.slice(1).map((x) => x - 7);
       return (
-        <g className="season-ornament" transform={`${ON_D} translate(63 0) scale(-1 1)`}>
-          <g transform="translate(0 3.2) rotate(-3 31 20)">
-            <path d="M19.5 20 C20 12 24 6.5 31 5.2 C37 4.2 42.5 6 46.5 10.5 C48.6 12.9 49.6 15.6 50.4 18 C47.6 15 44.6 13.6 42 13.8 C43.4 16 44 18 44 20 Z" fill="#C8102E" />
-            <rect x="17.5" y="18.2" width="29" height="6.2" rx="3.1" fill="#fff" stroke="#d6d6d6" strokeWidth=".5" />
-            <circle cx="50.6" cy="18.8" r="3.6" fill="#fff" stroke="#d6d6d6" strokeWidth=".5" />
+        <g className="season-ornament">
+          <path d={SNOW_PATH} fill="#fff" stroke="#c5d3df" strokeWidth=".45" strokeLinejoin="round" />
+          <path d={wire} fill="none" stroke="#3b4a3f" strokeWidth=".55" opacity=".7" />
+          {bulbs.map((x, i) => (
+            <g key={x} transform={`translate(${x} 53.6) rotate(${i % 2 ? 10 : -10})`}>
+              <rect x="-.9" y="0" width="1.8" height="1.3" rx=".3" fill="#5c6b61" />
+              <ellipse cx="0" cy="3" rx="1.5" ry="2.2" fill={LIGHTS[i % LIGHTS.length]} />
+              <ellipse cx="-.45" cy="2.4" rx=".4" ry=".7" fill="#fff" opacity=".55" />
+            </g>
+          ))}
+          {/* Cesmína na rohu štítku .CZ */}
+          <g transform="translate(305 12.6) rotate(-12) scale(1.4)">
+            <path d="M0 0C-2.2-1.4-4.6-1.2-6.6.2C-5.9.7-5.7 1.5-6.1 2.2C-4.6 1.8-3.3 2.3-2.7 3.4C-2 2.6-.9 2.5 0 0Z" fill="#2b8a3e" />
+            <path d="M0 0C1.3-2.3 3.4-3.4 5.8-3.3C5.5-2.6 5.8-1.8 6.4-1.4C4.9-.6 4.3.7 4.5 2C3.5 1.5 2.2 1.6 0 0Z" fill="#37b24d" />
+            <circle cx="-.6" cy=".9" r="1.5" fill="#e03131" /><circle cx="1.4" cy="1.3" r="1.3" fill="#c92a2a" /><circle cx=".3" cy="-.9" r="1.2" fill="#f03e3e" />
+            <circle cx="-1" cy=".4" r=".4" fill="#fff" opacity=".6" />
+          </g>
+          <g stroke="#8fb8d8" strokeWidth=".55" strokeLinecap="round">
+            {[[126, 5.2, 2.2], [214, 6, 1.8], [96, 6.6, 1.5]].map(([x, y, r]) => (
+              <g key={x} transform={`translate(${x} ${y})`}>{[0, 60, 120].map((a) => <path key={a} d={`M0 ${-r}V${r}`} transform={`rotate(${a})`} />)}</g>
+            ))}
+          </g>
+          {/* Mikulášská čepice na „D“ (stejná jako ve vánočním logu z 2. 12. 2026) */}
+          <g transform={`${ON_D} translate(63 0) scale(-1 1)`}>
+            <g transform="translate(0 3.2) rotate(-3 31 20)">
+              <path d="M19.5 20 C20 12 24 6.5 31 5.2 C37 4.2 42.5 6 46.5 10.5 C48.6 12.9 49.6 15.6 50.4 18 C47.6 15 44.6 13.6 42 13.8 C43.4 16 44 18 44 20 Z" fill="#C8102E" />
+              <rect x="17.5" y="18.2" width="29" height="6.2" rx="3.1" fill="#fff" stroke="#d6d6d6" strokeWidth=".5" />
+              <circle cx="50.6" cy="18.8" r="3.6" fill="#fff" stroke="#d6d6d6" strokeWidth=".5" />
+            </g>
           </g>
         </g>
       );
+    }
     case 'halloween':
       // Čarodějnický klobouk s oranžovou páskou + netopýr nad „.CZ“
       return (

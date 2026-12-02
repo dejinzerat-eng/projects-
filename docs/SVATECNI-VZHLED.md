@@ -7,7 +7,7 @@ Vývoj návrhu: kreslené proužky a čepice (Kos 2. 12. 2026: „moc amatérsk�
 
 | Co se mění | Jak |
 |---|---|
-| Ozdoba u loga (výchozí zapnutá, jde vypnout u každého tématu) | Mikulášská čepice, párty čepička, srdíčka, zaječí uši, slaměný klobouk, čarodějnický klobouk. Písmena loga se nemění. |
+| Ozdoba u loga (výchozí zapnutá, jde vypnout u každého tématu) | Vánoce: Mikulášská čepice, sníh na písmenech, cesmína na štítku .CZ, řetěz barevných světýlek a vločky (Kos: „logo více ozdobit vánoční“). Ostatní: párty čepička, srdíčka, zaječí uši, slaměný klobouk, čarodějnický klobouk. Písmena loga se nemění. |
 | Barva tlačítek a odkazů | Každé téma má vlastní odstín místo smaragdové (i pro tmavý režim). Bílé písmo na tlačítku má kontrast aspoň jako běžný vzhled. |
 | Linka pod hlavičkou | Tenká (3 px) barevná linka místo spodního okraje hlavičky, na všech stránkách. |
 | Úvod na úvodní stránce | Zůstává bílý (v tmavém režimu tmavý). Přibude jen slabé barevné světlo v rozích, krátké přání s malou ikonkou nad „Co hledáte?“ (prázdné = bez přání) a na počítači dvě drobné 3D ilustrace po stranách. |
