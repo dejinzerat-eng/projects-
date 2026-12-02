@@ -38,7 +38,7 @@ export default async function Home() {
     api<Category[]>('/categories', { revalidate: 60, auth: false }).catch(() => [] as Category[]),
     api<ListingCard[]>(`/search/premium?limit=${8 + HOME_FILL}`, { auth: false }).catch(() => [] as ListingCard[]),
     api<ListingCard[]>(`/listings/featured?limit=${HOME_FEATURED + HOME_FILL}`, { auth: false }).catch(() => [] as ListingCard[]),
-    api<ListingCard[]>(`/listings/latest?limit=${HOME_LATEST + HOME_FILL}`, { auth: false }).catch(() => [] as ListingCard[]),
+    api<ListingCard[]>(`/listings/latest?limit=${HOME_LATEST + HOME_FILL}&mix=kategorie`, { auth: false }).catch(() => [] as ListingCard[]),
     getMe(),
     getFavoriteIds(),
     getOperator(),
