@@ -4,6 +4,7 @@ import { CompareRemove } from '@/components/compare';
 import { api } from '@/lib/api';
 import { ago, CONDITION_LABEL, listingUrl, price } from '@/lib/format';
 import type { ListingCard } from '@/lib/types';
+import { BackButton } from '@/components/back-button';
 
 export const metadata = { title: 'Porovnání inzerátů', robots: { index: false } };
 type Row = ListingCard & { attributes: Record<string, unknown>; publishedAt: string | null };
@@ -16,7 +17,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ i
   const minPrice = Math.min(...items.map((i) => i.price ?? Infinity));
   const fmt = (v: unknown) => v === undefined || v === '' ? '–' : v === true ? 'Ano' : Array.isArray(v) ? v.join(', ') : typeof v === 'number' ? new Intl.NumberFormat('cs-CZ').format(v) : String(v);
   return (
-    <div className="container-x py-8">
+    <div className="container-x py-6 sm:py-8">
+      <BackButton fallback="/hledat" className="mb-2" />
       <h1 className="h-display mb-6 text-3xl font-bold">Porovnání inzerátů</h1>
       {items.length < 2 ? <div className="card p-10 text-center text-muted">Vyberte alespoň dva inzeráty tlačítkem „Porovnat“ na detailu inzerátu. <Link href="/hledat" className="font-semibold text-brand-ink">Hledat</Link></div> : (
         <div className="-mx-4 overflow-x-auto px-4">

@@ -1,8 +1,8 @@
 # Kontrola tlačítek: jde hned poznat, že jsem zmáčknul?
 
-Automaticky vygenerováno skriptem `scripts/tlacitka-audit.mjs` (2026-12-01, telefon Pixel 7, 49 stránek). U každého viditelného tlačítka, odkazu a zaškrtávátka skript podržel prst a změřil, jestli se vzhled hned změnil. Opakující se prvky (srdíčko u každého inzerátu apod.) jsou zkoušené jednou na stránce.
+Automaticky vygenerováno skriptem `scripts/tlacitka-audit.mjs` (2026-12-02, telefon Pixel 7, 49 stránek). U každého viditelného tlačítka, odkazu a zaškrtávátka skript podržel prst a změřil, jestli se vzhled hned změnil. Opakující se prvky (srdíčko u každého inzerátu apod.) jsou zkoušené jednou na stránce.
 
-**Výsledek: 2651 z 2651 reaguje na stisknutí ✅.**
+**Výsledek: 2873 z 2873 reaguje na stisknutí ✅.**
 
 Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 
@@ -30,7 +30,6 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Děti a kojenecké potřeby | odkaz | 84 px |
 | ✅ | Sport a volný čas | odkaz | 84 px |
 | ✅ | Zvířata a chovatelské potřeby | odkaz | 84 px |
-| ✅ | Práce a brigády | odkaz | 84 px |
 | ✅ | Hudba a hudební nástroje | odkaz | 84 px |
 | ✅ | Sběratelství a starožitnosti | odkaz | 84 px |
 | ✅ | Knihy a učebnice | odkaz | 66 px |
@@ -74,6 +73,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nábytek a bydlení5 | odkaz | 40 px |
 | ✅ | Registrovat | tlačítko-odkaz | 48 px |
 | ✅ | Přidat inzerát | tlačítko-odkaz | 48 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
@@ -81,18 +81,22 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Plzeň | odkaz | 21 px |
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
-| ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
 | ✅ | Informace pro spotřebitele | odkaz | 44 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy | odkaz | 64 px |
@@ -134,7 +138,9 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Květový med z Vysočiny, 1 kg sklenice | odkaz | 291 px |
 | ✅ | Brigáda o víkendech – obsluha v kavárně | odkaz | 291 px |
 | ✅ | Další | tlačítko-odkaz | 44 px |
-| ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
+| ✅ | Auto-moto | odkaz | 21 px |
+| ✅ | Reality | odkaz | 21 px |
 | ✅ | Elektronika | odkaz | 21 px |
 | ✅ | Mobily a příslušenství | odkaz | 21 px |
 | ✅ | Počítače a IT | odkaz | 21 px |
@@ -151,14 +157,15 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Hradec Králové | odkaz | 21 px |
 | ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
-| ✅ | Přidat realitní kancelář | odkaz | 21 px |
-| ✅ | Topování a ceník | odkaz | 21 px |
+| ✅ | Bezpečný nákup | odkaz | 21 px |
+| ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
 | ✅ | Nastavení cookies | tlačítko | 20 px |
-| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy | odkaz | 64 px |
@@ -178,6 +185,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Přidat do oblíbených | tlačítko | 36 px |
 | ✅ | Silniční kolo Trek Domane AL 3, 56 cm | odkaz | 322 px |
 | ✅ | Zimní pneumatiky Michelin 205/55 R16, 4 ks | odkaz | 295 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -186,24 +194,26 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
 | ✅ | Plzeň | odkaz | 21 px |
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
-| ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy | odkaz | 64 px |
@@ -245,6 +255,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Most2 | odkaz | 40 px |
 | ✅ | Frýdek-Místek2 | odkaz | 40 px |
 | ✅ | Jihlava1 | odkaz | 40 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
 | ✅ | Elektronika | odkaz | 21 px |
@@ -252,36 +263,39 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
 | ✅ | Plzeň | odkaz | 21 px |
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
-| ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
 
-## Host – /inzerat/cmx4y68ni00qg7drzi77u1r0n/modely-aut-matchbox-60-kusu-krabicky
+## Host – /inzerat/cmx5yy2gv00qg7dy5eraq3aul/modely-aut-matchbox-60-kusu-krabicky
 
 | | Prvek | Druh | Výška |
 |---|---|---|---|
 | ✅ | DEJINZERAT.cz – úvodní stránka | odkaz | 22 px |
 | ✅ | Přihlásit | tlačítko-odkaz | 44 px |
 | ✅ | Hledat | tlačítko | 36 px |
+| ✅ | Zpět | odkaz | 48 px |
 | ✅ | Domů | odkaz | 23 px |
 | ✅ | Sběratelství a starožitnosti | odkaz | 23 px |
 | ✅ | Modely a figurky | odkaz | 23 px |
@@ -292,6 +306,9 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Fotka 1 | tlačítko | 68 px |
 | ✅ | Fotka 2 | tlačítko | 68 px |
 | ✅ | Fotka 3 | tlačítko | 68 px |
+| ✅ | Uložit | tlačítko | 40 px |
+| ✅ | Porovnat | tlačítko | 40 px |
+| ✅ | Sdílet | tlačítko | 40 px |
 | ✅ | Nahlásit inzerát | tlačítko | 23 px |
 | ✅ | Je inzerát ještě aktuální? | tlačítko | 40 px |
 | ✅ | Byla by možná sleva? | tlačítko | 40 px |
@@ -300,6 +317,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Přihlásit se a napsat | tlačítko | 48 px |
 | ✅ | JNJana Nováková4.5 (6)·9 inzerátůRegistrace: říjen 2026 | odkaz | 114 px |
 | ✅ | Informace pro spotřebitele | odkaz | 23 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -308,36 +326,39 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
 | ✅ | Plzeň | odkaz | 21 px |
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
-| ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
 
-## Host – /uzivatel/cmx4y5fdw006t7drz6u30tpvu
+## Host – /uzivatel/cmx5yxczq006t7dy5xbm30pmo
 
 | | Prvek | Druh | Výška |
 |---|---|---|---|
 | ✅ | DEJINZERAT.cz – úvodní stránka | odkaz | 22 px |
 | ✅ | Přihlásit | tlačítko-odkaz | 44 px |
 | ✅ | Hledat | tlačítko | 36 px |
+| ✅ | Zpět | odkaz | 48 px |
 | ✅ | Napsat zprávu | tlačítko | 48 px |
 | ✅ | Sledovat | tlačítko | 48 px |
 | ✅ | Nahlásit | tlačítko | 23 px |
@@ -351,6 +372,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Modely aut Matchbox, 60 kusů, krabičky | odkaz | 322 px |
 | ✅ | Silniční kolo Trek Domane AL 3, 56 cm | odkaz | 322 px |
 | ✅ | Lenovo ThinkPad T14 Gen 3, i5, 16 GB | odkaz | 295 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -359,25 +381,28 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
 | ✅ | Plzeň | odkaz | 21 px |
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
-| ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
 | ✅ | Informace pro spotřebitele | odkaz | 44 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy | odkaz | 64 px |
@@ -406,7 +431,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Opava3 | odkaz | 40 px |
 | ✅ | Frýdek-Místek4 | odkaz | 40 px |
 | ✅ | Karviná1 | odkaz | 40 px |
-| ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
+| ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
 | ✅ | Elektronika | odkaz | 21 px |
 | ✅ | Mobily a příslušenství | odkaz | 21 px |
@@ -424,14 +450,15 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Hradec Králové | odkaz | 21 px |
 | ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
-| ✅ | Přidat realitní kancelář | odkaz | 21 px |
+| ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
 | ✅ | Nastavení cookies | tlačítko | 20 px |
-| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy | odkaz | 64 px |
@@ -444,9 +471,11 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | DEJINZERAT.cz – úvodní stránka | odkaz | 22 px |
 | ✅ | Přihlásit | tlačítko-odkaz | 44 px |
 | ✅ | Hledat | tlačítko | 36 px |
+| ✅ | Zpět | odkaz | 48 px |
 | ✅ | Zapomenuté heslo? | odkaz | 28 px |
 | ✅ | Přihlásit se | tlačítko | 48 px |
 | ✅ | Zaregistrujte se zdarma | odkaz | 21 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -455,24 +484,27 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
 | ✅ | Plzeň | odkaz | 21 px |
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
-| ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy | odkaz | 64 px |
@@ -485,14 +517,17 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | DEJINZERAT.cz – úvodní stránka | odkaz | 22 px |
 | ✅ | Přihlásit | tlačítko-odkaz | 44 px |
 | ✅ | Hledat | tlačítko | 36 px |
+| ✅ | Zpět | odkaz | 48 px |
 | ✅ | Soukromá osoba | zaškrtávátko (popisek) | 74 px |
 | ✅ | Soukromá osoba | zaškrtávátko (políčko) | 21 px |
 | ✅ | Firma | zaškrtávátko (popisek) | 74 px |
 | ✅ | Firma | zaškrtávátko (políčko) | 21 px |
-| ✅ | Souhlasím s podmínkami používání a beru na vědomí zpracování | zaškrtávátko (políčko) | 22 px |
-| ✅ | podmínkami používání | odkaz | 21 px |
+| ✅ | Chci e-mailem dostávat novinky a nabídky DEJINZERAT.cz (nepo | zaškrtávátko (popisek) | 70 px |
+| ✅ | Chci e-mailem dostávat novinky a nabídky DEJINZERAT.cz (nepo | zaškrtávátko (políčko) | 21 px |
 | ✅ | Vytvořit účet | tlačítko | 48 px |
 | ✅ | Přihlaste se | odkaz | 21 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
+| ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
 | ✅ | Elektronika | odkaz | 21 px |
@@ -500,25 +535,27 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
 | ✅ | Plzeň | odkaz | 21 px |
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
-| ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
 | ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
+| ✅ | Přidat realitní kancelář | odkaz | 21 px |
+| ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
 | ✅ | Nastavení cookies | tlačítko | 20 px |
 | ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy | odkaz | 64 px |
@@ -531,7 +568,9 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | DEJINZERAT.cz – úvodní stránka | odkaz | 22 px |
 | ✅ | Přihlásit | tlačítko-odkaz | 44 px |
 | ✅ | Hledat | tlačítko | 36 px |
+| ✅ | Zpět | odkaz | 48 px |
 | ✅ | Poslat odkaz | tlačítko | 48 px |
+| ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
 | ✅ | Elektronika | odkaz | 21 px |
@@ -547,17 +586,18 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
 | ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
-| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
+| ✅ | Přidat realitní kancelář | odkaz | 21 px |
+| ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
-| ✅ | Nastavení cookies | tlačítko | 20 px |
-| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy | odkaz | 64 px |
@@ -570,6 +610,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | DEJINZERAT.cz – úvodní stránka | odkaz | 22 px |
 | ✅ | Přihlásit | tlačítko-odkaz | 44 px |
 | ✅ | Hledat | tlačítko | 36 px |
+| ✅ | Zpět | odkaz | 48 px |
 | ✅ | Přihlaste se | odkaz | 21 px |
 | ✅ | 1. Co nabízíte | tlačítko | 6 px |
 | ✅ | Prodám | tlačítko | 40 px |
@@ -577,7 +618,10 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Vyměním | tlačítko | 40 px |
 | ✅ | Daruji | tlačítko | 40 px |
 | ✅ | Pronajmu | tlačítko | 40 px |
+| ✅ | Služby | tlačítko | 40 px |
+| ✅ | Za odvoz | tlačítko | 40 px |
 | ✅ | Pokračovat | tlačítko | 48 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -601,6 +645,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
@@ -615,6 +660,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | DEJINZERAT.cz – úvodní stránka | odkaz | 22 px |
 | ✅ | Přihlásit | tlačítko-odkaz | 44 px |
 | ✅ | Hledat | tlačítko | 36 px |
+| ✅ | Zpět | odkaz | 48 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -623,24 +670,27 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
 | ✅ | Plzeň | odkaz | 21 px |
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
-| ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy | odkaz | 64 px |
@@ -656,6 +706,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Domů | odkaz | 23 px |
 | ✅ | Auto-moto | odkaz | 23 px |
 | ✅ | Přidat autobazar | tlačítko-odkaz | 44 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
 | ✅ | Elektronika | odkaz | 21 px |
@@ -663,24 +714,26 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
 | ✅ | Plzeň | odkaz | 21 px |
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
-| ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy | odkaz | 64 px |
@@ -696,6 +749,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Domů | odkaz | 23 px |
 | ✅ | Reality | odkaz | 23 px |
 | ✅ | Přidat realitní kancelář | tlačítko-odkaz | 44 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Elektronika | odkaz | 21 px |
@@ -703,24 +757,26 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
 | ✅ | Plzeň | odkaz | 21 px |
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
-| ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy | odkaz | 64 px |
@@ -743,6 +799,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Souhlasím se zveřejněním nabídek firmy na DEJINZERAT.cz podl | zaškrtávátko (políčko) | 21 px |
 | ✅ | pravidel inzerování | odkaz | 21 px |
 | ✅ | Odeslat přihlášku | tlačítko | 48 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
 | ✅ | Elektronika | odkaz | 21 px |
@@ -765,6 +822,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
@@ -790,6 +848,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Souhlasím se zveřejněním nabídek firmy na DEJINZERAT.cz podl | zaškrtávátko (políčko) | 21 px |
 | ✅ | pravidel inzerování | odkaz | 21 px |
 | ✅ | Odeslat přihlášku | tlačítko | 48 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Elektronika | odkaz | 21 px |
@@ -812,6 +871,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
@@ -827,12 +887,57 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | DEJINZERAT.cz – úvodní stránka | odkaz | 22 px |
 | ✅ | Přihlásit | tlačítko-odkaz | 44 px |
 | ✅ | Hledat | tlačítko | 36 px |
+| ✅ | Zpět | odkaz | 48 px |
 | ✅ | Jak oznámení vyřizujeme | odkaz | 21 px |
 | ✅ | Prohlašuji, že oznámení podávám v dobré víře a že informace  | zaškrtávátko (popisek) | 93 px |
 | ✅ | Prohlašuji, že oznámení podávám v dobré víře a že informace  | zaškrtávátko (políčko) | 21 px |
 | ✅ | Odeslat oznámení | tlačítko | 48 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
+| ✅ | Reality | odkaz | 21 px |
+| ✅ | Elektronika | odkaz | 21 px |
+| ✅ | Mobily a příslušenství | odkaz | 21 px |
+| ✅ | Počítače a IT | odkaz | 21 px |
+| ✅ | Nábytek a bydlení | odkaz | 21 px |
+| ✅ | Dům a zahrada | odkaz | 21 px |
+| ✅ | Praha | odkaz | 21 px |
+| ✅ | Brno | odkaz | 21 px |
+| ✅ | Ostrava | odkaz | 21 px |
+| ✅ | Plzeň | odkaz | 21 px |
+| ✅ | Liberec | odkaz | 21 px |
+| ✅ | Olomouc | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
+| ✅ | Přidat autobazar | odkaz | 21 px |
+| ✅ | Přidat realitní kancelář | odkaz | 21 px |
+| ✅ | Topování a ceník | odkaz | 21 px |
+| ✅ | Bezpečný nákup | odkaz | 21 px |
+| ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
+| ✅ | Kontakt | odkaz | 21 px |
+| ✅ | Podmínky používání | odkaz | 21 px |
+| ✅ | Cookies | odkaz | 21 px |
+| ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
+| ✅ | Domů | odkaz | 64 px |
+| ✅ | Oblíbené | odkaz | 64 px |
+| ✅ | (ikona bez popisku) | odkaz | 64 px |
+| ✅ | Zprávy | odkaz | 64 px |
+| ✅ | Účet | odkaz | 64 px |
+
+## Host – /porovnani
+
+| | Prvek | Druh | Výška |
+|---|---|---|---|
+| ✅ | DEJINZERAT.cz – úvodní stránka | odkaz | 22 px |
+| ✅ | Přihlásit | tlačítko-odkaz | 44 px |
+| ✅ | Hledat | tlačítko | 36 px |
+| ✅ | Zpět | odkaz | 48 px |
+| ✅ | Hledat | odkaz | 21 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
+| ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
 | ✅ | Elektronika | odkaz | 21 px |
 | ✅ | Mobily a příslušenství | odkaz | 21 px |
@@ -848,55 +953,20 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Olomouc | odkaz | 21 px |
 | ✅ | České Budějovice | odkaz | 21 px |
 | ✅ | Hradec Králové | odkaz | 21 px |
-| ✅ | Přidat autobazar | odkaz | 21 px |
-| ✅ | Přidat realitní kancelář | odkaz | 21 px |
-| ✅ | Topování a ceník | odkaz | 21 px |
-| ✅ | Bezpečný nákup | odkaz | 21 px |
-| ✅ | Nápověda | odkaz | 21 px |
-| ✅ | Kontakt | odkaz | 21 px |
-| ✅ | Podmínky používání | odkaz | 21 px |
-| ✅ | Cookies | odkaz | 21 px |
-| ✅ | Pravidla inzerování | odkaz | 21 px |
-| ✅ | Oblíbené | odkaz | 64 px |
-| ✅ | (ikona bez popisku) | odkaz | 64 px |
-| ✅ | Zprávy | odkaz | 64 px |
-| ✅ | Účet | odkaz | 64 px |
-
-## Host – /porovnani
-
-| | Prvek | Druh | Výška |
-|---|---|---|---|
-| ✅ | DEJINZERAT.cz – úvodní stránka | odkaz | 22 px |
-| ✅ | Přihlásit | tlačítko-odkaz | 44 px |
-| ✅ | Hledat | tlačítko | 36 px |
-| ✅ | Hledat | odkaz | 21 px |
-| ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
-| ✅ | Auto-moto | odkaz | 21 px |
-| ✅ | Reality | odkaz | 21 px |
-| ✅ | Počítače a IT | odkaz | 21 px |
-| ✅ | Nábytek a bydlení | odkaz | 21 px |
-| ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
-| ✅ | Praha | odkaz | 21 px |
-| ✅ | Brno | odkaz | 21 px |
-| ✅ | Ostrava | odkaz | 21 px |
-| ✅ | Plzeň | odkaz | 21 px |
-| ✅ | Liberec | odkaz | 21 px |
-| ✅ | Olomouc | odkaz | 21 px |
-| ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
 | ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
-| ✅ | Topování a ceník | odkaz | 21 px |
-| ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
+| ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
 | ✅ | Informace pro spotřebitele | odkaz | 44 px |
 | ✅ | Nastavení cookies | tlačítko | 20 px |
 | ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy | odkaz | 64 px |
@@ -924,7 +994,6 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 66 px |
 | ✅ | Nábytek a bydlení | odkaz | 66 px |
 | ✅ | Dům a zahrada | odkaz | 66 px |
-| ✅ | Oblečení a obuv | odkaz | 66 px |
 | ✅ | Zvířata a chovatelské potřeby | odkaz | 84 px |
 | ✅ | Práce a brigády | odkaz | 84 px |
 | ✅ | Služby a řemesla | odkaz | 66 px |
@@ -934,7 +1003,6 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Knihy a učebnice | odkaz | 66 px |
 | ✅ | Hobby a volný čas | odkaz | 66 px |
 | ✅ | Potraviny a zemědělství | odkaz | 66 px |
-| ✅ | Ostatní | odkaz | 66 px |
 | ✅ | 2 vstupenky na koncert, sektor A, Praha | odkaz | 295 px |
 | ✅ | Přidat do oblíbených | tlačítko | 36 px |
 | ✅ | Modely aut Matchbox, 60 kusů, krabičky | odkaz | 295 px |
@@ -971,6 +1039,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT5 | odkaz | 40 px |
 | ✅ | Nábytek a bydlení5 | odkaz | 40 px |
 | ✅ | Přidat inzerát | tlačítko-odkaz | 48 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
@@ -978,23 +1047,27 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Plzeň | odkaz | 21 px |
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
-| ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy5 | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
 
-## Přihlášený prodejce – /inzerat/cmx4y68ni00qg7drzi77u1r0n/modely-aut-matchbox-60-kusu-krabicky
+## Přihlášený prodejce – /inzerat/cmx5yy2gv00qg7dy5eraq3aul/modely-aut-matchbox-60-kusu-krabicky
 
 | | Prvek | Druh | Výška |
 |---|---|---|---|
@@ -1003,6 +1076,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Hledat | tlačítko | 36 px |
 | ✅ | nové podmínky používání | odkaz | 21 px |
 | ✅ | Souhlasím | tlačítko | 44 px |
+| ✅ | Zpět | odkaz | 48 px |
 | ✅ | Domů | odkaz | 23 px |
 | ✅ | Sběratelství a starožitnosti | odkaz | 23 px |
 | ✅ | Modely a figurky | odkaz | 23 px |
@@ -1019,6 +1093,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Sdílet | tlačítko | 40 px |
 | ✅ | JNJana Nováková4.5 (6)·9 inzerátůRegistrace: říjen 2026 | odkaz | 114 px |
 | ✅ | Informace pro spotřebitele | odkaz | 23 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -1027,24 +1102,26 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
 | ✅ | Plzeň | odkaz | 21 px |
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
-| ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy5 | odkaz | 64 px |
@@ -1059,13 +1136,17 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Hledat | tlačítko | 36 px |
 | ✅ | nové podmínky používání | odkaz | 21 px |
 | ✅ | Souhlasím | tlačítko | 44 px |
+| ✅ | Zpět | odkaz | 48 px |
 | ✅ | 1. Co nabízíte | tlačítko | 6 px |
 | ✅ | Prodám | tlačítko | 40 px |
 | ✅ | Koupím | tlačítko | 40 px |
 | ✅ | Vyměním | tlačítko | 40 px |
 | ✅ | Daruji | tlačítko | 40 px |
 | ✅ | Pronajmu | tlačítko | 40 px |
+| ✅ | Služby | tlačítko | 40 px |
+| ✅ | Za odvoz | tlačítko | 40 px |
 | ✅ | Pokračovat | tlačítko | 48 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -1089,6 +1170,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
@@ -1127,6 +1209,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Modely aut Matchbox, 60 kusů, krabičky | odkaz | 24 px |
 | ✅ | Silniční kolo Trek Domane AL 3, 56 cm | odkaz | 24 px |
 | ✅ | Lenovo ThinkPad T14 Gen 3, i5, 16 GB | odkaz | 24 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -1135,25 +1218,28 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
 | ✅ | Plzeň | odkaz | 21 px |
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
-| ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
 | ✅ | Informace pro spotřebitele | odkaz | 44 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Zprávy5 | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
 
@@ -1173,6 +1259,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Upozornění | odkaz | 44 px |
 | ✅ | Nastavení | odkaz | 44 px |
 | ✅ | Prohlížet inzeráty | odkaz | 21 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -1181,24 +1268,27 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
 | ✅ | Plzeň | odkaz | 21 px |
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
-| ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy5 | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -1218,6 +1308,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Sledovaní prodejci | odkaz | 44 px |
 | ✅ | Upozornění | odkaz | 44 px |
 | ✅ | Nastavení | odkaz | 44 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -1226,24 +1317,27 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
 | ✅ | Plzeň | odkaz | 21 px |
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
-| ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy5 | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -1263,6 +1357,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Sledovaní prodejci | odkaz | 44 px |
 | ✅ | Upozornění | odkaz | 44 px |
 | ✅ | Nastavení | odkaz | 44 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -1271,24 +1366,27 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
 | ✅ | Plzeň | odkaz | 21 px |
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
-| ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy5 | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -1308,6 +1406,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Sledovaní prodejci | odkaz | 44 px |
 | ✅ | Upozornění | odkaz | 44 px |
 | ✅ | Nastavení | odkaz | 44 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -1316,24 +1415,27 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
 | ✅ | Plzeň | odkaz | 21 px |
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
-| ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy5 | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -1364,6 +1466,9 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Změnit číslo | tlačítko | 44 px |
 | ✅ | Odhlásit | tlačítko | 44 px |
 | ✅ | Odhlásit ze všech zařízení | tlačítko | 48 px |
+| ✅ | Chci dostávat novinky a nabídky DEJINZERAT.czObčas vám pošle | zaškrtávátko (popisek) | 123 px |
+| ✅ | Chci dostávat novinky a nabídky DEJINZERAT.czObčas vám pošle | zaškrtávátko (políčko) | 21 px |
+| ✅ | Posílat e-mail o nových zprávách | zaškrtávátko (popisek) | 23 px |
 | ✅ | Stáhnout moje data | tlačítko-odkaz | 48 px |
 | ✅ | Smazat účet | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
@@ -1382,16 +1487,19 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
 | ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Informace pro spotřebitele | odkaz | 44 px |
+| ✅ | Podpora | tlačítko | 56 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy5 | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -1409,12 +1517,13 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Posílat e-mail o nových zprávách | zaškrtávátko (políčko) | 21 px |
 | ✅ | Aktivní | odkaz | 40 px |
 | ✅ | Archiv | odkaz | 40 px |
-| ✅ | MKMartin Kučerapřed 27 minNike Air Max 90, vel. 42, nenošené | odkaz | 102 px |
-| ✅ | KPKateřina Procházkovápřed 27 minMalotraktor Vari s přísluše | odkaz | 102 px |
-| ✅ | KPKateřina Procházkovápřed 27 minDoučování matematiky a fyzi | odkaz | 102 px |
-| ✅ | MKMartin Kučerapřed 27 minVelké zrcadlo v dřevěném rámu 180  | odkaz | 102 px |
-| ✅ | KPKateřina Procházkovápřed 27 minBrigáda o víkendech – obslu | odkaz | 102 px |
-| ✅ | TČTomáš Černýpřed 27 minKvětový med z Vysočiny, 1 kg sklenic | odkaz | 102 px |
+| ✅ | MKMartin Kučerapřed 24 minNike Air Max 90, vel. 42, nenošené | odkaz | 102 px |
+| ✅ | KPKateřina Procházkovápřed 24 minMalotraktor Vari s přísluše | odkaz | 102 px |
+| ✅ | KPKateřina Procházkovápřed 24 minDoučování matematiky a fyzi | odkaz | 102 px |
+| ✅ | MKMartin Kučerapřed 24 minVelké zrcadlo v dřevěném rámu 180  | odkaz | 102 px |
+| ✅ | KPKateřina Procházkovápřed 24 minBrigáda o víkendech – obslu | odkaz | 102 px |
+| ✅ | TČTomáš Černýpřed 24 minKvětový med z Vysočiny, 1 kg sklenic | odkaz | 102 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -1423,30 +1532,33 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
 | ✅ | Plzeň | odkaz | 21 px |
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
-| ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Podpora | tlačítko | 56 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Zprávy5 | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
 
-## Přihlášený prodejce – /zpravy/cmx4y6da800vu7drzrpetvafx
+## Přihlášený prodejce – /zpravy/cmx5yy6nd00vu7dy5iazqvhaw
 
 | | Prvek | Druh | Výška |
 |---|---|---|---|
@@ -1463,6 +1575,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nike Air Max 90, vel. 42, nenošené2 200 Kč | odkaz | 67 px |
 | ✅ | Nahlásit | tlačítko | 18 px |
 | ✅ | Poslat fotku | tlačítko | 44 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -1486,6 +1599,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
@@ -1493,7 +1607,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nastavení cookies | tlačítko | 20 px |
 | ✅ | Tmavý režim | tlačítko | 39 px |
 
-## Přihlášený prodejce – /inzerat/cmx4y6bae00sa7drztl8iu5au/upravit
+## Přihlášený prodejce – /inzerat/cmx5yy4tz00sa7dy51ckzk7qj/upravit
 
 | | Prvek | Druh | Výška |
 |---|---|---|---|
@@ -1502,6 +1616,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Hledat | tlačítko | 36 px |
 | ✅ | nové podmínky používání | odkaz | 21 px |
 | ✅ | Souhlasím | tlačítko | 44 px |
+| ✅ | Zpět | odkaz | 48 px |
 | ✅ | 1. Co nabízíte | tlačítko | 6 px |
 | ✅ | 2. Fotky | tlačítko | 6 px |
 | ✅ | 3. Popis a cena | tlačítko | 6 px |
@@ -1512,8 +1627,12 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Vyměním | tlačítko | 40 px |
 | ✅ | Daruji | tlačítko | 40 px |
 | ✅ | Pronajmu | tlačítko | 40 px |
+| ✅ | Služby | tlačítko | 40 px |
+| ✅ | Za odvoz | tlačítko | 40 px |
+| ✅ | Změnit | tlačítko | 44 px |
 | ✅ | Pokračovat | tlačítko | 48 px |
 | ✅ | Uložit změny | tlačítko | 48 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -1537,6 +1656,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
@@ -1560,6 +1680,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nezákonný obsah | odkaz | 44 px |
 | ✅ | Uživatelé | odkaz | 44 px |
 | ✅ | Zprávy | odkaz | 44 px |
+| ✅ | Podpora | odkaz | 44 px |
+| ✅ | Hromadné e-maily | odkaz | 44 px |
 | ✅ | Firemní účty | odkaz | 44 px |
 | ✅ | Partneři a XML import | odkaz | 44 px |
 | ✅ | XML export inzerátů | odkaz | 44 px |
@@ -1571,8 +1693,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nastavení | odkaz | 44 px |
 | ✅ | Import ze starého webu | odkaz | 44 px |
 | ✅ | Auditní log | odkaz | 44 px |
-| ✅ | Aktivní uživatelé6za 30 dní · 6 dnes · 6 za 7 dní | odkaz | 136 px |
-| ✅ | Uživatelé celkem133 registrací za 7 dní · 3 za 30 dní | odkaz | 136 px |
+| ✅ | Aktivní uživatelé2za 30 dní · 2 dnes · 2 za 7 dní | odkaz | 136 px |
+| ✅ | Uživatelé celkem111 registrací za 7 dní · 1 za 30 dní | odkaz | 136 px |
 | ✅ | Nové inzeráty25za 7 dní · 25 za 24 h · 101 za 30 dní | odkaz | 136 px |
 | ✅ | Ke schválení0inzerátů čeká | odkaz | 136 px |
 | ✅ | Nahlášení0otevřených · 0 různých cílů | odkaz | 136 px |
@@ -1585,6 +1707,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Vypršelo0 | odkaz | 40 px |
 | ✅ | Zamítnuto0 | odkaz | 40 px |
 | ✅ | Koncept0 | odkaz | 40 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -1593,7 +1716,6 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
@@ -1601,16 +1723,20 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
 | ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -1630,6 +1756,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nezákonný obsah | odkaz | 44 px |
 | ✅ | Uživatelé | odkaz | 44 px |
 | ✅ | Zprávy | odkaz | 44 px |
+| ✅ | Podpora | odkaz | 44 px |
+| ✅ | Hromadné e-maily | odkaz | 44 px |
 | ✅ | Firemní účty | odkaz | 44 px |
 | ✅ | Partneři a XML import | odkaz | 44 px |
 | ✅ | XML export inzerátů | odkaz | 44 px |
@@ -1653,6 +1781,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Aktivní | odkaz | 40 px |
 | ✅ | Zamítnuto | odkaz | 40 px |
 | ✅ | Vypršelo | odkaz | 40 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -1661,7 +1790,6 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
@@ -1669,16 +1797,20 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
 | ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -1698,6 +1830,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nezákonný obsah | odkaz | 44 px |
 | ✅ | Uživatelé | odkaz | 44 px |
 | ✅ | Zprávy | odkaz | 44 px |
+| ✅ | Podpora | odkaz | 44 px |
+| ✅ | Hromadné e-maily | odkaz | 44 px |
 | ✅ | Firemní účty | odkaz | 44 px |
 | ✅ | Partneři a XML import | odkaz | 44 px |
 | ✅ | XML export inzerátů | odkaz | 44 px |
@@ -1715,21 +1849,23 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Omezení | odkaz | 40 px |
 | ✅ | Zablokovaní | odkaz | 40 px |
 | ✅ | Tým | odkaz | 40 px |
-| ✅ | Test Ověření | odkaz | 24 px |
-| ✅ | Omezit | tlačítko | 44 px |
-| ✅ | Zablokovat | tlačítko | 44 px |
-| ✅ | Detail | tlačítko | 44 px |
 | ✅ | Administrátor | odkaz | 24 px |
 | ✅ | Jana Nováková | odkaz | 24 px |
+| ✅ | Omezit | tlačítko | 44 px |
+| ✅ | Zablokovat | tlačítko | 44 px |
+| ✅ | Inzeráty (9) | tlačítko-odkaz | 44 px |
+| ✅ | Detail | tlačítko | 44 px |
 | ✅ | Petr Svoboda | odkaz | 24 px |
 | ✅ | Lucie Dvořáková | odkaz | 24 px |
 | ✅ | Tomáš Černý | odkaz | 24 px |
 | ✅ | Kateřina Procházková | odkaz | 24 px |
+| ✅ | Inzeráty (8) | tlačítko-odkaz | 44 px |
 | ✅ | Martin Kučera | odkaz | 24 px |
 | ✅ | Eva Veselá | odkaz | 24 px |
 | ✅ | Jakub Horák | odkaz | 24 px |
 | ✅ | Autobazar Morava s.r.o. | odkaz | 24 px |
 | ✅ | Reality Plus | odkaz | 24 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -1738,7 +1874,6 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
@@ -1746,16 +1881,20 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
 | ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -1775,6 +1914,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nezákonný obsah | odkaz | 44 px |
 | ✅ | Uživatelé | odkaz | 44 px |
 | ✅ | Zprávy | odkaz | 44 px |
+| ✅ | Podpora | odkaz | 44 px |
+| ✅ | Hromadné e-maily | odkaz | 44 px |
 | ✅ | Firemní účty | odkaz | 44 px |
 | ✅ | Partneři a XML import | odkaz | 44 px |
 | ✅ | XML export inzerátů | odkaz | 44 px |
@@ -1789,6 +1930,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Otevřená | odkaz | 40 px |
 | ✅ | Vyřízená | odkaz | 40 px |
 | ✅ | Zamítnutá | odkaz | 40 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -1797,7 +1939,6 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
@@ -1805,16 +1946,20 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
 | ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -1834,6 +1979,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nezákonný obsah | odkaz | 44 px |
 | ✅ | Uživatelé | odkaz | 44 px |
 | ✅ | Zprávy | odkaz | 44 px |
+| ✅ | Podpora | odkaz | 44 px |
+| ✅ | Hromadné e-maily | odkaz | 44 px |
 | ✅ | Firemní účty | odkaz | 44 px |
 | ✅ | Partneři a XML import | odkaz | 44 px |
 | ✅ | XML export inzerátů | odkaz | 44 px |
@@ -1852,6 +1999,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Vše | odkaz | 40 px |
 | ✅ | Námitky | odkaz | 40 px |
 | ✅ | Vyřízené námitky | odkaz | 40 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -1860,7 +2008,6 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
@@ -1868,17 +2015,21 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
 | ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
 | ✅ | Informace pro spotřebitele | odkaz | 44 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -1898,6 +2049,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nezákonný obsah | odkaz | 44 px |
 | ✅ | Uživatelé | odkaz | 44 px |
 | ✅ | Zprávy | odkaz | 44 px |
+| ✅ | Podpora | odkaz | 44 px |
+| ✅ | Hromadné e-maily | odkaz | 44 px |
 | ✅ | Firemní účty | odkaz | 44 px |
 | ✅ | Partneři a XML import | odkaz | 44 px |
 | ✅ | XML export inzerátů | odkaz | 44 px |
@@ -1932,6 +2085,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Velké zrcadlo v dřevěném rámu 180 cm | odkaz | 21 px |
 | ✅ | Brigáda o víkendech – obsluha v kavárně | odkaz | 21 px |
 | ✅ | Květový med z Vysočiny, 1 kg sklenice | odkaz | 21 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -1940,7 +2094,6 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
@@ -1948,17 +2101,21 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
 | ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
 | ✅ | Informace pro spotřebitele | odkaz | 44 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -1978,6 +2135,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nezákonný obsah | odkaz | 44 px |
 | ✅ | Uživatelé | odkaz | 44 px |
 | ✅ | Zprávy | odkaz | 44 px |
+| ✅ | Podpora | odkaz | 44 px |
+| ✅ | Hromadné e-maily | odkaz | 44 px |
 | ✅ | Firemní účty | odkaz | 44 px |
 | ✅ | Partneři a XML import | odkaz | 44 px |
 | ✅ | XML export inzerátů | odkaz | 44 px |
@@ -1990,82 +2149,83 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Import ze starého webu | odkaz | 44 px |
 | ✅ | Auditní log | odkaz | 44 px |
 | ✅ | Auto-moto /auto-moto · 14 inz.Upravit | tlačítko | 56 px |
-| ✅ | Posunout Auto-moto nahoru | tlačítko | 43 px |
+| ✅ | Posunout Auto-moto nahoru | tlačítko | 42 px |
 | ✅ | Posunout Auto-moto dolů | tlačítko | 44 px |
 | ✅ | Upravit | tlačítko | 44 px |
 | ✅ | Smazat Auto-moto | tlačítko | 44 px |
 | ✅ | Reality /reality · 6 inz.Upravit | tlačítko | 56 px |
-| ✅ | Posunout Reality nahoru | tlačítko | 43 px |
-| ✅ | Posunout Reality dolů | tlačítko | 44 px |
-| ✅ | Smazat Reality | tlačítko | 44 px |
+| ✅ | Posunout Reality nahoru | tlačítko | 42 px |
+| ✅ | Posunout Reality dolů | tlačítko | 43 px |
+| ✅ | Smazat Reality | tlačítko | 43 px |
 | ✅ | Mobily a příslušenství /mobily-a-prislusenstvi · 12 inz.Upra | tlačítko | 56 px |
-| ✅ | Posunout Mobily a příslušenství nahoru | tlačítko | 43 px |
-| ✅ | Posunout Mobily a příslušenství dolů | tlačítko | 44 px |
+| ✅ | Posunout Mobily a příslušenství nahoru | tlačítko | 42 px |
+| ✅ | Posunout Mobily a příslušenství dolů | tlačítko | 43 px |
 | ✅ | Smazat Mobily a příslušenství | tlačítko | 44 px |
 | ✅ | Počítače a IT /pocitace-a-it · 5 inz.Upravit | tlačítko | 56 px |
-| ✅ | Posunout Počítače a IT nahoru | tlačítko | 43 px |
+| ✅ | Posunout Počítače a IT nahoru | tlačítko | 42 px |
 | ✅ | Posunout Počítače a IT dolů | tlačítko | 44 px |
 | ✅ | Smazat Počítače a IT | tlačítko | 44 px |
 | ✅ | Nábytek a bydlení /nabytek-a-bydleni · 5 inz.Upravit | tlačítko | 56 px |
-| ✅ | Posunout Nábytek a bydlení nahoru | tlačítko | 43 px |
-| ✅ | Posunout Nábytek a bydlení dolů | tlačítko | 44 px |
-| ✅ | Smazat Nábytek a bydlení | tlačítko | 44 px |
+| ✅ | Posunout Nábytek a bydlení nahoru | tlačítko | 42 px |
+| ✅ | Posunout Nábytek a bydlení dolů | tlačítko | 43 px |
+| ✅ | Smazat Nábytek a bydlení | tlačítko | 43 px |
 | ✅ | Dům a zahrada /dum-a-zahrada · 5 inz.Upravit | tlačítko | 56 px |
 | ✅ | Posunout Dům a zahrada nahoru | tlačítko | 43 px |
 | ✅ | Posunout Dům a zahrada dolů | tlačítko | 44 px |
-| ✅ | Smazat Dům a zahrada | tlačítko | 44 px |
+| ✅ | Smazat Dům a zahrada | tlačítko | 43 px |
 | ✅ | Oblečení a obuv /obleceni-a-obuv · 4 inz.Upravit | tlačítko | 56 px |
 | ✅ | Posunout Oblečení a obuv nahoru | tlačítko | 43 px |
 | ✅ | Posunout Oblečení a obuv dolů | tlačítko | 44 px |
-| ✅ | Smazat Oblečení a obuv | tlačítko | 44 px |
+| ✅ | Smazat Oblečení a obuv | tlačítko | 43 px |
 | ✅ | Děti a kojenecké potřeby /deti-a-kojenecke-potreby · 5 inz.U | tlačítko | 56 px |
-| ✅ | Posunout Děti a kojenecké potřeby nahoru | tlačítko | 43 px |
-| ✅ | Posunout Děti a kojenecké potřeby dolů | tlačítko | 44 px |
-| ✅ | Smazat Děti a kojenecké potřeby | tlačítko | 44 px |
+| ✅ | Posunout Děti a kojenecké potřeby nahoru | tlačítko | 42 px |
+| ✅ | Posunout Děti a kojenecké potřeby dolů | tlačítko | 43 px |
+| ✅ | Smazat Děti a kojenecké potřeby | tlačítko | 43 px |
 | ✅ | Sport a volný čas /sport-a-volny-cas · 5 inz.Upravit | tlačítko | 56 px |
-| ✅ | Posunout Sport a volný čas nahoru | tlačítko | 43 px |
+| ✅ | Posunout Sport a volný čas nahoru | tlačítko | 42 px |
 | ✅ | Posunout Sport a volný čas dolů | tlačítko | 43 px |
-| ✅ | Smazat Sport a volný čas | tlačítko | 44 px |
+| ✅ | Smazat Sport a volný čas | tlačítko | 43 px |
 | ✅ | Zvířata a chovatelské potřeby /zvirata-a-chovatelske-potreby | tlačítko | 56 px |
-| ✅ | Posunout Zvířata a chovatelské potřeby nahoru | tlačítko | 43 px |
-| ✅ | Posunout Zvířata a chovatelské potřeby dolů | tlačítko | 44 px |
-| ✅ | Smazat Zvířata a chovatelské potřeby | tlačítko | 44 px |
+| ✅ | Posunout Zvířata a chovatelské potřeby nahoru | tlačítko | 42 px |
+| ✅ | Posunout Zvířata a chovatelské potřeby dolů | tlačítko | 43 px |
+| ✅ | Smazat Zvířata a chovatelské potřeby | tlačítko | 43 px |
 | ✅ | Práce a brigády /prace-a-brigady · 3 inz.Upravit | tlačítko | 56 px |
 | ✅ | Posunout Práce a brigády nahoru | tlačítko | 42 px |
 | ✅ | Posunout Práce a brigády dolů | tlačítko | 44 px |
 | ✅ | Smazat Práce a brigády | tlačítko | 44 px |
 | ✅ | Služby a řemesla /sluzby-a-remesla · 4 inz.Upravit | tlačítko | 56 px |
-| ✅ | Posunout Služby a řemesla nahoru | tlačítko | 42 px |
-| ✅ | Posunout Služby a řemesla dolů | tlačítko | 44 px |
+| ✅ | Posunout Služby a řemesla nahoru | tlačítko | 43 px |
+| ✅ | Posunout Služby a řemesla dolů | tlačítko | 43 px |
 | ✅ | Smazat Služby a řemesla | tlačítko | 44 px |
 | ✅ | Stroje a nářadí /stroje-a-naradi · 4 inz.Upravit | tlačítko | 56 px |
-| ✅ | Posunout Stroje a nářadí nahoru | tlačítko | 43 px |
-| ✅ | Posunout Stroje a nářadí dolů | tlačítko | 44 px |
-| ✅ | Smazat Stroje a nářadí | tlačítko | 44 px |
+| ✅ | Posunout Stroje a nářadí nahoru | tlačítko | 42 px |
+| ✅ | Posunout Stroje a nářadí dolů | tlačítko | 43 px |
+| ✅ | Smazat Stroje a nářadí | tlačítko | 43 px |
 | ✅ | Hudba a hudební nástroje /hudba-a-hudebni-nastroje · 4 inz.U | tlačítko | 56 px |
-| ✅ | Posunout Hudba a hudební nástroje nahoru | tlačítko | 42 px |
+| ✅ | Posunout Hudba a hudební nástroje nahoru | tlačítko | 43 px |
 | ✅ | Posunout Hudba a hudební nástroje dolů | tlačítko | 44 px |
 | ✅ | Smazat Hudba a hudební nástroje | tlačítko | 44 px |
 | ✅ | Sběratelství a starožitnosti /sberatelstvi-a-starozitnosti · | tlačítko | 56 px |
-| ✅ | Posunout Sběratelství a starožitnosti nahoru | tlačítko | 43 px |
-| ✅ | Posunout Sběratelství a starožitnosti dolů | tlačítko | 43 px |
-| ✅ | Smazat Sběratelství a starožitnosti | tlačítko | 44 px |
+| ✅ | Posunout Sběratelství a starožitnosti nahoru | tlačítko | 42 px |
+| ✅ | Posunout Sběratelství a starožitnosti dolů | tlačítko | 44 px |
+| ✅ | Smazat Sběratelství a starožitnosti | tlačítko | 43 px |
 | ✅ | Knihy a učebnice /knihy-a-ucebnice · 3 inz.Upravit | tlačítko | 56 px |
-| ✅ | Posunout Knihy a učebnice nahoru | tlačítko | 43 px |
-| ✅ | Posunout Knihy a učebnice dolů | tlačítko | 43 px |
+| ✅ | Posunout Knihy a učebnice nahoru | tlačítko | 42 px |
+| ✅ | Posunout Knihy a učebnice dolů | tlačítko | 44 px |
 | ✅ | Smazat Knihy a učebnice | tlačítko | 44 px |
 | ✅ | Hobby a volný čas /hobby-a-volny-cas · 3 inz.Upravit | tlačítko | 56 px |
 | ✅ | Posunout Hobby a volný čas nahoru | tlačítko | 43 px |
 | ✅ | Posunout Hobby a volný čas dolů | tlačítko | 44 px |
-| ✅ | Smazat Hobby a volný čas | tlačítko | 44 px |
+| ✅ | Smazat Hobby a volný čas | tlačítko | 43 px |
 | ✅ | Potraviny a zemědělství /potraviny-a-zemedelstvi · 3 inz.Upr | tlačítko | 56 px |
 | ✅ | Posunout Potraviny a zemědělství nahoru | tlačítko | 43 px |
 | ✅ | Posunout Potraviny a zemědělství dolů | tlačítko | 44 px |
-| ✅ | Smazat Potraviny a zemědělství | tlačítko | 44 px |
+| ✅ | Smazat Potraviny a zemědělství | tlačítko | 43 px |
 | ✅ | Ostatní /ostatni · 3 inz.Upravit | tlačítko | 56 px |
-| ✅ | Posunout Ostatní nahoru | tlačítko | 43 px |
+| ✅ | Posunout Ostatní nahoru | tlačítko | 42 px |
 | ✅ | Posunout Ostatní dolů | tlačítko | 44 px |
-| ✅ | Smazat Ostatní | tlačítko | 44 px |
+| ✅ | Smazat Ostatní | tlačítko | 43 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -2073,28 +2233,26 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Mobily a příslušenství | odkaz | 21 px |
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
-| ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
 | ✅ | Plzeň | odkaz | 21 px |
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
-| ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
 | ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
 | ✅ | Nastavení cookies | tlačítko | 20 px |
 | ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -2114,6 +2272,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nezákonný obsah | odkaz | 44 px |
 | ✅ | Uživatelé | odkaz | 44 px |
 | ✅ | Zprávy | odkaz | 44 px |
+| ✅ | Podpora | odkaz | 44 px |
+| ✅ | Hromadné e-maily | odkaz | 44 px |
 | ✅ | Firemní účty | odkaz | 44 px |
 | ✅ | Partneři a XML import | odkaz | 44 px |
 | ✅ | XML export inzerátů | odkaz | 44 px |
@@ -2141,6 +2301,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Podmínky placených služeb | odkaz | 18 px |
 | ✅ | Pravidla inzerování | odkaz | 18 px |
 | ✅ | Informace pro spotřebitele | odkaz | 18 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -2149,7 +2310,6 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
@@ -2157,12 +2317,16 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
 | ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -2182,6 +2346,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nezákonný obsah | odkaz | 44 px |
 | ✅ | Uživatelé | odkaz | 44 px |
 | ✅ | Zprávy | odkaz | 44 px |
+| ✅ | Podpora | odkaz | 44 px |
+| ✅ | Hromadné e-maily | odkaz | 44 px |
 | ✅ | Firemní účty | odkaz | 44 px |
 | ✅ | Partneři a XML import | odkaz | 44 px |
 | ✅ | XML export inzerátů | odkaz | 44 px |
@@ -2206,6 +2372,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nová stránka | tlačítko | 39 px |
 | ✅ | Zobrazit stránku | odkaz | 46 px |
 | ✅ | Uložit | tlačítko | 48 px |
+| ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
 | ✅ | Elektronika | odkaz | 21 px |
@@ -2222,16 +2389,17 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Olomouc | odkaz | 21 px |
 | ✅ | České Budějovice | odkaz | 21 px |
 | ✅ | Hradec Králové | odkaz | 21 px |
-| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
+| ✅ | Přidat realitní kancelář | odkaz | 21 px |
+| ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
-| ✅ | Nastavení cookies | tlačítko | 20 px |
-| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -2251,6 +2419,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nezákonný obsah | odkaz | 44 px |
 | ✅ | Uživatelé | odkaz | 44 px |
 | ✅ | Zprávy | odkaz | 44 px |
+| ✅ | Podpora | odkaz | 44 px |
+| ✅ | Hromadné e-maily | odkaz | 44 px |
 | ✅ | Firemní účty | odkaz | 44 px |
 | ✅ | Partneři a XML import | odkaz | 44 px |
 | ✅ | XML export inzerátů | odkaz | 44 px |
@@ -2266,7 +2436,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Aktivní | zaškrtávátko (políčko) | 21 px |
 | ✅ | Uložit | tlačítko | 44 px |
 | ✅ | Přidat | tlačítko | 48 px |
-| ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
+| ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
 | ✅ | Elektronika | odkaz | 21 px |
 | ✅ | Mobily a příslušenství | odkaz | 21 px |
@@ -2284,14 +2455,16 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Hradec Králové | odkaz | 21 px |
 | ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
-| ✅ | Přidat realitní kancelář | odkaz | 21 px |
+| ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
 | ✅ | Nastavení cookies | tlačítko | 20 px |
 | ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -2311,6 +2484,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nezákonný obsah | odkaz | 44 px |
 | ✅ | Uživatelé | odkaz | 44 px |
 | ✅ | Zprávy | odkaz | 44 px |
+| ✅ | Podpora | odkaz | 44 px |
+| ✅ | Hromadné e-maily | odkaz | 44 px |
 | ✅ | Firemní účty | odkaz | 44 px |
 | ✅ | Partneři a XML import | odkaz | 44 px |
 | ✅ | XML export inzerátů | odkaz | 44 px |
@@ -2322,8 +2497,10 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nastavení | odkaz | 44 px |
 | ✅ | Import ze starého webu | odkaz | 44 px |
 | ✅ | Auditní log | odkaz | 44 px |
+| ✅ | Uložit | tlačítko | 48 px |
 | ✅ | Zobrazit hned | zaškrtávátko (popisek) | 23 px |
 | ✅ | Zobrazit hned | zaškrtávátko (políčko) | 21 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -2332,7 +2509,6 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
@@ -2340,16 +2516,20 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
 | ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -2369,6 +2549,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nezákonný obsah | odkaz | 44 px |
 | ✅ | Uživatelé | odkaz | 44 px |
 | ✅ | Zprávy | odkaz | 44 px |
+| ✅ | Podpora | odkaz | 44 px |
+| ✅ | Hromadné e-maily | odkaz | 44 px |
 | ✅ | Firemní účty | odkaz | 44 px |
 | ✅ | Partneři a XML import | odkaz | 44 px |
 | ✅ | XML export inzerátů | odkaz | 44 px |
@@ -2386,6 +2568,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Autobazar Morava s.r.o. | odkaz | 24 px |
 | ✅ | Na soukromý účet | tlačítko | 44 px |
 | ✅ | Reality Plus | odkaz | 24 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -2394,7 +2577,6 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
@@ -2402,16 +2584,20 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
 | ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -2431,6 +2617,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nezákonný obsah | odkaz | 44 px |
 | ✅ | Uživatelé | odkaz | 44 px |
 | ✅ | Zprávy | odkaz | 44 px |
+| ✅ | Podpora | odkaz | 44 px |
+| ✅ | Hromadné e-maily | odkaz | 44 px |
 | ✅ | Firemní účty | odkaz | 44 px |
 | ✅ | Partneři a XML import | odkaz | 44 px |
 | ✅ | XML export inzerátů | odkaz | 44 px |
@@ -2446,6 +2634,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nové0 | odkaz | 40 px |
 | ✅ | Schválené0 | odkaz | 40 px |
 | ✅ | Zamítnuté0 | odkaz | 40 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -2454,7 +2643,6 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
@@ -2462,16 +2650,20 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
 | ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -2491,6 +2683,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nezákonný obsah | odkaz | 44 px |
 | ✅ | Uživatelé | odkaz | 44 px |
 | ✅ | Zprávy | odkaz | 44 px |
+| ✅ | Podpora | odkaz | 44 px |
+| ✅ | Hromadné e-maily | odkaz | 44 px |
 | ✅ | Firemní účty | odkaz | 44 px |
 | ✅ | Partneři a XML import | odkaz | 44 px |
 | ✅ | XML export inzerátů | odkaz | 44 px |
@@ -2502,13 +2696,14 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nastavení | odkaz | 44 px |
 | ✅ | Import ze starého webu | odkaz | 44 px |
 | ✅ | Auditní log | odkaz | 44 px |
-| ✅ | ← Partneři a XML import | odkaz | 21 px |
+| ✅ | Zpět | odkaz | 48 px |
 | ✅ | Nové nabídky schvalovat ručněDoporučeno, dokud partnerovi ne | zaškrtávátko (popisek) | 117 px |
 | ✅ | Nové nabídky schvalovat ručněDoporučeno, dokud partnerovi ne | zaškrtávátko (políčko) | 21 px |
 | ✅ | Založit nový firemní účet | tlačítko | 40 px |
 | ✅ | Partner už u nás účet má | tlačítko | 40 px |
 | ✅ | Neukazovat telefonJinak ho zákazníci uvidí u nabídek a v pro | zaškrtávátko (popisek) | 70 px |
 | ✅ | Neukazovat telefonJinak ho zákazníci uvidí u nabídek a v pro | zaškrtávátko (políčko) | 21 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -2517,7 +2712,6 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
@@ -2525,16 +2719,20 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
 | ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -2554,6 +2752,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nezákonný obsah | odkaz | 44 px |
 | ✅ | Uživatelé | odkaz | 44 px |
 | ✅ | Zprávy | odkaz | 44 px |
+| ✅ | Podpora | odkaz | 44 px |
+| ✅ | Hromadné e-maily | odkaz | 44 px |
 | ✅ | Firemní účty | odkaz | 44 px |
 | ✅ | Partneři a XML import | odkaz | 44 px |
 | ✅ | XML export inzerátů | odkaz | 44 px |
@@ -2566,6 +2766,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Import ze starého webu | odkaz | 44 px |
 | ✅ | Auditní log | odkaz | 44 px |
 | ✅ | Nový export | tlačítko-odkaz | 48 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -2574,7 +2775,6 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
@@ -2582,16 +2782,20 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
 | ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -2611,6 +2815,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nezákonný obsah | odkaz | 44 px |
 | ✅ | Uživatelé | odkaz | 44 px |
 | ✅ | Zprávy | odkaz | 44 px |
+| ✅ | Podpora | odkaz | 44 px |
+| ✅ | Hromadné e-maily | odkaz | 44 px |
 | ✅ | Firemní účty | odkaz | 44 px |
 | ✅ | Partneři a XML import | odkaz | 44 px |
 | ✅ | XML export inzerátů | odkaz | 44 px |
@@ -2622,13 +2828,13 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nastavení | odkaz | 44 px |
 | ✅ | Import ze starého webu | odkaz | 44 px |
 | ✅ | Auditní log | odkaz | 44 px |
-| ✅ | ← XML export inzerátů | odkaz | 21 px |
+| ✅ | Zpět | odkaz | 48 px |
 | ✅ | Auto-moto7 podkategorií | tlačítko | 48 px |
 | ✅ | Celá kategorie Auto-moto | zaškrtávátko (políčko) | 22 px |
 | ✅ | Reality7 podkategorií | tlačítko | 48 px |
 | ✅ | Celá kategorie Reality | zaškrtávátko (políčko) | 22 px |
 | ✅ | Elektronika6 podkategorií | tlačítko | 48 px |
-| ✅ | Celá kategorie Elektronika | zaškrtávátko (políčko) | 21 px |
+| ✅ | Celá kategorie Elektronika | zaškrtávátko (políčko) | 22 px |
 | ✅ | Mobily a příslušenství4 podkategorií | tlačítko | 48 px |
 | ✅ | Celá kategorie Mobily a příslušenství | zaškrtávátko (políčko) | 22 px |
 | ✅ | Počítače a IT6 podkategorií | tlačítko | 48 px |
@@ -2636,7 +2842,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nábytek a bydlení6 podkategorií | tlačítko | 48 px |
 | ✅ | Celá kategorie Nábytek a bydlení | zaškrtávátko (políčko) | 22 px |
 | ✅ | Dům a zahrada6 podkategorií | tlačítko | 48 px |
-| ✅ | Celá kategorie Dům a zahrada | zaškrtávátko (políčko) | 21 px |
+| ✅ | Celá kategorie Dům a zahrada | zaškrtávátko (políčko) | 22 px |
 | ✅ | Oblečení a obuv5 podkategorií | tlačítko | 48 px |
 | ✅ | Celá kategorie Oblečení a obuv | zaškrtávátko (políčko) | 22 px |
 | ✅ | Děti a kojenecké potřeby5 podkategorií | tlačítko | 72 px |
@@ -2646,7 +2852,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Zvířata a chovatelské potřeby6 podkategorií | tlačítko | 72 px |
 | ✅ | Celá kategorie Zvířata a chovatelské potřeby | zaškrtávátko (políčko) | 22 px |
 | ✅ | Práce a brigády3 podkategorií | tlačítko | 48 px |
-| ✅ | Celá kategorie Práce a brigády | zaškrtávátko (políčko) | 22 px |
+| ✅ | Celá kategorie Práce a brigády | zaškrtávátko (políčko) | 21 px |
 | ✅ | Služby a řemesla6 podkategorií | tlačítko | 48 px |
 | ✅ | Celá kategorie Služby a řemesla | zaškrtávátko (políčko) | 22 px |
 | ✅ | Stroje a nářadí5 podkategorií | tlačítko | 48 px |
@@ -2656,37 +2862,38 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Sběratelství a starožitnosti6 podkategorií | tlačítko | 72 px |
 | ✅ | Celá kategorie Sběratelství a starožitnosti | zaškrtávátko (políčko) | 22 px |
 | ✅ | Knihy a učebnice6 podkategorií | tlačítko | 48 px |
-| ✅ | Celá kategorie Knihy a učebnice | zaškrtávátko (políčko) | 21 px |
+| ✅ | Celá kategorie Knihy a učebnice | zaškrtávátko (políčko) | 22 px |
 | ✅ | Hobby a volný čas6 podkategorií | tlačítko | 48 px |
-| ✅ | Celá kategorie Hobby a volný čas | zaškrtávátko (políčko) | 22 px |
+| ✅ | Celá kategorie Hobby a volný čas | zaškrtávátko (políčko) | 21 px |
 | ✅ | Potraviny a zemědělství6 podkategorií | tlačítko | 72 px |
-| ✅ | Celá kategorie Potraviny a zemědělství | zaškrtávátko (políčko) | 22 px |
+| ✅ | Celá kategorie Potraviny a zemědělství | zaškrtávátko (políčko) | 21 px |
 | ✅ | Ostatní4 podkategorií | tlačítko | 48 px |
 | ✅ | Celá kategorie Ostatní | zaškrtávátko (políčko) | 22 px |
 | ✅ | Hlavní město Praha | tlačítko | 40 px |
 | ✅ | Středočeský kraj | tlačítko | 40 px |
 | ✅ | Jihočeský kraj | tlačítko | 40 px |
 | ✅ | Plzeňský kraj | tlačítko | 40 px |
+| ✅ | Karlovarský kraj | tlačítko | 40 px |
+| ✅ | Ústecký kraj | tlačítko | 40 px |
+| ✅ | Liberecký kraj | tlačítko | 40 px |
+| ✅ | Královéhradecký kraj | tlačítko | 40 px |
 | ✅ | Pardubický kraj | tlačítko | 40 px |
 | ✅ | Kraj Vysočina | tlačítko | 40 px |
 | ✅ | Jihomoravský kraj | tlačítko | 40 px |
 | ✅ | Olomoucký kraj | tlačítko | 40 px |
-| ✅ | Zlínský kraj | tlačítko | 40 px |
-| ✅ | Moravskoslezský kraj | tlačítko | 40 px |
-| ✅ | Bratislavský kraj | tlačítko | 40 px |
-| ✅ | Trnavský kraj | tlačítko | 40 px |
 | ✅ | Nitriansky kraj | tlačítko | 40 px |
 | ✅ | Trenčiansky kraj | tlačítko | 40 px |
 | ✅ | Žilinský kraj | tlačítko | 40 px |
 | ✅ | Banskobystrický kraj | tlačítko | 40 px |
 | ✅ | Prešovský kraj | tlačítko | 40 px |
 | ✅ | Košický kraj | tlačítko | 40 px |
-| ✅ | Jen inzeráty s fotkouSrovnávače a Google bez fotky nabídku o | zaškrtávátko (políčko) | 22 px |
-| ✅ | Zahrnout nabídky partnerů z XML importuVýchozí ne – nabídky  | zaškrtávátko (popisek) | 94 px |
-| ✅ | Zahrnout nabídky partnerů z XML importuVýchozí ne – nabídky  | zaškrtávátko (políčko) | 21 px |
-| ✅ | Feed zapnutýVypnutý feed na své adrese nic nevrací (nastaven | zaškrtávátko (popisek) | 70 px |
-| ✅ | Feed zapnutýVypnutý feed na své adrese nic nevrací (nastaven | zaškrtávátko (políčko) | 20 px |
-| ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
+| ✅ | Jen inzeráty s fotkouSrovnávače a Google bez fotky nabídku o | zaškrtávátko (popisek) | 70 px |
+| ✅ | Jen inzeráty s fotkouSrovnávače a Google bez fotky nabídku o | zaškrtávátko (políčko) | 20 px |
+| ✅ | Jen inzeráty firemBez soukromých inzerentů. | zaškrtávátko (popisek) | 47 px |
+| ✅ | Jen inzeráty firemBez soukromých inzerentů. | zaškrtávátko (políčko) | 21 px |
+| ✅ | Zahrnout nabídky partnerů z XML importuVýchozí ne – nabídky  | zaškrtávátko (políčko) | 22 px |
+| ✅ | Načíst náhled | tlačítko | 48 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
 | ✅ | Elektronika | odkaz | 21 px |
@@ -2703,15 +2910,18 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Olomouc | odkaz | 21 px |
 | ✅ | České Budějovice | odkaz | 21 px |
 | ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
-| ✅ | Přidat realitní kancelář | odkaz | 21 px |
-| ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -2731,6 +2941,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nezákonný obsah | odkaz | 44 px |
 | ✅ | Uživatelé | odkaz | 44 px |
 | ✅ | Zprávy | odkaz | 44 px |
+| ✅ | Podpora | odkaz | 44 px |
+| ✅ | Hromadné e-maily | odkaz | 44 px |
 | ✅ | Firemní účty | odkaz | 44 px |
 | ✅ | Partneři a XML import | odkaz | 44 px |
 | ✅ | XML export inzerátů | odkaz | 44 px |
@@ -2743,6 +2955,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Import ze starého webu | odkaz | 44 px |
 | ✅ | Auditní log | odkaz | 44 px |
 | ✅ | Načíst náhled | tlačítko | 48 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -2751,7 +2964,6 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
@@ -2759,17 +2971,21 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
 | ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
 | ✅ | Informace pro spotřebitele | odkaz | 44 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -2789,6 +3005,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nezákonný obsah | odkaz | 44 px |
 | ✅ | Uživatelé | odkaz | 44 px |
 | ✅ | Zprávy | odkaz | 44 px |
+| ✅ | Podpora | odkaz | 44 px |
+| ✅ | Hromadné e-maily | odkaz | 44 px |
 | ✅ | Firemní účty | odkaz | 44 px |
 | ✅ | Partneři a XML import | odkaz | 44 px |
 | ✅ | XML export inzerátů | odkaz | 44 px |
@@ -2804,6 +3022,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | PremoderaceKaždý nový inzerát (i změna textu schváleného) če | zaškrtávátko (políčko) | 21 px |
 | ✅ | Uložit nastavení | tlačítko | 48 px |
 | ✅ | Přeindexovat vyhledávání | tlačítko | 48 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -2812,7 +3031,6 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
@@ -2820,16 +3038,20 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
 | ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |
@@ -2849,6 +3071,8 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Nezákonný obsah | odkaz | 44 px |
 | ✅ | Uživatelé | odkaz | 44 px |
 | ✅ | Zprávy | odkaz | 44 px |
+| ✅ | Podpora | odkaz | 44 px |
+| ✅ | Hromadné e-maily | odkaz | 44 px |
 | ✅ | Firemní účty | odkaz | 44 px |
 | ✅ | Partneři a XML import | odkaz | 44 px |
 | ✅ | XML export inzerátů | odkaz | 44 px |
@@ -2861,17 +3085,12 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Import ze starého webu | odkaz | 44 px |
 | ✅ | Auditní log | odkaz | 44 px |
 | ✅ | Administrátor | odkaz | 21 px |
-| ✅ | USER/cmx4y5fdp006s7drzclrcd9ls | odkaz | 20 px |
+| ✅ | USER/cmx5yxczl006s7dy5u1wfbp4x | odkaz | 20 px |
 | ✅ | Otevřít | odkaz | 20 px |
 | ✅ | Podrobnosti | tlačítko | 20 px |
 | ✅ | Jana Nováková | odkaz | 21 px |
-| ✅ | USER/cmx4y5fdw006t7drz6u30tpvu | odkaz | 20 px |
-| ✅ | USER/cmx4y5fe1006v7drzd2kq1ck2 | odkaz | 20 px |
-| ✅ | Test Ověření | odkaz | 21 px |
-| ✅ | USER/cmx4yc86f00007dj9rq3dpqt7 | odkaz | 20 px |
-| ✅ | USER/cmx4yc4y700007dgxs0fxf76n | odkaz | 20 px |
-| ✅ | Petr Svoboda | odkaz | 21 px |
-| ✅ | USER/cmx4y5fdz006u7drze4bftmk6 | odkaz | 20 px |
+| ✅ | USER/cmx5yxczq006t7dy5xbm30pmo | odkaz | 20 px |
+| ✅ | Napsat na podporu | tlačítko | 48 px |
 | ✅ | podpora@dejinzerat.cz | odkaz | 21 px |
 | ✅ | Auto-moto | odkaz | 21 px |
 | ✅ | Reality | odkaz | 21 px |
@@ -2880,7 +3099,6 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Počítače a IT | odkaz | 21 px |
 | ✅ | Nábytek a bydlení | odkaz | 21 px |
 | ✅ | Dům a zahrada | odkaz | 21 px |
-| ✅ | Oblečení a obuv | odkaz | 21 px |
 | ✅ | Praha | odkaz | 21 px |
 | ✅ | Brno | odkaz | 21 px |
 | ✅ | Ostrava | odkaz | 21 px |
@@ -2888,16 +3106,20 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Liberec | odkaz | 21 px |
 | ✅ | Olomouc | odkaz | 21 px |
 | ✅ | České Budějovice | odkaz | 21 px |
-| ✅ | Hradec Králové | odkaz | 21 px |
+| ✅ | Přidat inzerát | odkaz | 21 px |
 | ✅ | Přidat autobazar | odkaz | 21 px |
 | ✅ | Přidat realitní kancelář | odkaz | 21 px |
 | ✅ | Topování a ceník | odkaz | 21 px |
 | ✅ | Bezpečný nákup | odkaz | 21 px |
 | ✅ | Nápověda | odkaz | 21 px |
+| ✅ | Podpora – moje dotazy | odkaz | 21 px |
 | ✅ | Kontakt | odkaz | 21 px |
 | ✅ | Podmínky používání | odkaz | 21 px |
 | ✅ | Cookies | odkaz | 21 px |
 | ✅ | Pravidla inzerování | odkaz | 21 px |
+| ✅ | Nastavení cookies | tlačítko | 20 px |
+| ✅ | Tmavý režim | tlačítko | 39 px |
+| ✅ | Domů | odkaz | 64 px |
 | ✅ | Oblíbené | odkaz | 64 px |
 | ✅ | (ikona bez popisku) | odkaz | 64 px |
 | ✅ | Účet | odkaz | 64 px |

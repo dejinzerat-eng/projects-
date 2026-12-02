@@ -2,13 +2,15 @@ import { Zap } from 'lucide-react';
 import { api } from '@/lib/api';
 import { price } from '@/lib/format';
 import { social } from '@/lib/seo';
+import { BackButton } from '@/components/back-button';
 const description = 'Základní inzerát je na DEJINZERAT.cz vždy zdarma. Přehled cen topování a zvýhodnění inzerátů.';
 export const metadata = { title: 'Ceník a zvýhodnění inzerátů', description, alternates: { canonical: '/cenik' }, ...social({ title: 'Ceník a zvýhodnění inzerátů', description, path: '/cenik' }) };
 type Item = { code: string; name: string; description: string | null; priceCzk: number; durationDays: number | null };
 export default async function Page() {
   const items = await api<Item[]>('/prices', { revalidate: 300, auth: false }).catch(() => []);
   return (
-    <div className="container-x py-10">
+    <div className="container-x py-6 sm:py-10">
+      <BackButton fallback="/" className="mb-2" />
       <h1 className="h-display text-4xl font-bold">Ceník</h1>
       <p className="mt-2 max-w-xl text-lg text-muted">Základní inzerát je vždy zdarma. Chcete prodat rychleji? Zviditelněte svou nabídku.</p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

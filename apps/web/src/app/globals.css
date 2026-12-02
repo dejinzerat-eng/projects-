@@ -126,6 +126,10 @@ body { background: var(--paper); color: var(--ink); font-feature-settings: 'ss01
   .region-map text { font-size: 28px; font-weight: 700; fill: var(--ink-2); pointer-events: none; }
   .region-map a[data-active] text { fill: #fff; }
   /* Karty kategorií na úvodní stránce: 3D ilustrace v pastelové dlaždici (barvy --c1/--c2 nastavuje CategoryArt) */
+  /* Decentní tlačítko Zpět (components/back-button.tsx, docs/TLACITKO-ZPET.md): smaragdový text se šipkou, velká dotyková plocha */
+  .back-link { @apply -ml-2 inline-flex h-11 items-center gap-1.5 rounded-xl px-2 pr-3 text-[15px] font-semibold text-brand-ink select-none hover:bg-surface-2; transition: background-color .15s, transform .08s ease-out; touch-action: manipulation; }
+  .back-link:active { transform: scale(0.95); background: var(--surface-2); }
+  .back-link-spin { @apply inline-block size-5 shrink-0 animate-spin rounded-full border-[2.5px] border-current border-r-transparent; }
   .cat-card { @apply flex min-w-0 items-center gap-3 rounded-2xl border border-line bg-surface p-2.5 pr-3 text-left; box-shadow: var(--shadow-card); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
   .cat-card:hover, .cat-card:focus-visible { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
   .cat-art { @apply grid shrink-0 place-items-center rounded-[14px]; background: color-mix(in srgb, var(--c2) var(--cat-tint), var(--surface)); }
@@ -175,6 +179,7 @@ button[data-busy]:not(.btn):has(> svg) > svg { display: none; }
     .chip { height: 2.5rem; font-size: 15px; padding-inline: 0.875rem; }
     .filters-compact .input { height: 2.75rem; font-size: 16px; }
     .filters-compact .chip { height: 2.25rem; font-size: 14px; }
+    .back-link { height: 3rem; font-size: 17px; }
   }
 }
 

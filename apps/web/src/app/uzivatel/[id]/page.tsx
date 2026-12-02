@@ -17,6 +17,7 @@ import type { ListingCard } from '@/lib/types';
 import { ActiveListings } from './active-listings';
 import { OfferHistory, type HistoryPage } from './offer-history';
 import { ProfilePhone } from './profile-phone';
+import { BackButton } from '@/components/back-button';
 
 interface Company { verified: boolean; name: string | null; ico: string | null; vatId: string | null; address: string | null; verifiedAt: string | null; aresUrl: string | null }
 interface Profile {
@@ -57,6 +58,7 @@ export default async function Page({ params }: Props) {
   return (
     <div className="container-x py-6 sm:py-8">
       <JsonLd data={profileJsonLd(p)} />
+      <BackButton fallback="/" className="mb-2" />
       <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
         <aside className="min-w-0 space-y-4">
           <div className="card p-5 sm:p-6">

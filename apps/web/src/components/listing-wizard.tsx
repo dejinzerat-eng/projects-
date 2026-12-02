@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { call } from '@/lib/client';
 import { CONDITION_LABEL, price as fmtPrice } from '@/lib/format';
 import { Turnstile, useProviders } from './auth-forms';
+import { BackButton } from './back-button';
 import { CategoryIcon } from './icons';
 import { LocationFields } from './location-fields';
 import { useToast } from './toast';
@@ -64,7 +65,7 @@ async function send<T>(path: string, method: string, body: unknown): Promise<T> 
  * Průvodce vložením a úpravou inzerátu. `guest` = návštěvník bez přihlášení: v náhledu vyplní e-mail,
  * po odeslání dostane odkaz, který e-mail ověří, založí účet a inzerát zveřejní (API /listings/guest).
  */
-export function ListingWizard({ initial, defaultCity, categories, userId, guest: guestProp = false }: { initial?: WizardInitial; defaultCity?: string | null; categories: WizardCategory[]; userId?: string; guest?: boolean }) {
+export function ListingWizard({ initial, defaultCity, categories, userId, guest: guestProp = false, intro }: { initial?: WizardInitial; defaultCity?: string | null; categories: WizardCategory[]; userId?: string; guest?: boolean; intro?: React.ReactNode }) {
   // Po přihlášení heslem přímo ve formuláři (e-mail už měl účet) pokračuje průvodce jako u přihlášeného
   const [guest, setGuest] = useState(guestProp);
   // Rozpracovaný inzerát v prohlížeči patří přihlášenému uživateli (sdílený počítač)
@@ -321,6 +322,13 @@ export function ListingWizard({ initial, defaultCity, categories, userId, guest:
 
   return (
     <div className="mx-auto max-w-3xl">
+      {/* Zpět nahoře: v dalších krocích o krok zpět, v prvním kroku z formuláře pryč (rozepsané zůstane uložené). docs/TLACITKO-ZPET.md */}
+      <div className="mb-3">
+        {step > 0
+          ? <button type="button" onClick={back} className="back-link"><ArrowLeft className="size-5" aria-hidden /><span>Zpět</span></button>
+          : <BackButton fallback={fromServer ? '/muj-ucet/inzeraty' : '/'} />}
+      </div>
+      {step === 0 && intro}
       <ol className="mb-8 flex items-center gap-1.5" aria-label="Kroky">
         {STEPS.map((s, i) => (
           <li key={s} className="flex flex-1 flex-col gap-2">

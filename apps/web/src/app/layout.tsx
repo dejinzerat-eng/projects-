@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Onest } from 'next/font/google';
+import { BackTracker } from '@/components/back-button';
 import { CookieBar } from '@/components/cookie-bar';
 import { Footer } from '@/components/footer';
 import { Header } from '@/components/header';
@@ -39,6 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Footer />
           <CookieBar />
           <PressFeedback />
+          <BackTracker />
           <SupportButton me={me ? { email: me.email, name: me.name, verified: !!me.emailVerifiedAt } : null} />
           <MobileNav unread={me ? { messages: me.unreadMessages, notifications: me.unreadNotifications } : undefined} loggedIn={!!me} />
         </ToastProvider>
