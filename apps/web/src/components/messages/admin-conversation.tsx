@@ -1,12 +1,13 @@
 'use client';
 import Link from 'next/link';
-import { ArrowLeft, Eye } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { call } from '@/lib/client';
 import { ago, listingUrl } from '@/lib/format';
 import { useToast } from '../toast';
 import { PhotoButton } from '../lightbox';
 import { MessageWarning, type MessageWarningData } from './message-warning';
+import { BackButton } from '@/components/back-button';
 
 interface Person { id: string; name: string; email: string; status: string; createdAt: string }
 export interface AdminConv {
@@ -24,7 +25,7 @@ export function AdminConversation({ c, isAdmin }: { c: AdminConv; isAdmin: boole
   const open = c.reports.filter((r) => r.status === 'OPEN');
   return (
     <div className="space-y-5">
-      <Link href="/admin/nahlaseni" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"><ArrowLeft className="size-4" />Nahlášený obsah</Link>
+      <BackButton fallback="/admin/nahlaseni" />
       <div>
         <h1 className="h-display text-3xl font-bold">Nahlášená konverzace</h1>
         <p className="mt-1 flex items-center gap-1.5 text-sm text-muted"><Eye className="size-4" aria-hidden />Jen ke čtení. Zobrazení je zapsané v auditu.</p>

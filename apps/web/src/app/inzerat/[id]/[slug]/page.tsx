@@ -20,6 +20,7 @@ import { listingJsonLd } from '@/lib/jsonld';
 import { social } from '@/lib/seo';
 import { ago, CONDITION_LABEL, OFFER_LABEL, plural, price, STATUS_LABEL } from '@/lib/format';
 import type { FilterDef, ListingCard } from '@/lib/types';
+import { BackButton } from '@/components/back-button';
 
 interface Detail {
   id: string; slug: string; title: string; description: string; price: number | null; priceNegotiable: boolean; currency: string;
@@ -83,11 +84,14 @@ export default async function Page({ params }: Props) {
     <div className="container-x py-4 sm:py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       {l.category.parent && <TrackView id={l.id} cat={l.category.parent.slug} sub={l.category.slug} />}
-      <nav className="mb-4 flex flex-wrap items-center gap-1.5 text-sm text-muted" aria-label="Drobečková navigace">
-        <Link href="/" className="hover:text-ink">Domů</Link><span>/</span>
-        <Link href={`/kategorie/${parent.slug}`} className="hover:text-ink">{parent.name}</Link><span>/</span>
-        <Link href={`/kategorie/${parent.slug}/${l.category.slug}`} className="hover:text-ink">{l.category.name}</Link>
-      </nav>
+      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 sm:mb-4">
+        <BackButton fallback={`/kategorie/${parent.slug}/${l.category.slug}`} />
+        <nav className="flex min-w-0 flex-wrap items-center gap-1.5 text-sm text-muted" aria-label="Drobečková navigace">
+          <Link href="/" className="hover:text-ink">Domů</Link><span>/</span>
+          <Link href={`/kategorie/${parent.slug}`} className="hover:text-ink">{parent.name}</Link><span>/</span>
+          <Link href={`/kategorie/${parent.slug}/${l.category.slug}`} className="hover:text-ink">{l.category.name}</Link>
+        </nav>
+      </div>
 
       {l.isOwner && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3 pl-4">

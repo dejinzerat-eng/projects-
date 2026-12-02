@@ -6,6 +6,7 @@ import { api, ApiError } from '@/lib/api';
 import { fillTokens, getOperator } from '@/lib/operator';
 import { redirectOrNotFound } from '@/lib/redirects';
 import { social } from '@/lib/seo';
+import { BackButton } from '@/components/back-button';
 
 type P = { slug: string; title: string; content: string; updatedAt: string; description?: string | null; effectiveFrom?: string | null; reviewedAt?: string | null };
 type Props = { params: Promise<{ slug: string }> };
@@ -43,7 +44,8 @@ function SupportBox() {
 export default async function Page({ params }: Props) {
   const p = await load((await params).slug);
   return (
-    <article className="container-x max-w-3xl py-10">
+    <article className="container-x max-w-3xl py-6 sm:py-10">
+      <BackButton fallback="/" className="mb-2" />
       <h1 className="h-display text-3xl font-bold sm:text-4xl">{p.title}</h1>
       <p className="mt-2 text-sm text-muted">
         {p.effectiveFrom ? <>Účinné od {date(p.effectiveFrom)} · </> : null}

@@ -6,5 +6,5 @@ import { AuthShell } from '@/components/auth-shell';
 export const metadata: Metadata = { title: 'Zapomenuté heslo', robots: { index: false } };
 
 export default function Page() {
-  return <AuthShell title="Zapomenuté heslo" subtitle="Pošleme vám odkaz pro nastavení nového hesla."><Suspense><ForgotForm /></Suspense></AuthShell>;
+  return <AuthShell back="/prihlaseni" title="Zapomenuté heslo" subtitle="Pošleme vám odkaz pro nastavení nového hesla."><Suspense><ForgotForm /></Suspense></AuthShell>;
 }
