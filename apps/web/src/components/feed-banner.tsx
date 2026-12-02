@@ -10,6 +10,9 @@ const onPage = new Map<string, number>();
 const claim = (id: string) => onPage.set(id, (onPage.get(id) ?? 0) + 1);
 const release = (id: string) => { const n = (onPage.get(id) ?? 1) - 1; if (n > 0) onPage.set(id, n); else onPage.delete(id); };
 
+/** U kterého obrázku (varianty) má banner příště pokračovat, až se do nějakého místa vrátí (id → index). */
+const nextVariant = new Map<string, number>();
+
 const variantsOf = (ad: GridAd) => (ad.variants?.length ? ad.variants : [{ id: ad.variantId, imageUrl: ad.imageUrl }]);
 
 /**
@@ -18,7 +21,8 @@ const variantsOf = (ad: GridAd) => (ad.variants?.length ? ad.variants : [{ id: a
  * Na mobilu (2 sloupce) je to celý řádek, na širší obrazovce sdílí řádek s inzeráty a má zhruba jejich výšku
  * (na úvodní stránce se poslední řada na počítači doplní inzeráty, aby nebyly díry – ListingGrid `fill`).
  * Má-li banner víc variant, plynule se v kartě střídají. Je-li aktivních bannerů víc než míst na stránce (`pool`),
- * přejde místo po ukázání všech variant na další banner, který zrovna není vidět – každé místo tak střídá i reklamy.
+ * přejde místo při každém střídání (výchozí 6 s) na další banner, který zrovna není vidět – každé místo tak střídá firmy
+ * (přání Kose 2. 12. 2026) a varianty jednoho banneru se ukazují postupně při dalších kolech.
  * Spravuje se v administraci › Reklamní bannery; docs/BANNERY-MEZI-INZERATY.md.
  */
 export function FeedBanner({ ad, pool, index }: { ad: GridAd; pool?: GridAd[]; index?: number }) {
@@ -38,7 +42,8 @@ export function FeedBanner({ ad, pool, index }: { ad: GridAd; pool?: GridAd[]; i
   useEffect(() => { claim(mine.current); return () => release(mine.current); }, []);
 
   // Střídání (interval z administrace, výchozí 6 s) – jen když je karta vidět, karta prohlížeče je v popředí
-  // a návštěvník nemá zapnuté „omezit pohyb“. Nejdřív varianty banneru; po ukázání všech přejde na volný banner.
+  // a návštěvník nemá zapnuté „omezit pohyb“. Je-li volný banner (není na stránce), přejde na něj s jeho dalším obrázkem;
+  // jinak se střídají obrázky (varianty) současného banneru.
   // Obrázky dalších variant a bannerů se načítají až při prvním ukázání.
   useEffect(() => {
     const canSwap = list.length > 1;
@@ -51,9 +56,13 @@ export function FeedBanner({ ad, pool, index }: { ad: GridAd; pool?: GridAd[]; i
       if (!visible || document.hidden) return;
       ticks++;
       let next: { b: number; v: number } | null = null;
-      if (canSwap && ticks >= variants.length) {
+      if (canSwap) {
         const j = nextFreeBanner(cur.b, list.length, (i) => onPage.has(list[i].id));
-        if (j >= 0) { next = { b: j, v: start(j) }; release(mine.current); mine.current = list[j].id; claim(mine.current); }
+        if (j >= 0) {
+          next = { b: j, v: Math.min(nextVariant.get(list[j].id) ?? start(j), variantsOf(list[j]).length - 1) };
+          nextVariant.set(banner.id, (cur.v + ticks) % variants.length); // tady se příště pokračuje dalším obrázkem
+          release(mine.current); mine.current = list[j].id; claim(mine.current);
+        }
       }
       if (!next && variants.length > 1) next = { b: cur.b, v: (cur.v + ticks) % variants.length };
       if (!next) return;

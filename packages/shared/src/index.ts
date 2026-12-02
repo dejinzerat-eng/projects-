@@ -15,3 +15,4 @@ export * from './partners';
 export * from './feed-banners';
 export * from './support';
 export * from './seasons';
+export * from './home-latest';

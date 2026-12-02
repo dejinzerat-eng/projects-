@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, NotFoundException, Param, Patch, PipeTransform, Post, Query, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { Prisma } from '@prisma/client';
-import { effectiveFilters, fromSearchString, parseNaturalQuery, parseSellerQuery } from '@dej/shared';
+import { effectiveFilters, fromSearchString, mixByCategory, parseNaturalQuery, parseSellerQuery } from '@dej/shared';
 import type { Request } from 'express';
 import { z } from 'zod';
 import { Auth, AuthUser, CurrentUser } from '../common/auth.guard';
@@ -75,8 +75,30 @@ export class ListingsController {
   }
 
   @Get('listings/latest')
-  async latest(@Query('limit') limit = '12') {
-    return (await this.search.search({ sort: 'newest' }, { limit: Math.min(48, Number(limit) || 12) })).hits;
+  async latest(@Query('limit') limit = '12', @Query('mix') mix?: string) {
+    const n = Math.min(48, Number(limit) || 12);
+    if (mix === 'kategorie') return this.latestMixed(n);
+    return (await this.search.search({ sort: 'newest' }, { limit: n })).hits;
+  }
+
+  /** Mezipaměť pro úvodní stránku (dotaz na každou hlavní kategorii) – 30 s, stejně jako ostatní části úvodní stránky. */
+  private mixed = new Map<number, { at: number; data: Promise<unknown[]> }>();
+
+  /**
+   * Nejnovější inzeráty ze všech hlavních kategorií (úvodní stránka, přání Kose 2. 12. 2026): počet zůstává,
+   * jen se berou střídavě z každé kategorie (mixByCategory), aby nejnovější nebyly jen z jedné nebo dvou kategorií.
+   */
+  private latestMixed(n: number) {
+    const hit = this.mixed.get(n);
+    if (hit && Date.now() - hit.at < 30_000) return hit.data;
+    const data = (async () => {
+      const roots = await this.prisma.category.findMany({ where: { parentId: null, active: true }, select: { slug: true } });
+      const groups = await Promise.all(roots.map((c) => this.search.search({ sort: 'newest', category: c.slug }, { limit: n }).then((r) => r.hits).catch(() => [])));
+      return mixByCategory(groups, n);
+    })();
+    this.mixed.set(n, { at: Date.now(), data });
+    data.catch(() => this.mixed.delete(n));
+    return data;
   }
 
   @Auth()
