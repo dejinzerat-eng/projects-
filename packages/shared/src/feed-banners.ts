@@ -57,7 +57,9 @@ export function mixFeed<T>(items: T[], every: number, bannerCount: number, start
  */
 export const HOME_BANNER_EVERY = 8;
 export const HOME_MAX_BANNERS = 3;
-/** Inzerátů na úvodní stránce celkem = 12 řad po 2; Doporučené 8 + Nejnovější 16 (bez Prémiových). */
+/** Inzerátů na úvodní stránce celkem = 12 řad po 2; Doporučené 8 + Nejnovější 16 (bez Prémiových).
+ *  Na počítači se navíc doplní až 3 inzeráty na sekci, aby řady s bannerem byly plné (HOME_FILL). */
+export const HOME_FILL = 3;
 export const HOME_LISTINGS = 24;
 export const HOME_FEATURED = 8;
 export const HOME_LATEST = 16;
@@ -73,6 +75,15 @@ export function homeAdSlots(counts: number[], every = HOME_BANNER_EVERY, max = H
     offset += n; used += here;
     return out;
   });
+}
+
+/**
+ * Kolik inzerátů navíc doplnit, aby poslední řada mřížky s `cols` sloupci byla plná (banner zabírá 2 místa).
+ * Úvodní stránka tím na počítači (3 nebo 4 sloupce) nemá díry ani banner sám na řádku; na mobilu se nic nepřidává.
+ */
+export function gridFillCount(entries: FeedEntry<unknown>[], cols: number): number {
+  const cells = entries.reduce((n, e) => n + (e.kind === 'banner' ? 2 : 1), 0);
+  return (cols - (cells % cols)) % cols;
 }
 
 /** Kolik bannerů se do mřížky s `count` inzeráty vejde (pro posun začátku u další mřížky na stejné stránce). */

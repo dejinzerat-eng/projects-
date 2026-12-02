@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { BadgeCheck, Building2, MapPin, Zap } from 'lucide-react';
 import { ago, CONDITION_LABEL, listingUrl, offerBadge, price } from '@/lib/format';
-import { mixFeed } from '@dej/shared';
+import { gridFillCount, mixFeed } from '@dej/shared';
 import type { GridAds } from '@/lib/feed-banners';
 import type { ListingCard as L } from '@/lib/types';
 import { FavoriteButton } from './favorite-button';
@@ -50,15 +50,27 @@ export function ListingCard({ l, priority, favorite }: { l: L; priority?: boolea
 /**
  * Mřížka inzerátů. `favorites` = ID oblíbených přihlášeného uživatele (srdíčka svítí správně).
  * `ads` = reklamní bannery zamíchané mezi inzeráty (za každým N-tým, přes 2 sloupce; docs/BANNERY-MEZI-INZERATY.md).
- * `grid-flow-dense`: když se banner na širší obrazovce nevejde na konec řádku, prázdné místo zaplní další inzerát.
+ * `grid-flow-row-dense`: když se banner na širší obrazovce nevejde na konec řádku, prázdné místo zaplní další inzerát.
+ * `fill` = záložní inzeráty jen pro počítač: doplní poslední řadu při 3 (md) a 4 (xl) sloupcích, aby v mřížce
+ * s bannerem nebyly díry (úvodní stránka). Na mobilu se neukazují.
  */
-export function ListingGrid({ items, favorites, ads }: { items: L[]; favorites?: Set<string>; ads?: GridAds | null }) {
+export function ListingGrid({ items, favorites, ads, fill }: { items: L[]; favorites?: Set<string>; ads?: GridAds | null; fill?: L[] }) {
   const entries = mixFeed(items, ads?.every ?? 0, ads?.banners.length ?? 0, ads?.start ?? 0, { offset: ads?.offset, limit: ads?.limit, trailing: ads?.trailing });
+  const hasAd = entries.some((e) => e.kind === 'banner');
+  const needMd = hasAd && fill ? gridFillCount(entries, 3) : 0;
+  const needXl = hasAd && fill ? gridFillCount(entries, 4) : 0;
+  const extra = (fill ?? []).slice(0, Math.max(needMd, needXl));
   return (
     <div className={`grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4 ${ads ? 'grid-flow-row-dense' : ''}`}>
       {entries.map((e) => (e.kind === 'listing'
         ? <ListingCard key={e.item.id} l={e.item} priority={e.index < 4} favorite={favorites?.has(e.item.id)} />
-        : <FeedBanner key={`ad-${e.slot}`} ad={ads!.banners[e.banner]} trailing={e.trailing} />))}
+        : <FeedBanner key={`ad-${e.slot}`} ad={ads!.banners[e.banner]} />))}
+      {extra.map((l, k) => (
+        // display: contents – karta se chová jako běžná položka mřížky; viditelnost podle počtu sloupců
+        <div key={`fill-${l.id}`} className={`hidden ${k < needMd ? 'md:contents' : ''} ${k < needXl ? 'xl:contents' : 'xl:hidden'}`} data-fill>
+          <ListingCard l={l} favorite={favorites?.has(l.id)} />
+        </div>
+      ))}
     </div>
   );
 }
