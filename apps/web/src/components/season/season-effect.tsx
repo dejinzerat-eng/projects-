@@ -8,8 +8,8 @@ import type { SeasonEffect as Effect, SeasonEffectScope } from '@dej/shared';
  * v telefonu/počítači zapnuté „Omezit pohyb“, a stojí, když je karta prohlížeče na pozadí.
  * Kód animace se stáhne až po načtení stránky (nezdržuje první zobrazení).
  */
-/** `scope` „hero“ = jen ve svátečním pásu na úvodní stránce, „all“ = přes celou obrazovku na všech stránkách. */
-export function SeasonEffect({ effect, scope, onDark = false }: { effect: Effect; scope: SeasonEffectScope | 'hero'; onDark?: boolean }) {
+/** `scope` „hero“ = jen v úvodu úvodní stránky, „all“ = přes celou obrazovku na všech stránkách. */
+export function SeasonEffect({ effect, scope, onDark }: { effect: Effect; scope: SeasonEffectScope | 'hero'; onDark?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   // Plátno se vloží až v prohlížeči a jen bez „Omezit pohyb“ (na serveru o nastavení návštěvníka nevíme)
   const [motionOk, setMotionOk] = useState(false);

@@ -1,7 +1,7 @@
 import type { SeasonEffect } from '@dej/shared';
 
 /**
- * Částice pro sváteční animaci. Málo částic (na telefonu ~18, na počítači ~40), ~30 snímků za vteřinu,
+ * Částice pro sváteční animaci. Málo částic (v úvodním pásu ~10–22, přes celou obrazovku ~14–40), ~30 snímků za vteřinu,
  * pauza na skryté kartě. Vrací funkci, která animaci zastaví a plátno vyčistí.
  */
 interface P { x: number; y: number; r: number; vx: number; vy: number; rot: number; vr: number; phase: number; color: string }
@@ -13,11 +13,12 @@ const COLORS: Record<Exclude<SeasonEffect, 'zadna'>, string[]> = {
   listi: ['#e8590c', '#f08c00', '#c2410c', '#a16207'],
 };
 
-export function runParticles(canvas: HTMLCanvasElement, effect: SeasonEffect, onDark = false): () => void {
+export function runParticles(canvas: HTMLCanvasElement, effect: SeasonEffect, onDarkBg?: boolean): () => void {
   if (effect === 'zadna') return () => undefined;
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => undefined;
-  // Na tmavém svátečním pásu bílý sníh a světlejší konfety
+  const onDark = onDarkBg ?? document.documentElement.dataset.theme === 'dark';
+  // Na tmavém pozadí (tmavý režim) bílý sníh a světlejší konfety
   const colors = onDark && effect === 'snih' ? ['#ffffff', '#f1f5f9', '#e2ecf5'] : onDark && effect === 'konfety' ? ['#f2d16b', '#ffffff', '#e0a100', '#a9c6f0'] : COLORS[effect];
   let w = 0, h = 0, raf = 0, last = 0;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -27,7 +28,8 @@ export function runParticles(canvas: HTMLCanvasElement, effect: SeasonEffect, on
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
   resize();
-  const count = Math.round(Math.min(40, Math.max(14, w / 32)) * (h < 500 ? 0.8 : 1));
+  // Decentně: v úvodním pásu málo částic (telefon ~10, počítač ~22), přes celou obrazovku víc
+  const count = Math.round(h < 500 ? Math.min(22, Math.max(10, w / 60)) : Math.min(40, Math.max(14, w / 32)));
   const rand = (a: number, b: number) => a + Math.random() * (b - a);
   const make = (initial: boolean): P => {
     const big = effect === 'snih' ? rand(2, 4.2) : effect === 'konfety' ? rand(3, 5) : rand(4.5, 7.5);
@@ -71,7 +73,7 @@ export function runParticles(canvas: HTMLCanvasElement, effect: SeasonEffect, on
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
       ctx.fillStyle = p.color;
-      ctx.globalAlpha = effect === 'snih' ? (onDark ? 0.35 + (p.r / 4.2) * 0.5 : 0.85) : 0.8;
+      ctx.globalAlpha = effect === 'snih' ? (onDark ? 0.3 + (p.r / 4.2) * 0.45 : 0.7) : 0.7;
       if (effect === 'snih') { ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill(); }
       else if (effect === 'konfety') { ctx.scale(1, Math.cos(p.phase * 2)); ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); }
       else if (effect === 'srdicka') heart(p.r);

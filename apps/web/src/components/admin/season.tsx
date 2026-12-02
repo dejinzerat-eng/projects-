@@ -4,14 +4,14 @@ import { useState } from 'react';
 import { czDate, easterWindow, SEASONS, type ActiveSeason, type SeasonConfig, type SeasonEffect, type SeasonEffectScope, type SeasonId } from '@dej/shared';
 import { call } from '@/lib/client';
 import { Wordmark } from '../logo';
-import { SeasonArt } from '../season/season-hero';
+import { SeasonArt, SeasonIcon } from '../season/season-hero';
 import { setSeasonPreview } from '../season/preview-bar';
 import { useAct } from './dialog';
 
 export interface SeasonState { config: SeasonConfig; active: ActiveSeason | null; upcoming: { id: SeasonId; from: string; to: string }[] }
 
 const EFFECT_LABEL: Record<SeasonEffect, string> = { snih: 'Padající sníh', konfety: 'Konfety', srdicka: 'Srdíčka', listi: 'Padající listí', zadna: 'Bez animace' };
-const SCOPE_LABEL: Record<SeasonEffectScope, string> = { off: 'Nikde', home: 'Ve svátečním pásu na úvodní stránce (doporučeno)', all: 'Přes celou obrazovku na celém webu' };
+const SCOPE_LABEL: Record<SeasonEffectScope, string> = { off: 'Nikde', home: 'V úvodu na úvodní stránce (doporučeno)', all: 'Přes celou obrazovku na celém webu' };
 const label = (id: SeasonId) => SEASONS.find((s) => s.id === id)!.label;
 
 /** „12-01“ → „1. 12.“ */
@@ -28,7 +28,7 @@ function parseMd(text: string): string | null {
 
 function preview(id: SeasonId | 'zadny') { setSeasonPreview(id); window.location.href = '/'; }
 
-/** Malý náhled tématu – používá stejné barvy, pás a ilustrace jako web (data-season-preview v globals.css). */
+/** Malý náhled tématu – používá stejné barvy, světlo, přání a ilustrace jako web (data-season-preview v globals.css). */
 function ThemeMini({ id, greeting, logo }: { id: SeasonId; greeting: string; logo: boolean }) {
   return (
     <div data-season-preview={id} className="overflow-hidden rounded-xl border border-line bg-paper" aria-hidden>
@@ -37,11 +37,11 @@ function ThemeMini({ id, greeting, logo }: { id: SeasonId; greeting: string; log
         <span className="ml-auto inline-flex h-7 items-center rounded-lg bg-brand px-2.5 text-[12px] font-semibold text-white">+ Přidat inzerát</span>
         <div className="season-line" />
       </div>
-      <div className="season-hero px-3 pb-4 pt-3 text-center">
+      <div className="season-hero border-t-0 px-3 pb-4 pt-3 text-center">
         <SeasonArt id={id} compact />
-        {greeting ? <p className="mb-1.5 flex justify-center"><span className="season-greeting max-w-[calc(100%-6rem)] truncate rounded-full px-2.5 py-0.5 text-[12px] font-semibold">{greeting}</span></p> : <p className="h-2" />}
+        {greeting ? <p className="season-greeting mx-auto mb-1 flex max-w-[calc(100%-4rem)] items-center justify-center gap-1.5 text-[12px] font-semibold"><SeasonIcon id={id} className="size-4" /><span className="truncate">{greeting}</span></p> : <p className="h-2" />}
         <p className="hero-title text-[15px] font-bold">Co hledáte?</p>
-        <div className="mx-auto mt-1.5 flex h-8 max-w-[260px] items-center justify-end rounded-lg bg-white p-1 shadow-sm"><span className="h-6 w-12 rounded-md bg-brand" /></div>
+        <div className="mx-auto mt-1.5 flex h-8 max-w-[260px] items-center justify-end rounded-lg border border-line bg-white p-1"><span className="h-6 w-12 rounded-md bg-brand" /></div>
       </div>
     </div>
   );

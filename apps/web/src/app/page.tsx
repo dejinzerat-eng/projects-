@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Plus, Sparkles, Zap } from 'lucide-react';
+import { Plus, Zap } from 'lucide-react';
 import { HomeSection as Section } from '@/components/home-section';
 import { CategoryArt } from '@/components/icons';
 import { ListingGrid } from '@/components/listing-card';
@@ -15,7 +15,7 @@ import { JsonLd } from '@/components/json-ld';
 import { organization, website } from '@/lib/jsonld';
 import { getOperator } from '@/lib/operator';
 import { getSeason } from '@/lib/season';
-import { HomeHero } from '@/components/season/season-hero';
+import { HomeHero, SeasonIcon } from '@/components/season/season-hero';
 import { HOME_DESCRIPTION, HOME_TITLE, social } from '@/lib/seo';
 
 // Kanonická adresa bez parametrů. Titulek a popis lze upravit ve Správě SEO.
@@ -61,15 +61,15 @@ export default async function Home() {
       <JsonLd data={[website(), organization(operator)]} />
       {/* Kompaktní úvod: nadpis na jednom řádku, hledání včetně lokality (dříve sekce „Nabídky v okolí“) a tipy. */}
       <HomeHero season={season}>
-        <div className={`container-x ${season ? 'py-5 sm:py-8' : 'py-4 sm:py-5'}`}>
-          {/* Sváteční přání (Administrace › Vzhled webu, docs/SVATECNI-VZHLED.md) */}
+        <div className="container-x py-4 sm:py-5">
+          {/* Sváteční přání (Administrace › Vzhled webu, docs/SVATECNI-VZHLED.md) – jen jemný detail nad nadpisem */}
           {season?.greeting && (
-            <p className="mb-3 flex justify-center"><span className="season-greeting max-w-[calc(100%-7.5rem)] rounded-full px-3.5 py-1.5 text-center text-[15px] font-semibold leading-snug sm:max-w-3xl">
-              <Sparkles className="size-4 shrink-0" aria-hidden />{season.greeting}
-            </span></p>
+            <p className="season-greeting mx-auto mb-1.5 flex max-w-3xl items-center justify-center gap-2 text-center text-[15px] font-semibold leading-snug">
+              <SeasonIcon id={season.id} />{season.greeting}
+            </p>
           )}
           <div className="mx-auto flex max-w-3xl flex-wrap items-baseline justify-center gap-x-2 text-center">
-            <h1 className={`hero-title font-bold tracking-tight ${season ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'}`}>Co hledáte?</h1>
+            <h1 className="hero-title text-xl font-bold tracking-tight sm:text-2xl">Co hledáte?</h1>
             <p className="hero-sub hidden text-sm text-muted sm:block">Inzeráty z celé České republiky. Vložení zdarma.</p>
           </div>
           <div className="mx-auto mt-3 max-w-3xl"><SearchBox size="lg" withLocation /></div>

@@ -68,7 +68,7 @@ describe('sváteční vzhled – které téma se ukáže', () => {
   });
   it('přání a animace se berou z nastavení tématu', () => {
     const c = auto(); c.themes.vanoce.greeting = 'Ahoj'; c.themes.vanoce.effect = 'zadna'; c.effects = 'all';
-    assert.deepEqual(activeSeason(c, at('2026-12-02T10:00:00Z')), { id: 'vanoce', source: 'auto', greeting: 'Ahoj', effect: 'zadna', effects: 'all', logo: false, until: '2026-12-26' });
+    assert.deepEqual(activeSeason(c, at('2026-12-02T10:00:00Z')), { id: 'vanoce', source: 'auto', greeting: 'Ahoj', effect: 'zadna', effects: 'all', logo: true, until: '2026-12-26' });
   });
   it('nejbližší termíny pro přehled v administraci', () => {
     const u = upcomingSeasons(auto(), at('2026-12-02T10:00:00Z'));
@@ -83,7 +83,7 @@ describe('sváteční vzhled – uložení nastavení', () => {
     assert.equal(n.mode, 'auto');
     assert.equal(n.themes.vanoce.from, '12-01');
     assert.equal(n.themes.vanoce.auto, false);
-    assert.equal(n.themes.vanoce.logo, false);
+    assert.equal(n.themes.vanoce.logo, true);
     assert.equal(n.themes.vanoce.greeting, defaultSeasonConfig().themes.vanoce.greeting);
     assert.deepEqual(n.themes.leto, defaultSeasonConfig().themes.leto);
     assert.deepEqual(normalizeSeasonConfig('nesmysl'), defaultSeasonConfig());

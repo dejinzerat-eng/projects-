@@ -29,12 +29,12 @@ export interface SeasonDef {
 }
 
 export const SEASONS: readonly SeasonDef[] = [
-  { id: 'vanoce', label: 'Vánoce', from: '12-01', to: '12-26', effect: 'snih', greeting: 'Krásné Vánoce a radost z každého nálezu', description: 'Tmavě zelený úvodní pás se zlatým světlem, stromeček, dárek a sněhulák, padající sníh.' },
-  { id: 'silvestr', label: 'Silvestr a Nový rok', from: '12-27', to: '01-06', effect: 'konfety', greeting: 'Do nového roku s dobrými nabídkami', description: 'Půlnoční modrá se zlatou, šampaňské, přípitek a vystřelovací konfety.' },
-  { id: 'valentyn', label: 'Valentýn', from: '02-07', to: '02-14', effect: 'srdicka', greeting: 'Dárky pro ty, které máte rádi', description: 'Jemně růžový úvodní pás, srdce s mašlí, růže a dopis.' },
-  { id: 'velikonoce', label: 'Velikonoce', from: '', to: '', easter: true, effect: 'zadna', greeting: 'Veselé Velikonoce a jarní nabídky', description: 'Jarní pastelový úvodní pás, zajíček, kuřátko a tulipán. Termín se každý rok spočítá sám.' },
-  { id: 'leto', label: 'Léto', from: '07-01', to: '08-31', effect: 'zadna', greeting: 'Léto plné dobrých nabídek', description: 'Nebe, moře a slunce: slunečník na pláži, sluníčko a zmrzlina.' },
-  { id: 'halloween', label: 'Halloween', from: '10-25', to: '10-31', effect: 'listi', greeting: 'Strašidelně dobré nabídky', description: 'Temně fialový úvodní pás s oranžovou zářivostí, dýně, strašidlo a netopýr, padající listí.' },
+  { id: 'vanoce', label: 'Vánoce', from: '12-01', to: '12-26', effect: 'snih', greeting: 'Krásné Vánoce a radost z každého nálezu', description: 'Zelená tlačítka, červeno-zlatá linka, Mikulášská čepice u loga, stromeček, dárek a sněhulák, jemný sníh.' },
+  { id: 'silvestr', label: 'Silvestr a Nový rok', from: '12-27', to: '01-06', effect: 'konfety', greeting: 'Do nového roku s dobrými nabídkami', description: 'Půlnoční modrá tlačítka, zlatá linka, párty čepička u loga, šampaňské, přípitek a konfety.' },
+  { id: 'valentyn', label: 'Valentýn', from: '02-07', to: '02-14', effect: 'srdicka', greeting: 'Dárky pro ty, které máte rádi', description: 'Růžová tlačítka a linka, srdíčka u loga, srdce s mašlí, růže a dopis, padající srdíčka.' },
+  { id: 'velikonoce', label: 'Velikonoce', from: '', to: '', easter: true, effect: 'zadna', greeting: 'Veselé Velikonoce a jarní nabídky', description: 'Jarně zelená tlačítka, pastelová linka, zaječí uši u loga, zajíček, kuřátko a tulipán. Termín se každý rok spočítá sám.' },
+  { id: 'leto', label: 'Léto', from: '07-01', to: '08-31', effect: 'zadna', greeting: 'Léto plné dobrých nabídek', description: 'Mořsky modrá tlačítka, linka moře a slunce, slaměný klobouk u loga, slunečník, sluníčko a zmrzlina.' },
+  { id: 'halloween', label: 'Halloween', from: '10-25', to: '10-31', effect: 'listi', greeting: 'Strašidelně dobré nabídky', description: 'Oranžová tlačítka, fialovo-oranžová linka, čarodějnický klobouk u loga, dýně, strašidlo a netopýr, padající listí.' },
 ];
 
 export const seasonDef = (id: string) => SEASONS.find((s) => s.id === id);
@@ -65,7 +65,7 @@ export function defaultSeasonConfig(): SeasonConfig {
     mode: 'off',
     manual: 'vanoce',
     effects: 'home',
-    themes: Object.fromEntries(SEASONS.map((s) => [s.id, { auto: true, from: s.from, to: s.to, greeting: s.greeting, effect: s.effect, logo: false }])) as Record<SeasonId, SeasonThemeSettings>,
+    themes: Object.fromEntries(SEASONS.map((s) => [s.id, { auto: true, from: s.from, to: s.to, greeting: s.greeting, effect: s.effect, logo: true }])) as Record<SeasonId, SeasonThemeSettings>,
   };
 }
 
