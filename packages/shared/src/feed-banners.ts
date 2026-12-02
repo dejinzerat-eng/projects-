@@ -91,3 +91,16 @@ export function feedBannerCount(count: number, every: number, bannerCount = 1): 
   if (!isFeedBannerChoice(every) || every <= 0 || bannerCount <= 0 || count <= every) return 0;
   return Math.floor((count - 1) / every);
 }
+
+/**
+ * Střídání reklam v místě (Kos 2. 12. 2026: „spodní banner pořád stejná reklama“): je-li aktivních bannerů víc,
+ * než má stránka míst, místo po ukázání všech variant svého banneru přejde na další banner v pořadí z administrace,
+ * který zrovna není na stránce vidět. Vrátí index takového banneru, nebo -1 (žádný volný – zůstává se u variant).
+ */
+export function nextFreeBanner(current: number, count: number, taken: (index: number) => boolean): number {
+  for (let k = 1; k < count; k++) {
+    const i = (current + k) % count;
+    if (!taken(i)) return i;
+  }
+  return -1;
+}
