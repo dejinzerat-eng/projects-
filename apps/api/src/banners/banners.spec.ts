@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { canRotate, DEFAULT_BANNER_SECONDS, DEFAULT_FEED_BANNER_EVERY, FEED_BANNER_CHOICES, type FeedEntry, feedBannerCount, mixFeed, type RotationState, slotDelay, startRotation, stepRotation } from '@dej/shared';
+import { canRotate, DEFAULT_BANNER_SECONDS, DEFAULT_FEED_BANNER_EVERY, FEED_BANNER_CHOICES, type FeedEntry, feedBannerCount, HOME_FEATURED, HOME_LATEST, homeAdSlots, homeLatestCount, mixFeed, type RotationState, slotDelay, startRotation, stepRotation } from '@dej/shared';
 import { BannerFields, moveInList, validBannerLink, variantsOf } from './banners.logic';
 
 describe('validBannerLink', () => {
@@ -166,5 +166,44 @@ describe('bannery mezi inzeráty (mixFeed)', () => {
     }
     assert.equal(feedBannerCount(24, 0), 0);
     assert.equal(DEFAULT_FEED_BANNER_EVERY, 6);
+  });
+});
+
+describe('úvodní stránka: 12 řad po 2, banner po 4 řadách, nejvýš 3', () => {
+  const items = (n: number, p = 'L') => Array.from({ length: n }, (_, i) => `${p}${i + 1}`);
+  const run = (counts: number[]) => {
+    const slots = homeAdSlots(counts);
+    return counts.map((n, i) => mixFeed(items(n, `S${i}-`), 8, 5, slots[i].first, { offset: slots[i].offset, limit: slots[i].limit, trailing: true }));
+  };
+  it('Doporučené 8 + Nejnovější 16 = 24 inzerátů (12 řad) a 3 bannery: za 8., 16. a 24. inzerátem', () => {
+    assert.equal(HOME_FEATURED + HOME_LATEST, 24);
+    const [dop, nove] = run([HOME_FEATURED, HOME_LATEST]);
+    const ban = (e: FeedEntry<string>[]) => e.map((x, i) => (x.kind === 'banner' ? i : -1)).filter((i) => i >= 0);
+    assert.deepEqual(ban(dop), [8]); // na konci Doporučených
+    assert.deepEqual(ban(nove), [8, 17]); // po 8 inzerátech a na konci Nejnovějších
+    const all = [...dop, ...nove].filter((x) => x.kind === 'banner') as Extract<FeedEntry<string>, { kind: 'banner' }>[];
+    assert.deepEqual(all.map((x) => x.banner), [0, 1, 2]); // tři různé bannery za sebou
+    assert.deepEqual(all.map((x) => x.trailing), [true, false, true]);
+  });
+  it('s Prémiovými nabídkami se řady počítají přes sekce a bannerů zůstanou nejvýš 3', () => {
+    const out = run([8, 8, 16]).flat();
+    assert.equal(out.filter((x) => x.kind === 'banner').length, 3);
+    const odd = run([5, 8, 16]).flat();
+    assert.equal(odd.filter((x) => x.kind === 'banner').length, 3);
+  });
+  it('celkem 12 řad i s Prémiovými: Nejnovějších méně, ale aspoň 4 řady', () => {
+    assert.equal(homeLatestCount(0, 8), 16);
+    assert.equal(homeLatestCount(8, 8), 8);
+    assert.equal(homeLatestCount(4, 8), 12);
+    assert.equal(homeLatestCount(0, 3), 16);
+  });
+  it('málo inzerátů = méně bannerů; žádný inzerát = žádný banner', () => {
+    assert.equal(run([0, 7]).flat().filter((x) => x.kind === 'banner').length, 0);
+    assert.equal(run([3, 6]).flat().filter((x) => x.kind === 'banner').length, 1);
+    assert.deepEqual(homeAdSlots([]), []);
+  });
+  it('mimo úvodní stránku zůstává: banner ne na konci mřížky', () => {
+    assert.equal(mixFeed(items(8), 8, 2).filter((x) => x.kind === 'banner').length, 0);
+    assert.equal(mixFeed(items(8), 8, 2, 0, { trailing: true }).filter((x) => x.kind === 'banner').length, 1);
   });
 });

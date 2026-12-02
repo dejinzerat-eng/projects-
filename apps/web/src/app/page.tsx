@@ -3,12 +3,12 @@ import { Plus, Zap } from 'lucide-react';
 import { HomeSection as Section } from '@/components/home-section';
 import { CategoryArt } from '@/components/icons';
 import { ListingGrid } from '@/components/listing-card';
-import { HomeBanners } from '@/components/home-banners';
 import { RecommendedListings } from '@/components/recommended-listings';
 import { SearchBox } from '@/components/search-box';
 import { api, getMe } from '@/lib/api';
 import { getFavoriteIds } from '@/lib/favorites';
-import { chainGridAds, getFeedBanners, planGridAds } from '@/lib/feed-banners';
+import { HOME_FEATURED, HOME_LATEST, homeLatestCount } from '@dej/shared';
+import { getFeedBanners, planHomeAds } from '@/lib/feed-banners';
 import type { Category, ListingCard } from '@/lib/types';
 import type { Metadata } from 'next';
 import { JsonLd } from '@/components/json-ld';
@@ -32,19 +32,21 @@ export async function generateMetadata(): Promise<Metadata> {
 const POPULAR = ['iPhone 15', 'Byt 2+kk Praha', 'Kočárek', 'Horské kolo do 15 000 Kč', 'Škoda Octavia'];
 
 export default async function Home() {
-  const [cats, premium, featured, latest, me, favorites, operator, feed] = await Promise.all([
+  const [cats, premium, featured, latestAll, me, favorites, operator, feed] = await Promise.all([
     api<Category[]>('/categories', { revalidate: 60, auth: false }).catch(() => [] as Category[]),
     api<ListingCard[]>('/search/premium?limit=8', { auth: false }).catch(() => [] as ListingCard[]),
-    api<ListingCard[]>('/listings/featured?limit=8', { auth: false }).catch(() => [] as ListingCard[]),
-    api<ListingCard[]>('/listings/latest?limit=12', { auth: false }).catch(() => [] as ListingCard[]),
+    api<ListingCard[]>(`/listings/featured?limit=${HOME_FEATURED}`, { auth: false }).catch(() => [] as ListingCard[]),
+    api<ListingCard[]>(`/listings/latest?limit=${HOME_LATEST}`, { auth: false }).catch(() => [] as ListingCard[]),
     getMe(),
     getFavoriteIds(),
     getOperator(),
     getFeedBanners(),
   ]);
-  const banners = feed.banners;
-  // Bannery i mezi inzeráty (za každým N-tým; nastavení v administraci › Reklamní bannery). Další sekce pokračuje dalším bannerem.
-  const [premiumAds, featuredAds, latestAds] = chainGridAds(planGridAds(feed), [premium.length, featured.length, latest.length]);
+  // Reklamní bannery jen mezi inzeráty: po každých 4 řadách (8 inzerátech) přes všechny sekce, nejvýš 3 na stránce
+  // (přání Kose 2. 12. 2026; docs/BANNERY-MEZI-INZERATY.md). Doporučené 8 + Nejnovější 16 = 12 řad po 2 na mobilu.
+  // Celkem 12 řad: jsou-li Prémiové nabídky, Nejnovějších se ukáže méně (aspoň 4 řady)
+  const latest = latestAll.slice(0, homeLatestCount(premium.length, featured.length));
+  const [premiumAds, featuredAds, latestAds] = planHomeAds(feed, [premium.length, featured.length, latest.length]);
   const popularCats = [...cats].sort((a, b) => b.count - a.count).slice(0, 6);
 
   return (
@@ -87,9 +89,6 @@ export default async function Home() {
           <ListingGrid items={featured} favorites={favorites} ads={featuredAds} />
         </Section>
       )}
-
-      {/* Reklamní bannery (správa: Administrace › Reklamní bannery) – bez aktivních se řada nezobrazí */}
-      <HomeBanners banners={banners} />
 
       <RecommendedListings loggedIn={!!me} />
 

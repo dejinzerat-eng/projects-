@@ -1,6 +1,6 @@
 'use client';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ImagePlus, LayoutGrid, MousePointerClick, Plus, RefreshCw, Trash2, X } from 'lucide-react';
-import { BANNER_SLOTS, DEFAULT_FEED_BANNER_EVERY, FEED_BANNER_CHOICES } from '@dej/shared';
+import { DEFAULT_FEED_BANNER_EVERY, FEED_BANNER_CHOICES } from '@dej/shared';
 import { useEffect, useState } from 'react';
 import { call } from '@/lib/client';
 import { shrinkImage } from '@/lib/image';
@@ -10,8 +10,6 @@ import { useAct } from './dialog';
 export interface AdminBannerImage { id: string; imageUrl: string; position: number; clicks: number }
 export interface AdminBanner { id: string; imageUrl: string; linkUrl: string | null; alt: string; active: boolean; position: number; clicks: number; rotateSeconds: number; images: AdminBannerImage[] }
 
-/** Kolik míst pro bannery je na úvodní stránce vedle sebe; při víc aktivních bannerech se v nich střídají. */
-const SHOWN = BANNER_SLOTS;
 /** Nejvíc variant jednoho banneru (stejné číslo jako MAX_BANNER_IMAGES v API). */
 const MAX_IMAGES = 10;
 /** Volby střídání (stejné jako ROTATE_CHOICES v API); 0 = jen náhodná varianta při načtení stránky. */
@@ -76,7 +74,7 @@ function RotateSelect({ id, value, onChange }: { id: string; value: number; onCh
   );
 }
 
-const feedLabel = (n: number) => (n === 0 ? 'Vypnuto – bannery jen nahoře na úvodní stránce'
+const feedLabel = (n: number) => (n === 0 ? 'Vypnuto – bannery se nikde neukazují'
   : `Za každým ${n}. inzerátem${n === DEFAULT_FEED_BANNER_EVERY ? ' (doporučeno)' : ''}`);
 
 /** Bannery mezi inzeráty: jak často se banner vloží do mřížky inzerátů (úvodní stránka, kategorie, hledání). */
@@ -92,7 +90,8 @@ function FeedSetting({ every, active }: { every: number; active: number }) {
     }}>
       <h2 className="flex items-center gap-2 font-bold"><LayoutGrid className="size-5 text-brand" />Bannery mezi inzeráty</h2>
       <p className="text-sm text-muted">
-        Aktivní bannery se ukazují i <strong className="text-ink-2">po jednom mezi inzeráty</strong> – na úvodní stránce, v kategoriích a ve výsledcích hledání.
+        Jak často je banner mezi inzeráty <strong className="text-ink-2">v kategoriích a ve výsledcích hledání</strong>. Na úvodní stránce je to pevně
+        po 4 řadách (8 inzerátech), nejvýš 3 bannery; „Vypnuto“ vypne bannery i tam.
         Banner má šířku dvou karet inzerátu a pod obrázkem štítek „Reklama“ s popisem banneru. Bannery se berou postupně, dva stejné nejsou za sebou.
         {active === 0 && <> Teď není žádný banner aktivní, takže se mezi inzeráty nic neukáže.</>}
       </p>
@@ -116,18 +115,11 @@ export function BannersEditor({ rows, feedEvery }: { rows: AdminBanner[]; feedEv
   return (
     <div className="space-y-4">
       <FeedSetting every={feedEvery} active={active} />
-      {active > SHOWN && (
-        <p className="card border-brand/30 bg-brand-soft/40 p-4 text-sm text-ink-2">
-          Aktivních bannerů je <strong>{active}</strong>, ale na úvodní stránce jsou jen {SHOWN} místa – bannery se v nich proto
-          <strong> střídají</strong>: každé místo po ukázání banneru (všech jeho variant) vezme další čekající v pořadí podle šipek.
-          Návštěvník začíná na náhodném místě pořadí, takže se na řadu dostanou všechny.
-        </p>
-      )}
       <NewBanner />
       {rows.length === 0 ? (
-        <p className="card p-6 text-center text-muted">Zatím tu není žádný banner. Dokud nepřidáte aktivní banner, řada bannerů se na úvodní stránce nezobrazuje.</p>
+        <p className="card p-6 text-center text-muted">Zatím tu není žádný banner. Dokud nepřidáte aktivní banner, mezi inzeráty se žádná reklama nezobrazuje.</p>
       ) : rows.map((b, i) => (
-        <BannerRow key={b.id} b={b} rotating={active > SHOWN}
+        <BannerRow key={b.id} b={b}
           up={i > 0 ? () => act(() => call(`/admin/banners/${b.id}/move`, 'POST', { direction: 'up' }), 'Pořadí změněno') : undefined}
           down={i < rows.length - 1 ? () => act(() => call(`/admin/banners/${b.id}/move`, 'POST', { direction: 'down' }), 'Pořadí změněno') : undefined}
         />
@@ -201,7 +193,7 @@ function NewBanner() {
   );
 }
 
-function BannerRow({ b, rotating, up, down }: { b: AdminBanner; rotating: boolean; up?: () => void; down?: () => void }) {
+function BannerRow({ b, up, down }: { b: AdminBanner; up?: () => void; down?: () => void }) {
   const act = useAct();
   const toast = useToast();
   const [alt, setAlt] = useState(b.alt);
@@ -227,7 +219,7 @@ function BannerRow({ b, rotating, up, down }: { b: AdminBanner; rotating: boolea
   return (
     <div className="card grid gap-4 p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        {b.active ? <span className="badge bg-brand-soft text-brand-ink">{rotating ? 'Na webu – střídá se' : 'Na webu'}</span> : <span className="badge bg-surface-2 text-muted">Vypnutý</span>}
+        {b.active ? <span className="badge bg-brand-soft text-brand-ink">Na webu</span> : <span className="badge bg-surface-2 text-muted">Vypnutý</span>}
         <span className="inline-flex items-center gap-1 text-muted"><MousePointerClick className="size-4" />{b.clicks} kliknutí</span>
         <span className="text-muted">· {variants(images.length)}</span>
         <span className="ml-auto flex gap-1">

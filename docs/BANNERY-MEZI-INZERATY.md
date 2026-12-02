@@ -1,17 +1,19 @@
 # Reklamní bannery mezi inzeráty
 
-Aktivní reklamní bannery (Administrace › Reklamní bannery) se kromě řady 3 bannerů na úvodní stránce
-ukazují i **po jednom zamíchané mezi inzeráty**:
+Aktivní reklamní bannery (Administrace › Reklamní bannery) se ukazují **po jednom zamíchané mezi inzeráty**:
 
-- úvodní stránka – Prémiové a zvýrazněné nabídky, Doporučené nabídky, Nejnovější nabídky,
-- stránky kategorií a podkategorií (i kategorie ve městě),
-- výsledky hledání (`/hledat`).
+- **úvodní stránka** (přání Kose 2. 12. 2026): **12 řad inzerátů po 2** (na mobilu; Doporučené 8 + Nejnovější 16)
+  a **po každých 4 řadách (8 inzerátech) jeden banner, na stránce nejvýš 3**. Řady se počítají přes sekce, takže banner je
+  na konci Doporučených, uprostřed a na konci Nejnovějších. Jsou-li na webu Prémiové nabídky, počítají se do 12 řad
+  (Nejnovějších se ukáže méně, ale aspoň 4 řady). Samostatná řada 3 bannerů vedle sebe z úvodní stránky zmizela.
+  Na počítači stejná logika: banner po 8 inzerátech (2 řady po 4), na konci sekce sám na řádku uprostřed.
+- stránky kategorií a podkategorií (i kategorie ve městě) a výsledky hledání (`/hledat`) – podle nastavení „Jak často“.
 
 Neukazují se v „Doporučeno pro vás“, v podobných inzerátech u detailu, na profilu prodejce ani v oblíbených.
 
 | Mobil | Počítač |
 |---|---|
-| ![Banner mezi inzeráty na mobilu](obrazky/bannery-mezi-inzeraty/mobil-uvod.jpg) | ![Banner mezi inzeráty na počítači](obrazky/bannery-mezi-inzeraty/pocitac-hledani.jpg) |
+| ![Banner mezi inzeráty na mobilu](obrazky/bannery-mezi-inzeraty/mobil-uvod.jpg) | ![Banner na konci sekce na počítači](obrazky/bannery-mezi-inzeraty/pocitac-uvod.jpg) |
 
 ## Jak to vypadá
 
@@ -27,12 +29,11 @@ Neukazují se v „Doporučeno pro vás“, v podobných inzerátech u detailu, 
 
 ![Nastavení v administraci](obrazky/bannery-mezi-inzeraty/admin-nastaveni.jpg)
 
-**Jak často:** za každým 4., **6. (výchozí, doporučeno)**, 8., 10., 12., 16. nebo 24. inzerátem, nebo **Vypnuto**
-(bannery jsou pak jen nahoře na úvodní stránce). Vyberte a klikněte **Uložit**. Na webu se změna projeví do půl minuty.
+**Jak často** (kategorie a hledání): za každým 4., **6. (výchozí, doporučeno)**, 8., 10., 12., 16. nebo 24. inzerátem, nebo **Vypnuto**
+(vypne bannery všude, i na úvodní stránce). Úvodní stránka má pevné pravidlo výše. Vyberte a klikněte **Uložit**. Na webu se změna projeví do půl minuty.
 
-- Banner se nikdy nedává na konec mřížky (za ním je vždy aspoň jeden inzerát).
+- V kategoriích a hledání se banner nedává na konec mřížky (za ním je vždy aspoň jeden inzerát).
 - Příklad při „každý 6.“: výsledky hledání mají 24 inzerátů na stránku → 3 bannery (za 6., 12. a 18. inzerátem).
-  Na úvodní stránce je v každé sekci jeden.
 - Počet inzerátů, stránkování ani řazení se nemění – banner je jen vložená karta navíc.
 - Bez aktivního banneru se mezi inzeráty nic nezobrazí.
 
@@ -43,8 +44,9 @@ Oprávnění: `banners.manage` (stejné jako správa bannerů). Změna se zapisu
 - Bannery se berou **postupně dokola v pořadí z administrace** (šipky ↑ ↓), s **náhodným začátkem** při každém
   načtení stránky. Dva stejné bannery tedy nejsou za sebou (je-li aktivních víc než jeden) a všechny se dostanou na řadu.
 - Na úvodní stránce pokračuje každá další sekce dalším bannerem v pořadí.
-- U banneru s více variantami se ukáže **náhodná varianta** (mezi inzeráty se varianty neprolínají – karta mezi
-  inzeráty má být klidná). Volba „Střídání variant“ platí jen pro řadu 3 bannerů na úvodní stránce.
+- U banneru s více variantami se nejdřív ukáže **náhodná varianta** a pak se varianty v kartě **plynule prolínají**
+  podle volby „Střídání variant“ (výchozí 6 s). Nestřídá se, když karta není na obrazovce, když je karta prohlížeče
+  na pozadí a při „omezit pohyb“ v systému. Obrázky dalších variant se načítají až při prvním ukázání.
 - Kliknutí se počítá **banneru i variantě** stejně jako na úvodní stránce (počítadlo v administraci).
 
 ## Vyhledávače (SEO)
@@ -55,14 +57,15 @@ Oprávnění: `banners.manage` (stejné jako správa bannerů). Změna se zapisu
 
 ## Technicky
 
-- Logika vkládání (bez Reactu): `packages/shared/src/feed-banners.ts` – `mixFeed()` (pořadí karet),
-  `feedBannerCount()`, volby `FEED_BANNER_CHOICES`, výchozí `DEFAULT_FEED_BANNER_EVERY` (6).
+- Logika vkládání (bez Reactu): `packages/shared/src/feed-banners.ts` – `mixFeed()` (pořadí karet; volby `offset`,
+  `limit`, `trailing`), volby `FEED_BANNER_CHOICES`, výchozí `DEFAULT_FEED_BANNER_EVERY` (6). Úvodní stránka:
+  `HOME_BANNER_EVERY` (8), `HOME_MAX_BANNERS` (3), `HOME_FEATURED` / `HOME_LATEST` (8 / 16), `homeAdSlots()`, `homeLatestCount()`.
 - Nastavení je v tabulce `Setting`, klíč `feedBannerEvery` (žádná migrace; bez záznamu platí 6).
   Formulář Systémová nastavení ho nepřepisuje.
 - API: `GET /banners/feed` → `{ every, banners }` (bannery stejně jako `GET /banners`);
   správa `GET /admin/banners/feed`, `PUT /admin/banners/feed` (`{ feedBannerEvery }`).
-- Web: `lib/feed-banners.ts` (`getFeedBanners`, `planGridAds` – náhodný začátek a varianty, `chainGridAds` – pokračování
-  na další sekci), `components/feed-banner.tsx` (karta), `ListingGrid` v `components/listing-card.tsx` (parametr `ads`),
+- Web: `lib/feed-banners.ts` (`getFeedBanners`, `planGridAds` – náhodný začátek a varianty, `planHomeAds` – úvodní
+  stránka), `components/feed-banner.tsx` (karta, prolínání variant), `ListingGrid` v `components/listing-card.tsx` (parametr `ads`),
   použití v `app/page.tsx` a `components/search-view.tsx`. Nastavení v `components/admin/banners.tsx` (`FeedSetting`).
 - Testy: `apps/api/src/banners/banners.spec.ts` (mixFeed), `apps/api/src/admin/admin.spec.ts` (nastavení),
   `apps/api/scripts/banners-e2e.mjs` (uložení, vypnutí, neplatná hodnota, oprávnění, audit – pouští ho i GitHub kontrola).

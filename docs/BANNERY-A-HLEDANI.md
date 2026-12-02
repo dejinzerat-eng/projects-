@@ -7,8 +7,9 @@ Na úvodní stránce je pod „Doporučenými nabídkami“ řada až **3 reklam
 může mít navíc až 10 variant (obrázků), které se také střídají. Nahradila dřívější sekci „Nabídky v okolí“.
 Každý banner má v levém dolním rohu malý štítek „Reklama“ (obchodní sdělení musí být rozpoznatelné).
 
-Aktivní bannery se navíc ukazují **po jednom mezi inzeráty** (úvodní stránka, kategorie, hledání) –
-viz [BANNERY-MEZI-INZERATY.md](BANNERY-MEZI-INZERATY.md).
+**Od 2. 12. 2026 už řada 3 bannerů na úvodní stránce není** – bannery se ukazují jen **po jednom mezi inzeráty**
+(úvodní stránka: po 4 řadách, nejvýš 3; kategorie a hledání podle nastavení) – viz [BANNERY-MEZI-INZERATY.md](BANNERY-MEZI-INZERATY.md).
+Popis řady 3 míst níže platí pro komponentu `components/home-banners.tsx`, která zůstala v kódu, ale na webu se nepoužívá.
 
 ### Správa (Administrace › Reklamní bannery, `/admin/bannery`)
 
