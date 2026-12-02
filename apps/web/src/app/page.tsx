@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Plus, Zap } from 'lucide-react';
+import { Plus, Sparkles, Zap } from 'lucide-react';
 import { HomeSection as Section } from '@/components/home-section';
 import { CategoryArt } from '@/components/icons';
 import { ListingGrid } from '@/components/listing-card';
@@ -14,6 +14,8 @@ import type { Metadata } from 'next';
 import { JsonLd } from '@/components/json-ld';
 import { organization, website } from '@/lib/jsonld';
 import { getOperator } from '@/lib/operator';
+import { getSeason } from '@/lib/season';
+import { HomeHero } from '@/components/season/season-hero';
 import { HOME_DESCRIPTION, HOME_TITLE, social } from '@/lib/seo';
 
 // Kanonická adresa bez parametrů. Titulek a popis lze upravit ve Správě SEO.
@@ -32,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const POPULAR = ['iPhone 15', 'Byt 2+kk Praha', 'Kočárek', 'Horské kolo do 15 000 Kč', 'Škoda Octavia'];
 
 export default async function Home() {
-  const [cats, premiumAll, featuredAll, latestAll, me, favorites, operator, feed] = await Promise.all([
+  const [cats, premiumAll, featuredAll, latestAll, me, favorites, operator, feed, season] = await Promise.all([
     api<Category[]>('/categories', { revalidate: 60, auth: false }).catch(() => [] as Category[]),
     api<ListingCard[]>(`/search/premium?limit=${8 + HOME_FILL}`, { auth: false }).catch(() => [] as ListingCard[]),
     api<ListingCard[]>(`/listings/featured?limit=${HOME_FEATURED + HOME_FILL}`, { auth: false }).catch(() => [] as ListingCard[]),
@@ -41,6 +43,7 @@ export default async function Home() {
     getFavoriteIds(),
     getOperator(),
     getFeedBanners(),
+    getSeason(),
   ]);
   // Reklamní bannery jen mezi inzeráty: po každých 4 řadách (8 inzerátech) přes všechny sekce, nejvýš 3 na stránce
   // (přání Kose 2. 12. 2026; docs/BANNERY-MEZI-INZERATY.md). Doporučené 8 + Nejnovější 16 = 12 řad po 2 na mobilu.
@@ -57,18 +60,24 @@ export default async function Home() {
     <>
       <JsonLd data={[website(), organization(operator)]} />
       {/* Kompaktní úvod: nadpis na jednom řádku, hledání včetně lokality (dříve sekce „Nabídky v okolí“) a tipy. */}
-      <section className="border-b border-line bg-surface">
-        <div className="container-x py-4 sm:py-5">
+      <HomeHero season={season}>
+        <div className={`container-x ${season ? 'py-5 sm:py-8' : 'py-4 sm:py-5'}`}>
+          {/* Sváteční přání (Administrace › Vzhled webu, docs/SVATECNI-VZHLED.md) */}
+          {season?.greeting && (
+            <p className="mb-3 flex justify-center"><span className="season-greeting max-w-[calc(100%-7.5rem)] rounded-full px-3.5 py-1.5 text-center text-[15px] font-semibold leading-snug sm:max-w-3xl">
+              <Sparkles className="size-4 shrink-0" aria-hidden />{season.greeting}
+            </span></p>
+          )}
           <div className="mx-auto flex max-w-3xl flex-wrap items-baseline justify-center gap-x-2 text-center">
-            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Co hledáte?</h1>
-            <p className="hidden text-sm text-muted sm:block">Inzeráty z celé České republiky. Vložení zdarma.</p>
+            <h1 className={`hero-title font-bold tracking-tight ${season ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'}`}>Co hledáte?</h1>
+            <p className="hero-sub hidden text-sm text-muted sm:block">Inzeráty z celé České republiky. Vložení zdarma.</p>
           </div>
           <div className="mx-auto mt-3 max-w-3xl"><SearchBox size="lg" withLocation /></div>
           <div className="mx-auto mt-2.5 flex max-w-3xl justify-start gap-1.5 overflow-x-auto scrollbar-none sm:justify-center">
             {POPULAR.map((p) => <Link key={p} href={`/hledat?q=${encodeURIComponent(p)}&chytre=1`} className="chip h-7 shrink-0 px-2.5 text-[13px]">{p}</Link>)}
           </div>
         </div>
-      </section>
+      </HomeHero>
 
       <Section id="kat" title="Kategorie" compact>
         {/* Karty kategorií s 3D ilustrací (vybráno 29. 11. 2026, docs/IKONY-KATEGORII.md) */}

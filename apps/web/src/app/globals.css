@@ -191,3 +191,38 @@ button[data-busy]:not(.btn):has(> svg) > svg { display: none; }
 .support-fab { bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
 @media (min-width: 768px) { .support-fab { bottom: 1.5rem; } }
 body:has(.bottom-bar) .support-fab { display: none; }
+
+/* ===== Sváteční vzhled webu (docs/SVATECNI-VZHLED.md) =====
+   <html data-season="…"> nastavuje layout podle Administrace › Vzhled webu. Decentní a prémiové: akcentní barvy (tlačítka, odkazy),
+   tenká barevná linka pod hlavičkou a sváteční úvodní pás na úvodní stránce (přechod barev, 3D ilustrace, přání, jemná animace).
+   Logo, písmo, velikosti textu a tlačítek zůstávají stejné. [data-season-preview] = malé náhledy témat v administraci. */
+:root[data-season] { --logo-b: #0e9f6e; }
+:root[data-theme='dark'][data-season] { --logo-b: #2fbf8a; }
+.season-line { position: absolute; inset-inline: 0; bottom: -1px; height: 3px; pointer-events: none; background: var(--season-line); }
+
+/* Úvodní pás: tmavá témata mají bílé písmo, světlá tmavé. Hledání zůstává bílé a výrazné. */
+.season-hero { position: relative; isolation: isolate; overflow: hidden; background: var(--hero-bg); color: var(--hero-ink); border-bottom: 0; }
+.season-hero .hero-title { color: var(--hero-ink); }
+.season-hero .hero-sub { color: var(--hero-muted); }
+.season-hero .chip { background: var(--hero-chip); border-color: var(--hero-chip-line); color: var(--hero-ink); backdrop-filter: blur(6px); }
+.season-hero .chip:hover { border-color: var(--hero-ink); }
+.season-greeting { display: inline-flex; align-items: center; gap: .5rem; color: var(--hero-accent); background: var(--hero-chip); border: 1px solid var(--hero-chip-line); backdrop-filter: blur(6px); }
+.season-art { position: absolute; z-index: -1; pointer-events: none; filter: drop-shadow(0 10px 18px rgb(0 0 0 / .22)); animation: season-float 7s ease-in-out infinite; }
+.season-art:nth-of-type(2) { animation-delay: -2.3s; }
+.season-art:nth-of-type(3) { animation-delay: -4.6s; }
+@keyframes season-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+
+:root[data-season='vanoce'], [data-season-preview='vanoce'] { --brand: #14804f; --brand-hover: #0f6d43; --brand-ink: #0b5d3b; --brand-soft: #e4f3ea; --season-line: linear-gradient(90deg,#b3122e,#e0b14a 50%,#14804f); --hero-bg: radial-gradient(900px 260px at 50% -40px, rgb(242 201 76 / .20), transparent 70%), linear-gradient(160deg,#0c3a2b 0%,#125a3d 55%,#0a3022 100%); --hero-ink: #fff; --hero-muted: rgb(255 255 255 / .78); --hero-accent: #f2c94c; --hero-chip: rgb(255 255 255 / .1); --hero-chip-line: rgb(255 255 255 / .22); }
+:root[data-theme='dark'][data-season='vanoce'], :root[data-theme='dark'] [data-season-preview='vanoce'] { --brand: #34b27a; --brand-hover: #48c08a; --brand-ink: #7fd9ae; --brand-soft: #133325; }
+:root[data-season='silvestr'], [data-season-preview='silvestr'] { --brand: #1e3a5f; --brand-hover: #162c49; --brand-ink: #1e3a5f; --brand-soft: #e7edf5; --season-line: linear-gradient(90deg,#8a6d1d,#f2d16b 50%,#8a6d1d); --hero-bg: radial-gradient(900px 260px at 50% -40px, rgb(242 209 107 / .22), transparent 70%), linear-gradient(160deg,#0a1324 0%,#1b2f52 55%,#0a1324 100%); --hero-ink: #fff; --hero-muted: rgb(255 255 255 / .78); --hero-accent: #f2d16b; --hero-chip: rgb(255 255 255 / .1); --hero-chip-line: rgb(255 255 255 / .22); }
+:root[data-theme='dark'][data-season='silvestr'], :root[data-theme='dark'] [data-season-preview='silvestr'] { --brand: #5b8fd6; --brand-hover: #74a2e0; --brand-ink: #a9c6f0; --brand-soft: #1a2a40; }
+:root[data-season='valentyn'], [data-season-preview='valentyn'] { --brand: #c2255c; --brand-hover: #a61e4d; --brand-ink: #a61e4d; --brand-soft: #fde8ef; --season-line: linear-gradient(90deg,#f783ac,#c2255c 50%,#f783ac); --hero-bg: radial-gradient(800px 240px at 50% -40px, rgb(255 255 255 / .9), transparent 70%), linear-gradient(160deg,#fff0f5 0%,#ffdbe7 55%,#fff3f7 100%); --hero-ink: #1b1f24; --hero-muted: #4a525a; --hero-accent: #c2255c; --hero-chip: rgb(255 255 255 / .72); --hero-chip-line: rgb(27 31 36 / .1); }
+:root[data-theme='dark'][data-season='valentyn'], :root[data-theme='dark'] [data-season-preview='valentyn'] { --brand: #e64980; --brand-hover: #f06595; --brand-ink: #faa2c1; --brand-soft: #3b1726; --hero-bg: radial-gradient(800px 240px at 50% -40px, rgb(230 73 128 / .25), transparent 70%), linear-gradient(160deg,#24101a 0%,#3b1726 55%,#22101a 100%); --hero-ink: #fff; --hero-muted: rgb(255 255 255 / .78); --hero-accent: #faa2c1; --hero-chip: rgb(255 255 255 / .1); --hero-chip-line: rgb(255 255 255 / .22); }
+:root[data-season='velikonoce'], [data-season-preview='velikonoce'] { --brand: #4a8a12; --brand-hover: #3f7710; --brand-ink: #3a6b0e; --brand-soft: #eef7e0; --season-line: linear-gradient(90deg,#9bd36b,#f2c230 50%,#f7a8c4); --hero-bg: radial-gradient(800px 240px at 50% -40px, rgb(255 255 255 / .9), transparent 70%), linear-gradient(160deg,#f3fae6 0%,#fff3cf 55%,#f1f8e4 100%); --hero-ink: #1b1f24; --hero-muted: #4a525a; --hero-accent: #3a6b0e; --hero-chip: rgb(255 255 255 / .72); --hero-chip-line: rgb(27 31 36 / .1); }
+:root[data-theme='dark'][data-season='velikonoce'], :root[data-theme='dark'] [data-season-preview='velikonoce'] { --brand: #74b816; --brand-hover: #82c91e; --brand-ink: #b2e06b; --brand-soft: #26351a; --hero-bg: radial-gradient(800px 240px at 50% -40px, rgb(130 201 30 / .2), transparent 70%), linear-gradient(160deg,#141d0c 0%,#26351a 55%,#131b0b 100%); --hero-ink: #fff; --hero-muted: rgb(255 255 255 / .78); --hero-accent: #b2e06b; --hero-chip: rgb(255 255 255 / .1); --hero-chip-line: rgb(255 255 255 / .22); }
+:root[data-season='leto'], [data-season-preview='leto'] { --brand: #0b7f90; --brand-hover: #096b79; --brand-ink: #08606d; --brand-soft: #e0f4f6; --season-line: linear-gradient(90deg,#15aabf,#fcc419 50%,#15aabf); --hero-bg: radial-gradient(700px 260px at 85% -60px, rgb(252 196 25 / .35), transparent 70%), linear-gradient(170deg,#dff4fa 0%,#eefaf7 50%,#fff3d1 100%); --hero-ink: #1b1f24; --hero-muted: #4a525a; --hero-accent: #08606d; --hero-chip: rgb(255 255 255 / .72); --hero-chip-line: rgb(27 31 36 / .1); }
+:root[data-theme='dark'][data-season='leto'], :root[data-theme='dark'] [data-season-preview='leto'] { --brand: #1ba7bb; --brand-hover: #33b8ca; --brand-ink: #7fd6e2; --brand-soft: #10313a; --hero-bg: radial-gradient(700px 260px at 85% -60px, rgb(252 196 25 / .18), transparent 70%), linear-gradient(170deg,#0b2730 0%,#10313a 55%,#1d2a1d 100%); --hero-ink: #fff; --hero-muted: rgb(255 255 255 / .78); --hero-accent: #7fd6e2; --hero-chip: rgb(255 255 255 / .1); --hero-chip-line: rgb(255 255 255 / .22); }
+:root[data-season='halloween'], [data-season-preview='halloween'] { --brand: #d9480f; --brand-hover: #c03d0b; --brand-ink: #a8380c; --brand-soft: #fff0e6; --season-line: linear-gradient(90deg,#5f3dc4,#f76707 50%,#5f3dc4); --hero-bg: radial-gradient(900px 260px at 50% -40px, rgb(247 103 7 / .28), transparent 70%), linear-gradient(160deg,#160f22 0%,#33224f 55%,#150e20 100%); --hero-ink: #fff; --hero-muted: rgb(255 255 255 / .78); --hero-accent: #ffa94d; --hero-chip: rgb(255 255 255 / .1); --hero-chip-line: rgb(255 255 255 / .22); }
+:root[data-theme='dark'][data-season='halloween'], :root[data-theme='dark'] [data-season-preview='halloween'] { --brand: #f76707; --brand-hover: #fd7e14; --brand-ink: #ffa94d; --brand-soft: #3a2414; }
+/* Ozdoba u loga (volitelná) */
+.season-ornament { pointer-events: none; }
