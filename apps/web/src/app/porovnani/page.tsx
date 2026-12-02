@@ -5,6 +5,7 @@ import { api } from '@/lib/api';
 import { ago, CONDITION_LABEL, listingUrl, price } from '@/lib/format';
 import type { ListingCard } from '@/lib/types';
 import { BackButton } from '@/components/back-button';
+import { thumbImg } from '@/lib/img';
 
 export const metadata = { title: 'Porovnání inzerátů', robots: { index: false } };
 type Row = ListingCard & { attributes: Record<string, unknown>; publishedAt: string | null };
@@ -27,7 +28,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ i
               <th key={i.id} className="p-2 text-left align-top font-normal">
                 <Link href={listingUrl(i)} className="block">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {i.image && <img src={i.image} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" />}
+                  {i.image && <img {...thumbImg(i.image, 300)} alt="" loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-xl object-cover" />}
                   <div className="mt-2 line-clamp-2 font-semibold hover:underline">{i.title}</div>
                 </Link>
                 <CompareRemove id={i.id} />

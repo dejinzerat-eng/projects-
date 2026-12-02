@@ -2,8 +2,9 @@
 import { ChevronLeft, ChevronRight, Expand } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { Lightbox } from './lightbox';
+import { galleryImg, thumbImg } from '@/lib/img';
 
-export function Gallery({ images, title }: { images: { url: string; thumbUrl: string }[]; title: string }) {
+export function Gallery({ images, title }: { images: { url: string; thumbUrl: string; width?: number | null }[]; title: string }) {
   const [i, setI] = useState(0);
   const [full, setFull] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -30,7 +31,7 @@ export function Gallery({ images, title }: { images: { url: string; thumbUrl: st
         {/* Fotka otevírá galerii přímo na stránce – nikdy ne soubor v novém okně (docs/GALERIE-FOTEK.md). */}
         <button type="button" onClick={open} className="block w-full cursor-zoom-in" aria-label={`Zobrazit fotky přes celou obrazovku (${n})`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={images[i].url} alt={`${title} – fotka ${i + 1} z ${n}`} draggable={false} className="aspect-[4/3] w-full select-none object-cover [-webkit-touch-callout:none]" />
+          <img {...galleryImg(images[i].url, images[i].width)} fetchPriority={i === 0 ? 'high' : undefined} alt={`${title} – fotka ${i + 1} z ${n}`} draggable={false} className="aspect-[4/3] w-full select-none object-cover [-webkit-touch-callout:none]" />
         </button>
         {n > 1 && (
           <>
@@ -45,7 +46,7 @@ export function Gallery({ images, title }: { images: { url: string; thumbUrl: st
           {images.map((im, j) => (
             <button type="button" key={im.url} onClick={() => setI(j)} aria-label={`Fotka ${j + 1}`} aria-current={j === i ? 'true' : undefined} className={`shrink-0 overflow-hidden rounded-xl border-2 transition ${j === i ? 'border-brand' : 'border-transparent opacity-70 hover:opacity-100'}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={im.thumbUrl} alt="" draggable={false} className="h-16 w-20 select-none object-cover [-webkit-touch-callout:none] sm:h-20 sm:w-28" loading="lazy" />
+              <img {...thumbImg(im.thumbUrl, 112)} alt="" draggable={false} className="h-16 w-20 select-none object-cover [-webkit-touch-callout:none] sm:h-20 sm:w-28" loading="lazy" />
             </button>
           ))}
         </div>

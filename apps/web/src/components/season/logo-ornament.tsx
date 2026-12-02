@@ -1,4 +1,5 @@
 import type { SeasonId } from '@dej/shared';
+import { seasonLogoImg } from '@/lib/img';
 
 /**
  * Sváteční logo (docs/SVATECNI-VZHLED.md): v době svátku se místo běžného loga ukáže ilustrované sváteční logo.
@@ -22,7 +23,7 @@ export function SeasonLogo({ season, className, title }: { season: SeasonId; cla
   const l = SEASON_LOGOS[season];
   return (
     // eslint-disable-next-line @next/next/no-img-element -- statický obrázek s průhledným pozadím
-    <img src={l.src} width={l.width} height={l.height} alt={title ?? ''} aria-hidden={title ? undefined : true}
+    <img {...seasonLogoImg(l.src, l.width, l.height)} width={l.width} height={l.height} alt={title ?? ''} aria-hidden={title ? undefined : true}
       fetchPriority="high" decoding="async" className={`season-ornament ${className ?? ''}`} />
   );
 }

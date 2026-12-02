@@ -11,7 +11,17 @@ const config: NextConfig = {
   poweredByHeader: false,
   outputFileTracingRoot: join(__dirname, '../..'),
   outputFileTracingIncludes: { '/api/**': ['./.api/**', '../../node_modules/.pnpm/@prisma+client*/node_modules/.prisma/client/**'] },
-  images: { remotePatterns: [{ protocol: 'https', hostname: '**' }, { protocol: 'http', hostname: 'localhost' }] },
+  // Optimalizace obrázků Vercelu (/_next/image): jen naše soubory, šířky a kvalita podle @dej/shared image-url.ts
+  // (docs/OBRAZKY-RYCHLOST.md). Soubory ve Blob se nemění (nový soubor = nová adresa) → dlouhá mezipaměť.
+  images: {
+    remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com', pathname: '/**' }],
+    localPatterns: [{ pathname: '/img/**', search: '' }],
+    deviceSizes: [640, 828, 1080, 1200],
+    imageSizes: [64, 128, 256, 384, 512],
+    qualities: [75],
+    formats: ['image/webp'],
+    minimumCacheTTL: 2678400,
+  },
   // Adresy starého webu www.dejinzerat.cz (začnou platit po přepnutí domény; inzeráty řeší stránka /produkt)
   async redirects() {
     return legacyRedirects().map((r) => ({ source: r.from, destination: r.to, permanent: true }));

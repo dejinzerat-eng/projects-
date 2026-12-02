@@ -4,6 +4,7 @@ import { ExternalLink } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { GridAd } from '@/lib/feed-banners';
 import { track } from './home-banners';
+import { feedBannerImg } from '@/lib/img';
 
 /** Které bannery jsou právě vidět na stránce (id → počet míst) – aby se stejná reklama neukázala ve dvou místech naráz. */
 const onPage = new Map<string, number>();
@@ -82,7 +83,7 @@ export function FeedBanner({ ad, pool, index }: { ad: GridAd; pool?: GridAd[]; i
       <div className="relative aspect-[2/1] overflow-hidden bg-surface-2">
         {shown.map((x) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={`${x.b}-${x.v}`} src={variantsOf(list[x.b])[x.v].imageUrl} alt="" loading="lazy" decoding="async" aria-hidden
+          <img key={`${x.b}-${x.v}`} {...feedBannerImg(variantsOf(list[x.b])[x.v].imageUrl)} alt="" loading="lazy" decoding="async" aria-hidden
             className={`absolute inset-0 size-full object-cover transition-[opacity,transform] duration-700 group-hover:scale-[1.02] ${x.b === cur.b && x.v === cur.v ? 'opacity-100' : 'opacity-0'}`} />
         ))}
       </div>

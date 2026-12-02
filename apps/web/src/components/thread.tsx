@@ -12,6 +12,7 @@ import { PhotoButton } from './lightbox';
 import { ChatReport } from './messages/chat-report';
 import { MessageWarning, type MessageWarningData } from './messages/message-warning';
 import { useToast } from './toast';
+import { messageImg, thumbImg } from '@/lib/img';
 
 interface Msg { id: string; senderId: string; body: string; imageUrl: string | null; createdAt: string; readAt: string | null; warning: MessageWarningData | null }
 export interface ThreadData {
@@ -75,7 +76,7 @@ export function Thread({ initial, meId }: { initial: ThreadData; meId: string })
       {t.listing && (
         <Link href={listingUrl(t.listing)} className="flex items-center gap-3 border-b border-line bg-surface-2/60 px-4 py-2.5 hover:bg-surface-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {t.listing.image && <img src={t.listing.image} alt="" className="size-10 rounded-lg object-cover" />}
+          {t.listing.image && <img {...thumbImg(t.listing.image, 40)} alt="" className="size-10 rounded-lg object-cover" />}
           <div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold">{t.listing.title}</div><div className="text-sm">{price(t.listing.price, t.listing.priceNegotiable, t.listing.currency, t.listing.offerType)}{t.listing.status !== 'ACTIVE' && <span className="ml-2 text-muted">· {STATUS_LABEL[t.listing.status]}</span>}</div></div>
         </Link>
       )}
@@ -92,7 +93,7 @@ export function Thread({ initial, meId }: { initial: ThreadData; meId: string })
                 <div className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-[15px] leading-snug sm:max-w-[80%] ${mine ? 'rounded-br-md bg-ink text-paper' : 'rounded-bl-md border border-line bg-surface'}`}>
                   {/* Fotky jsou vždy z našeho úložiště (server přijímá jen vlastní přílohy). */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {m.imageUrl && <PhotoButton images={[{ url: m.imageUrl, alt: 'Fotka ve zprávě' }]} className="block"><img src={m.imageUrl} alt="Fotka ve zprávě" className="mb-1 max-h-64 rounded-xl" loading="lazy" /></PhotoButton>}
+                  {m.imageUrl && <PhotoButton images={[{ url: m.imageUrl, alt: 'Fotka ve zprávě' }]} className="block"><img {...messageImg(m.imageUrl)} alt="Fotka ve zprávě" className="mb-1 max-h-64 rounded-xl" loading="lazy" /></PhotoButton>}
                   {/* Text se zobrazuje jako prostý text – odkazy záměrně nejsou klikací. */}
                   {m.body && <p className="whitespace-pre-line break-words">{m.body}</p>}
                   <div className={`mt-0.5 flex items-center justify-end gap-2 text-[11px] ${mine ? 'text-paper/60' : 'text-muted'}`}>
