@@ -26,7 +26,7 @@ interface Detail {
   id: string; slug: string; title: string; description: string; price: number | null; priceNegotiable: boolean; currency: string;
   condition: string | null; offerType: string; status: string; city: string; region: string; zip: string | null; attributes: Record<string, unknown>;
   videoUrl: string | null; views: number; publishedAt: string | null; createdAt: string; expiresAt: string;
-  images: { url: string; thumbUrl: string }[]; category: { slug: string; name: string; parent: { slug: string; name: string } | null };
+  images: { url: string; thumbUrl: string; width?: number | null }[]; category: { slug: string; name: string; parent: { slug: string; name: string } | null };
   seller: { id: string; name: string; avatarUrl: string | null; city: string | null; createdAt: string; phoneVerified: boolean; emailVerified: boolean; isBusiness: boolean; companyName: string | null; companyVerified?: boolean; companyId?: string | null; lastSeenAt: string | null; rating: number | null; reviewCount: number; activeListings: number; hasPhone: boolean; hasEmail?: boolean };
   favorites: number; isFavorite: boolean; isOwner: boolean; filters: FilterDef[];
   /** Nabídka partnera z XML feedu: odkaz na jeho web */

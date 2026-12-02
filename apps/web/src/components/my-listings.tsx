@@ -7,6 +7,7 @@ import { call } from '@/lib/client';
 import { listingUrl, price, STATUS_LABEL } from '@/lib/format';
 import type { ListingCard } from '@/lib/types';
 import { useToast } from './toast';
+import { thumbImg } from '@/lib/img';
 
 type Mine = ListingCard & { views: number; favorites: number; conversations: number; expiresAt: string | null; rejectReason: string | null };
 const TABS = [['', 'Vše'], ['ACTIVE', 'Aktivní'], ['RESERVED', 'Rezervované'], ['SOLD', 'Prodané'], ['DRAFT', 'Koncepty'], ['PENDING', 'Ke schválení'], ['REJECTED', 'Zamítnuté'], ['EXPIRED', 'Vypršelé']] as const;
@@ -38,7 +39,7 @@ export function MyListings({ items }: { items: Mine[] }) {
               <li key={l.id} className="card flex gap-4 p-3 sm:p-4">
                 <Link href={listingUrl(l)} className="shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {l.image ? <img src={l.image} alt="" className="h-20 w-24 rounded-xl object-cover sm:h-24 sm:w-32" /> : <div className="h-20 w-24 rounded-xl bg-surface-2 sm:h-24 sm:w-32" />}
+                  {l.image ? <img {...thumbImg(l.image, 128)} alt="" loading="lazy" decoding="async" className="h-20 w-24 rounded-xl object-cover sm:h-24 sm:w-32" /> : <div className="h-20 w-24 rounded-xl bg-surface-2 sm:h-24 sm:w-32" />}
                 </Link>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">

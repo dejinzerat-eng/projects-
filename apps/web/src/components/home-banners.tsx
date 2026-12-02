@@ -1,6 +1,7 @@
 'use client';
 import { BANNER_SLOTS, canRotate, type RotationState, slotDelay, startRotation, stepRotation } from '@dej/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { homeBannerImg } from '@/lib/img';
 
 export interface BannerImage { id: string | null; imageUrl: string }
 export interface Banner { id: string; imageUrl: string; linkUrl: string | null; alt: string; rotateSeconds?: number; images?: BannerImage[] }
@@ -27,7 +28,10 @@ function preload(url: string) {
     const img = new Image();
     const t = setTimeout(done, 3000);
     img.onload = img.onerror = () => { clearTimeout(t); done(); };
-    img.src = url;
+    // stejná velikost, jakou pak vybere <img> se srcset (jinak by se banner stahoval dvakrát)
+    const r = homeBannerImg(url);
+    if (r.srcSet && r.sizes) { img.sizes = r.sizes; img.srcset = r.srcSet; }
+    img.src = r.src;
   });
 }
 
@@ -128,7 +132,7 @@ export function HomeBanners({ banners }: { banners: Banner[] }) {
                 const on = k === currentKey;
                 return (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img key={k} src={img.imageUrl} alt={on ? b.alt : ''} aria-hidden={on ? undefined : true} loading="lazy" decoding="async"
+                  <img key={k} {...homeBannerImg(img.imageUrl)} alt={on ? b.alt : ''} aria-hidden={on ? undefined : true} loading="lazy" decoding="async"
                     style={{ transitionDuration: `${fade ? FADE_MS : 0}ms, 300ms` }}
                     className={`absolute inset-0 size-full object-cover transition-[opacity,transform] group-hover:scale-[1.02] ${on ? 'opacity-100' : 'opacity-0'}`} />
                 );
