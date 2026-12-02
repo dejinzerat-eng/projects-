@@ -33,7 +33,7 @@ function ThemeMini({ id, greeting, logo }: { id: SeasonId; greeting: string; log
   return (
     <div data-season-preview={id} className="overflow-hidden rounded-xl border border-line bg-paper" aria-hidden>
       <div className="relative flex h-12 items-center gap-2 bg-surface px-3">
-        <Wordmark className="h-[18px] w-auto" season={logo ? id : null} />
+        <Wordmark className={logo && id === 'vanoce' ? 'h-10 w-auto' : 'h-[18px] w-auto'} season={logo ? id : null} />
         <span className="ml-auto inline-flex h-7 items-center rounded-lg bg-brand px-2.5 text-[12px] font-semibold text-white">+ Přidat inzerát</span>
         <div className="season-line" />
       </div>
