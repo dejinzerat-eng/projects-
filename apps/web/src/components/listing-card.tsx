@@ -64,7 +64,7 @@ export function ListingGrid({ items, favorites, ads, fill }: { items: L[]; favor
     <div className={`grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4 ${ads ? 'grid-flow-row-dense' : ''}`}>
       {entries.map((e) => (e.kind === 'listing'
         ? <ListingCard key={e.item.id} l={e.item} priority={e.index < 4} favorite={favorites?.has(e.item.id)} />
-        : <FeedBanner key={`ad-${e.slot}`} ad={ads!.banners[e.banner]} />))}
+        : <FeedBanner key={`ad-${e.slot}`} ad={ads!.banners[e.banner]} pool={ads!.banners} index={e.banner} />))}
       {extra.map((l, k) => (
         // display: contents – karta se chová jako běžná položka mřížky; viditelnost podle počtu sloupců
         <div key={`fill-${l.id}`} className={`hidden ${k < needMd ? 'md:contents' : ''} ${k < needXl ? 'xl:contents' : 'xl:hidden'}`} data-fill>

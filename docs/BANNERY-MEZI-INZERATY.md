@@ -46,10 +46,15 @@ Oprávnění: `banners.manage` (stejné jako správa bannerů). Změna se zapisu
 - Bannery se berou **postupně dokola v pořadí z administrace** (šipky ↑ ↓), s **náhodným začátkem** při každém
   načtení stránky. Dva stejné bannery tedy nejsou za sebou (je-li aktivních víc než jeden) a všechny se dostanou na řadu.
 - Na úvodní stránce pokračuje každá další sekce dalším bannerem v pořadí.
+- **Místo střídá i reklamy** (přání Kose 2. 12. 2026 „spodní banner pořád stejná reklama“): je-li aktivních bannerů
+  víc, než má stránka míst (např. 4 bannery a 3 místa na úvodní stránce), místo po ukázání všech variant svého banneru
+  přejde na další banner v pořadí, který zrovna na stránce není. Stejná reklama tak nikdy není ve dvou místech naráz
+  a během prohlížení se ukážou všechny. Při stejném nebo menším počtu bannerů než míst se střídají jen varianty.
+  Logika výběru: `nextFreeBanner()` v `packages/shared/src/feed-banners.ts`.
 - U banneru s více variantami se nejdřív ukáže **náhodná varianta** a pak se varianty v kartě **plynule prolínají**
   podle volby „Střídání variant“ (výchozí 6 s). Nestřídá se, když karta není na obrazovce, když je karta prohlížeče
   na pozadí a při „omezit pohyb“ v systému. Obrázky dalších variant se načítají až při prvním ukázání.
-- Kliknutí se počítá **banneru i variantě** stejně jako na úvodní stránce (počítadlo v administraci).
+- Kliknutí se počítá **banneru i variantě, které jsou právě vidět**, stejně jako na úvodní stránce (počítadlo v administraci).
 
 ## Vyhledávače (SEO)
 

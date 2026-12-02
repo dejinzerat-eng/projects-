@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { canRotate, DEFAULT_BANNER_SECONDS, DEFAULT_FEED_BANNER_EVERY, FEED_BANNER_CHOICES, type FeedEntry, feedBannerCount, gridFillCount, HOME_FEATURED, HOME_LATEST, homeAdSlots, homeLatestCount, mixFeed, type RotationState, slotDelay, startRotation, stepRotation } from '@dej/shared';
+import { canRotate, DEFAULT_BANNER_SECONDS, DEFAULT_FEED_BANNER_EVERY, FEED_BANNER_CHOICES, type FeedEntry, feedBannerCount, gridFillCount, HOME_FEATURED, HOME_LATEST, homeAdSlots, homeLatestCount, mixFeed, nextFreeBanner, type RotationState, slotDelay, startRotation, stepRotation } from '@dej/shared';
 import { BannerFields, moveInList, validBannerLink, variantsOf } from './banners.logic';
 
 describe('validBannerLink', () => {
@@ -222,5 +222,19 @@ describe('úvodní stránka na počítači: plné řady bez děr (gridFillCount)
   });
   it('bez banneru se nic nedoplňuje navíc oproti běžné mřížce', () => {
     assert.equal(gridFillCount(mixFeed(items(8), 0, 0), 4), 0);
+  });
+});
+
+describe('střídání reklam v místě (nextFreeBanner)', () => {
+  it('4 bannery na 3 místech: místo s bannerem 2 přejde na volný banner 3, pak dokola na volný 0', () => {
+    assert.equal(nextFreeBanner(2, 4, (i) => [0, 1, 2].includes(i)), 3);
+    assert.equal(nextFreeBanner(3, 4, (i) => [1, 2, 3].includes(i)), 0);
+  });
+  it('bere první volný v pořadí z administrace', () => {
+    assert.equal(nextFreeBanner(0, 6, (i) => [0, 1, 2].includes(i)), 3);
+  });
+  it('když žádný volný není (bannerů je stejně nebo méně než míst), vrátí -1', () => {
+    assert.equal(nextFreeBanner(1, 3, () => true), -1);
+    assert.equal(nextFreeBanner(0, 1, () => false), -1);
   });
 });
