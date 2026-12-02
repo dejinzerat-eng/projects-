@@ -181,3 +181,8 @@ button[data-busy]:not(.btn):has(> svg) > svg { display: none; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .animate-fade-up { animation: fade-up 0.25s ease-out both; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Plovoucí tlačítko Podpora (docs/PODPORA.md): na mobilu nad spodní lištou; když je dole lišta cookies nebo porovnání, ustoupí jí */
+.support-fab { bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
+@media (min-width: 768px) { .support-fab { bottom: 1.5rem; } }
+body:has(.bottom-bar) .support-fab { display: none; }

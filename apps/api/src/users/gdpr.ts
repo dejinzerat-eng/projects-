@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client';
 
 type Db = Pick<PrismaClient, 'user' | 'listing' | 'listingImage' | 'favorite' | 'followSeller' | 'savedSearch' | 'conversation' | 'message' | 'notification' | 'report' | 'review' | 'block' | 'refreshToken' | 'verificationToken' | 'auditLog'
-  | 'messageAttachment' | 'messagePreference' | 'userRestriction' | 'illegalContentNotice' | 'moderationAppeal'>;
+  | 'messageAttachment' | 'messagePreference' | 'userRestriction' | 'illegalContentNotice' | 'moderationAppeal' | 'supportTicket'>;
 
 /** Pole uživatele v exportu. Hesla, tokeny ani kódy se nikdy neexportují (jen informace, že existují). */
 export const EXPORT_USER_SELECT = {
@@ -31,12 +31,17 @@ export function noticesWhere(userId: string, email: string | null, emailVerified
   return { OR: [{ reporterUserId: userId }, ...(email && emailVerified ? [{ reporterEmail: { equals: email, mode: 'insensitive' as const } }] : [])] };
 }
 
+/** Dotazy na podporu uživatele: přihlášeného, nebo napsané bez přihlášení na jeho ověřený e-mail (docs/PODPORA.md). */
+export function supportWhere(userId: string, email: string | null, emailVerified: boolean) {
+  return { OR: [{ userId }, ...(email && emailVerified ? [{ userId: null, email: { equals: email, mode: 'insensitive' as const } }] : [])] };
+}
+
 /** GDPR čl. 15 a 20: kompletní export osobních údajů uživatele ve strojově čitelné podobě. */
 export async function buildExport(db: Db, userId: string, now = new Date()) {
   const u = await db.user.findUnique({ where: { id: userId }, select: EXPORT_USER_SELECT });
   if (!u) return null;
   const [listings, uploads, favorites, following, followers, savedSearches, conversations, notifications, reports, reviewsGiven, reviewsReceived, blocks, sessions, codes, audit,
-    attachments, messagePrefs, restrictions, notices, appeals] = await Promise.all([
+    attachments, messagePrefs, restrictions, notices, appeals, support] = await Promise.all([
     db.listing.findMany({ where: { userId }, include: { images: { select: { url: true, thumbUrl: true, width: true, height: true, position: true, createdAt: true }, orderBy: { position: 'asc' } }, category: { select: { slug: true, name: true } } }, orderBy: { createdAt: 'asc' } }),
     db.listingImage.findMany({ where: { ownerId: userId, listingId: null }, select: { url: true, thumbUrl: true, createdAt: true } }),
     db.favorite.findMany({ where: { userId }, select: { createdAt: true, listing: { select: { id: true, title: true } } } }),
@@ -67,6 +72,13 @@ export async function buildExport(db: Db, userId: string, now = new Date()) {
       orderBy: { createdAt: 'asc' },
     }),
     db.moderationAppeal.findMany({ where: { userId }, select: { ref: true, listingId: true, text: true, status: true, decisionReason: true, decidedAt: true, createdAt: true }, orderBy: { createdAt: 'asc' } }),
+    // Dotazy na podporu (i napsané bez přihlášení na ověřený e-mail účtu) – bez identity člena týmu
+    db.supportTicket.findMany({
+      where: supportWhere(userId, u.email, !!u.emailVerifiedAt),
+      select: { ref: true, topic: true, status: true, email: true, name: true, pageUrl: true, createdAt: true, lastMessageAt: true, closedAt: true,
+        messages: { select: { fromStaff: true, body: true, createdAt: true }, orderBy: { createdAt: 'asc' } } },
+      orderBy: { createdAt: 'asc' },
+    }),
   ]);
   // Zásahy administrátorů do účtu a inzerátů uživatele (bez identity administrátora)
   const auditAbout = await db.auditLog.findMany({
@@ -108,6 +120,7 @@ export async function buildExport(db: Db, userId: string, now = new Date()) {
     reportsFiled: reports,
     illegalContentNotices: notices,
     moderationAppeals: appeals,
+    supportTickets: support,
     accountRestrictions: restrictions,
     reviewsGiven,
     reviewsReceived,
@@ -155,6 +168,7 @@ export function anonymizeOps(db: Db, user: AnonymizeTarget) {
     db.userRestriction.deleteMany({ where: { userId } }),
     db.illegalContentNotice.updateMany({ where: noticesWhere(userId, user.email, !!user.emailVerifiedAt), data: { reporterName: null, reporterEmail: null, reporterUserId: null } }),
     db.moderationAppeal.updateMany({ where: { userId }, data: { text: '[Text byl smazán se zrušením účtu]' } }),
+    db.supportTicket.deleteMany({ where: supportWhere(userId, user.email, !!user.emailVerifiedAt) }),
     db.user.update({
       where: { id: userId },
       data: {
@@ -166,17 +180,19 @@ export function anonymizeOps(db: Db, user: AnonymizeTarget) {
   ];
 }
 
-/** Doby uchování: použité/expirované kódy 30 dní, odhlášené/expirované relace 90 dní, auditní záznamy 24 měsíců. */
-export const RETENTION = { codesDays: 30, sessionsDays: 90, auditMonths: 24 };
+/** Doby uchování: použité/expirované kódy 30 dní, odhlášené/expirované relace 90 dní, auditní záznamy 24 měsíců, dotazy na podporu 12 měsíců po poslední zprávě. */
+export const RETENTION = { codesDays: 30, sessionsDays: 90, auditMonths: 24, supportMonths: 12 };
 
-export async function runRetention(db: Pick<Db, 'verificationToken' | 'refreshToken' | 'auditLog'>, now = Date.now()) {
+export async function runRetention(db: Pick<Db, 'verificationToken' | 'refreshToken' | 'auditLog' | 'supportTicket'>, now = Date.now()) {
   const days = (n: number) => new Date(now - n * 864e5);
   const codeCut = days(RETENTION.codesDays), sessCut = days(RETENTION.sessionsDays);
   const auditCut = new Date(now); auditCut.setMonth(auditCut.getMonth() - RETENTION.auditMonths);
-  const [codes, sessions, audit] = await Promise.all([
+  const supportCut = new Date(now); supportCut.setMonth(supportCut.getMonth() - RETENTION.supportMonths);
+  const [codes, sessions, audit, support] = await Promise.all([
     db.verificationToken.deleteMany({ where: { OR: [{ expiresAt: { lt: codeCut } }, { usedAt: { lt: codeCut } }] } }),
     db.refreshToken.deleteMany({ where: { OR: [{ expiresAt: { lt: sessCut } }, { revokedAt: { lt: sessCut } }] } }),
     db.auditLog.deleteMany({ where: { createdAt: { lt: auditCut } } }),
+    db.supportTicket.deleteMany({ where: { lastMessageAt: { lt: supportCut } } }),
   ]);
-  return { codes: codes.count, sessions: sessions.count, audit: audit.count };
+  return { codes: codes.count, sessions: sessions.count, audit: audit.count, support: support.count };
 }

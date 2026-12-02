@@ -5,6 +5,7 @@ import { getOperator, isPlaceholder } from '@/lib/operator';
 import { citySlug } from '@/lib/seo';
 import type { Category } from '@/lib/types';
 import { CookieSettingsLink } from './cookie-bar';
+import { OpenSupportButton } from './support/open-support-button';
 import { Wordmark } from './logo';
 import { ThemeToggle } from './theme-toggle';
 
@@ -40,14 +41,15 @@ export async function Footer() {
         <div>
           <Wordmark className="h-7 w-auto" title="DEJINZERAT.cz" />
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">Jednoduchá a bezpečná inzerce pro celou Českou republiku.</p>
-          <p className="mt-5 text-sm text-muted">
+          <OpenSupportButton className="btn btn-outline mt-5" label="Napsat na podporu" />
+          <p className="mt-4 text-sm text-muted">
             <a className="font-medium text-brand-ink hover:underline" href={`mailto:${op.email}`}>{op.email}</a>{!isPlaceholder(op.phone) && <> · <a className="hover:text-ink" href={`tel:${op.phone.replace(/\s/g, '')}`}>{op.phone}</a></>}
           </p>
         </div>
         <div className="grid grid-cols-2 gap-8 text-sm sm:grid-cols-4">
           <Col title="Kategorie" links={cats.slice(0, 8).map((c) => [`/kategorie/${c.slug}`, c.name])} />
           <Col title="Lokality" links={CITIES.map((c) => [`/lokalita/${citySlug(c)}`, c])} />
-          <Col title="Portál" links={[['/pridat', 'Přidat inzerát'], ['/pridat-autobazar', 'Přidat autobazar'], ['/pridat-realitni-kancelar', 'Přidat realitní kancelář'], ['/cenik', 'Topování a ceník'], ['/stranka/bezpecny-nakup', 'Bezpečný nákup'], ['/stranka/napoveda', 'Nápověda'], ['/stranka/kontakt', 'Kontakt']]} />
+          <Col title="Portál" links={[['/pridat', 'Přidat inzerát'], ['/pridat-autobazar', 'Přidat autobazar'], ['/pridat-realitni-kancelar', 'Přidat realitní kancelář'], ['/cenik', 'Topování a ceník'], ['/stranka/bezpecny-nakup', 'Bezpečný nákup'], ['/stranka/napoveda', 'Nápověda'], ['/podpora', 'Podpora – moje dotazy'], ['/stranka/kontakt', 'Kontakt']]} />
           <Col title="Právní" links={LEGAL as [string, string][]} />
         </div>
       </div>

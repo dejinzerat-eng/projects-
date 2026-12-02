@@ -91,6 +91,9 @@ jobs:
       - name: Hromadné e-maily (souhlas, dávky, odhlášení)
         run: pnpm --filter @dej/api bulk-emails:e2e
 
+      - name: Zákaznická podpora (okno Podpora, dotazy, odpovědi, rychlé odpovědi)
+        run: pnpm --filter @dej/api support:e2e
+
       - name: Zabalení API pro Vercel
         working-directory: apps/api
         run: node scripts/bundle.mjs

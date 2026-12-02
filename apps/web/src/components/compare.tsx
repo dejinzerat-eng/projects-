@@ -28,7 +28,7 @@ export function CompareBar() {
   const ids = useCompare();
   if (ids.length === 0) return null;
   return (
-    <div className="fixed inset-x-0 bottom-20 z-30 flex justify-center px-4 md:bottom-6">
+    <div className="bottom-bar fixed inset-x-0 bottom-20 z-30 flex justify-center px-4 md:bottom-6">
       <div className="animate-fade-up flex items-center gap-3 rounded-2xl bg-ink py-2 pl-4 pr-2 text-paper shadow-pop">
         <Columns3 className="size-5" />
         <span className="text-sm font-medium">{ids.length} {ids.length === 1 ? 'inzerát' : 'inzeráty'} k porovnání</span>

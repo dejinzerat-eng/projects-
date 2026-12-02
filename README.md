@@ -7,7 +7,7 @@ Moderní inzertní portál pro ČR a SR. Monorepo:
 | `apps/web` | Web – Next.js 16 (App Router), React 19, Tailwind CSS 4 |
 | `apps/api` | Backend – NestJS 11, Prisma 6, PostgreSQL, Meilisearch, Redis, S3 |
 | `packages/shared` | Sdílený kód: kategorie a jejich filtry, lokality, parser chytrého hledání |
-| `docs/` | Architektura a plán rozvoje, import ze starého webu (`docs/IMPORT-STAREHO-WEBU.md`), vložení inzerátu bez registrace (`docs/VKLADANI-BEZ-REGISTRACE.md`), mapa krajů v Realitách (`docs/MAPA-KRAJU.md`), galerie fotek přes celou obrazovku (`docs/GALERIE-FOTEK.md`), import nabídek partnerů z XML feedu (`docs/XML-IMPORT-PARTNERU.md`), XML export inzerátů (`docs/XML-EXPORT.md`) |
+| `docs/` | Architektura a plán rozvoje, import ze starého webu (`docs/IMPORT-STAREHO-WEBU.md`), vložení inzerátu bez registrace (`docs/VKLADANI-BEZ-REGISTRACE.md`), mapa krajů v Realitách (`docs/MAPA-KRAJU.md`), galerie fotek přes celou obrazovku (`docs/GALERIE-FOTEK.md`), import nabídek partnerů z XML feedu (`docs/XML-IMPORT-PARTNERU.md`), XML export inzerátů (`docs/XML-EXPORT.md`), zákaznická podpora na webu (`docs/PODPORA.md`) |
 
 ## Rychlý start (vývoj)
 
@@ -56,6 +56,7 @@ Po prvním spuštění se v administraci (Přehled → nebo `POST /admin/reindex
 | `PREMODERATION=1` | Všechny inzeráty čekají na schválení |
 | `COOKIE_SECURE=1` | Zapnout na HTTPS |
 | `OPERATOR_NAME`, `OPERATOR_ICO`, `OPERATOR_ADDRESS`, `OPERATOR_REGISTRY`, `OPERATOR_EMAIL`, `OPERATOR_PHONE`, `OPERATOR_DSA_EMAIL` | Identifikace provozovatele v e-mailech (oznámení DSA). Stejné proměnné čte i web (patička, Kontakt, právní texty), pokud je nemá v systémových nastaveních. |
+| `SUPPORT_NOTIFY_EMAIL` | Kam poslat upozornění na nový dotaz na podporu z okna Podpora (víc adres čárkou). Výchozí `OPERATOR_EMAIL`. Viz docs/PODPORA.md. |
 | `PARTNER_NOTIFY_EMAIL` | Kam poslat upozornění na novou přihlášku autobazaru / realitní kanceláře (víc adres čárkou). Výchozí `OPERATOR_EMAIL`. Viz docs/PRIHLASKA-PARTNERU.md. |
 
 Web (`apps/web/.env.local`): `API_INTERNAL_URL`, `NEXT_PUBLIC_SITE_URL`, `NOINDEX=1` pro testovací prostředí, `OPERATOR_*` (viz výše).

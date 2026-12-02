@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import { Markdown, plainText } from '@/components/markdown';
+import { OpenSupportButton } from '@/components/support/open-support-button';
 import { api, ApiError } from '@/lib/api';
 import { fillTokens, getOperator } from '@/lib/operator';
 import { redirectOrNotFound } from '@/lib/redirects';
@@ -28,6 +29,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: p.title, description, alternates: { canonical: path }, ...social({ title: p.title, description, path }) };
 }
 
+/** Na stránkách Kontakt a Nápověda je hned nahoře tlačítko do okna Podpora (docs/PODPORA.md). */
+const SUPPORT_PAGES = new Set(['kontakt', 'napoveda']);
+function SupportBox() {
+  return (
+    <div className="card mt-6 flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+      <p className="text-[16px]">Nejrychleji poradíme v okně Podpora – časté dotazy vyřešíte hned, jinak vám odpoví člověk.</p>
+      <OpenSupportButton />
+    </div>
+  );
+}
+
 export default async function Page({ params }: Props) {
   const p = await load((await params).slug);
   return (
@@ -38,6 +50,7 @@ export default async function Page({ params }: Props) {
         Aktualizováno {date(p.updatedAt)}
         {p.reviewedAt ? <> · Zkontrolováno právníkem {date(p.reviewedAt)}</> : null}
       </p>
+      {SUPPORT_PAGES.has(p.slug) && <SupportBox />}
       <div className="mt-8"><Markdown source={p.content} /></div>
     </article>
   );

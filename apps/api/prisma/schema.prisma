@@ -148,6 +148,7 @@ model User {
   auditLogs       AuditLog[]
   partnerFeeds    PartnerFeed[]
   bulkEmails      BulkEmailRecipient[]
+  supportTickets  SupportTicket[]
 
   @@index([lastActiveAt])
   @@index([partnerKind])
@@ -808,4 +809,74 @@ model BulkEmailRecipient {
   @@unique([emailId, userId])
   @@index([emailId, status])
   @@index([userId])
+}
+
+/// Dotaz na zákaznickou podporu z okna „Podpora“ na webu (docs/PODPORA.md). Smaže se 12 měsíců po poslední zprávě.
+model SupportTicket {
+  id            String           @id @default(cuid())
+  /// Číslo dotazu pro komunikaci (např. „PD-7K3M9Q“)
+  ref           String           @unique
+  /// Přihlášený uživatel (null = napsal bez přihlášení jen s e-mailem)
+  userId        String?
+  user          User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email         String
+  name          String?
+  /// ACCOUNT | LISTING | PAYMENT | SCAM | OTHER (SUPPORT_TOPICS v @dej/shared)
+  topic         String
+  /// OPEN = čeká na nás | ANSWERED = odpověděli jsme | CLOSED = uzavřeno
+  status        String           @default("OPEN")
+  /// Náhodný klíč do odkazu v e-mailu – dotaz jde otevřít a doplnit i bez přihlášení
+  accessKey     String           @unique
+  /// Stránka, ze které uživatel psal (pomůže pochopit, o co jde)
+  pageUrl       String?
+  /// Rychlá odpověď pomocníka, kterou si uživatel před napsáním prohlížel
+  faqId         String?
+  /// Uživatel ještě neviděl naši poslední odpověď
+  userUnread    Boolean          @default(false)
+  lastMessageAt DateTime         @default(now())
+  closedAt      DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  messages      SupportMessage[]
+
+  @@index([status, lastMessageAt])
+  @@index([userId])
+  @@index([email])
+}
+
+model SupportMessage {
+  id        String        @id @default(cuid())
+  ticketId  String
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  /// true = odpověď podpory, false = uživatel
+  fromStaff Boolean       @default(false)
+  /// Člen týmu, který odpověděl (jen pro administraci, uživatel vidí „Podpora DEJINZERAT.cz“)
+  staffId   String?
+  body      String
+  createdAt DateTime      @default(now())
+
+  @@index([ticketId, createdAt])
+}
+
+/// Rychlá odpověď pomocníka v okně „Podpora“ – upravuje se v Administrace › Podpora › Rychlé odpovědi.
+model SupportFaq {
+  id         String   @id @default(cuid())
+  question   String
+  answer     String
+  /// Další slova, podle kterých pomocník odpověď najde (např. „heslo zapomněl přihlásit“)
+  keywords   String   @default("")
+  linkLabel  String?
+  linkUrl    String?
+  /// Akce z pevného seznamu SUPPORT_ACTIONS (@dej/shared), kterou pomocník nabídne udělat rovnou
+  action     String?
+  position   Int      @default(0)
+  active     Boolean  @default(true)
+  /// Kolikrát si ji někdo zobrazil / označil Pomohlo – Nepomohlo
+  views      Int      @default(0)
+  helpful    Int      @default(0)
+  notHelpful Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([active, position])
 }
