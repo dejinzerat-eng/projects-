@@ -8,13 +8,16 @@ import { call } from '@/lib/client';
 import { rememberTicket } from './support-store';
 
 export interface SupportMe { email: string; name: string; verified: boolean }
-interface Faq { id: string; question: string; answer: string; keywords: string; linkLabel: string | null; linkUrl: string | null; action: SupportAction | null }
+interface Faq { id: string; question: string; answer: string; keywords: string; linkLabel: string | null; linkUrl: string | null; link2Label?: string | null; link2Url?: string | null; action: SupportAction | null }
 type Item =
   | { kind: 'us'; text: string }
   | { kind: 'me'; text: string }
   | { kind: 'answer'; faq: Faq }
   | { kind: 'suggest'; faqs: Faq[] }
   | { kind: 'thanks' };
+
+/** Záznam v historii prohlížeče, aby systémové Zpět (Android, gesto na iPhonu) krokovalo okno a nezavřelo stránku. */
+const HISTORY_KEY = 'dejSupport';
 
 let faqCache: Promise<Faq[]> | undefined;
 const loadFaq = () => (faqCache ??= call<Faq[]>('/support/faq').catch((e) => { faqCache = undefined; throw e; }));
@@ -36,18 +39,53 @@ export function SupportPanel({ open, onClose, me, page }: { open: boolean; onClo
   const end = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const lastFaq = useRef<string | undefined>(undefined);
+  const inHistory = useRef(false);
+  const closing = useRef(false);
+  const deep = view === 'form' || items.length > 0;
+  const nav = useRef({ deep, back: () => {}, close: () => {}, onClose });
 
   useEffect(() => { loadFaq().then(setFaqs, () => setFailed(true)); }, []);
   useEffect(() => { if (open) closeBtn.current?.focus(); }, [open]);
+
+  /** Krok zpět uvnitř okna: z formuláře zpět k odpovědím, z odpovědí zpět na seznam otázek. */
+  function back() {
+    if (view === 'form') setView('chat');
+    else { setItems([]); lastFaq.current = undefined; }
+  }
+  /** Zavřít okno (křížek, Esc, klepnutí vedle) – i se záznamem v historii, aby v ní nezůstal prázdný krok. */
+  function close() {
+    if (inHistory.current && window.history.state?.[HISTORY_KEY]) { closing.current = true; window.history.back(); }
+    else { inHistory.current = false; onClose(); }
+  }
+  nav.current = { deep, back, close, onClose };
+
   useEffect(() => {
     if (!open) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    closing.current = false;
+    if (!window.history.state?.[HISTORY_KEY]) window.history.pushState({ [HISTORY_KEY]: true }, '');
+    inHistory.current = true;
+    // Systémové Zpět: nejdřív o krok zpět v okně, teprve na začátku okno zavře
+    const onPop = () => {
+      inHistory.current = false;
+      if (!closing.current && nav.current.deep) {
+        nav.current.back();
+        window.history.pushState({ [HISTORY_KEY]: true }, '');
+        inHistory.current = true;
+      } else { closing.current = false; nav.current.onClose(); }
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') nav.current.close(); };
     window.addEventListener('keydown', esc);
     // Na mobilu se pod oknem nehýbe stránka
     const prev = document.body.style.overflow;
     if (window.matchMedia('(max-width: 767px)').matches) document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown', esc); document.body.style.overflow = prev; };
-  }, [open, onClose]);
+  }, [open]);
   useEffect(() => { end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, [items, view]);
 
   const push = (...x: Item[]) => setItems((cur) => [...cur, ...x]);
@@ -85,21 +123,21 @@ export function SupportPanel({ open, onClose, me, page }: { open: boolean; onClo
   if (!open) return null;
   return (
     <>
-      <div className="fixed inset-0 z-[64] bg-black/30 md:hidden" onClick={onClose} aria-hidden />
+      <div className="fixed inset-0 z-[64] bg-black/30 md:hidden" onClick={close} aria-hidden />
       <section
         role="dialog" aria-modal="true" aria-labelledby="sp-title"
         className="animate-fade-up fixed inset-x-0 bottom-0 z-[65] flex h-[min(88dvh,720px)] flex-col overflow-hidden rounded-t-3xl border border-line bg-paper shadow-pop md:inset-x-auto md:bottom-6 md:right-6 md:h-[min(640px,calc(100dvh-3rem))] md:w-[400px] md:rounded-3xl"
       >
         <header className="flex items-center gap-3 border-b border-line bg-surface px-4 py-3">
-          {view === 'form'
-            ? <button type="button" onClick={() => setView('chat')} className="grid size-11 place-items-center rounded-full hover:bg-surface-2" aria-label="Zpět na rychlé odpovědi"><ArrowLeft className="size-6" /></button>
+          {deep
+            ? <button type="button" onClick={back} className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-2 active:scale-95" aria-label={view === 'form' ? 'Zpět' : 'Zpět na otázky'} title="Zpět"><ArrowLeft className="size-6" /></button>
             // eslint-disable-next-line @next/next/no-img-element
             : <img src="/icon.svg" alt="" className="size-10 rounded-xl" />}
           <div className="min-w-0 flex-1">
             <h2 id="sp-title" className="text-[17px] font-bold leading-tight">Podpora DEJINZERAT.cz</h2>
             <p className="text-sm text-muted">{view === 'form' ? 'Napište nám, odpoví vám člověk' : 'Rádi poradíme'}</p>
           </div>
-          <button ref={closeBtn} type="button" onClick={onClose} className="grid size-11 place-items-center rounded-full hover:bg-surface-2" aria-label="Zavřít podporu"><X className="size-6" /></button>
+          <button ref={closeBtn} type="button" onClick={close} className="grid size-11 place-items-center rounded-full hover:bg-surface-2" aria-label="Zavřít podporu"><X className="size-6" /></button>
         </header>
 
         {view === 'chat' ? (
@@ -123,9 +161,10 @@ export function SupportPanel({ open, onClose, me, page }: { open: boolean; onClo
                     <Bubble>Tohle by vám mohlo pomoct:</Bubble>
                     <Chips faqs={it.faqs} onPick={showAnswer} />
                     <button type="button" onClick={() => toHuman()} className="btn btn-outline w-full"><UserRound className="size-5" />Nic z toho – napsat člověku</button>
+                    <button type="button" onClick={back} className="btn btn-outline w-full"><ArrowLeft className="size-5" />Zpět na otázky</button>
                   </div>
                 );
-                return <Answer key={i} faq={it.faq} me={me} page={page} last={i === items.length - 1} onHelped={() => helped(it.faq.id)} onHuman={() => toHuman('', it.faq.id)} onClose={onClose} />;
+                return <Answer key={i} faq={it.faq} me={me} page={page} last={i === items.length - 1} onHelped={() => helped(it.faq.id)} onHuman={() => toHuman('', it.faq.id)} onBack={back} onClose={onClose} />;
               })}
               <div ref={end} />
             </div>
@@ -164,15 +203,20 @@ function Chips({ faqs, onPick }: { faqs: Faq[]; onPick: (f: Faq) => void }) {
   );
 }
 
-function Answer({ faq, me, page, last, onHelped, onHuman, onClose }: { faq: Faq; me: SupportMe | null; page: string; last: boolean; onHelped: () => void; onHuman: () => void; onClose: () => void }) {
-  const link = safeLink(faq.linkUrl);
+function Answer({ faq, me, page, last, onHelped, onHuman, onBack, onClose }: { faq: Faq; me: SupportMe | null; page: string; last: boolean; onHelped: () => void; onHuman: () => void; onBack: () => void; onClose: () => void }) {
+  const links = [[faq.linkLabel, safeLink(faq.linkUrl)], [faq.link2Label, safeLink(faq.link2Url ?? null)]]
+    .filter((l): l is [string, string] => !!l[0] && !!l[1]);
   return (
     <div className="space-y-3">
       <Bubble>
         <p className="whitespace-pre-line">{faq.answer}</p>
-        {link && faq.linkLabel && (link.startsWith('/')
-          ? <Link href={link} onClick={onClose} className="mt-2 inline-flex items-center gap-1 font-semibold text-brand-ink underline">{faq.linkLabel}<ChevronRight className="size-4" /></Link>
-          : <a href={link} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 font-semibold text-brand-ink underline">{faq.linkLabel}<ChevronRight className="size-4" /></a>)}
+        {links.length > 0 && (
+          <span className="mt-1 flex flex-col items-start">
+            {links.map(([label, href]) => href.startsWith('/')
+              ? <Link key={href} href={href} onClick={onClose} className="inline-flex min-h-11 items-center gap-1 font-semibold text-brand-ink underline">{label}<ChevronRight className="size-4" /></Link>
+              : <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 font-semibold text-brand-ink underline">{label}<ChevronRight className="size-4" /></a>)}
+          </span>
+        )}
       </Bubble>
       {faq.action && <ActionBox action={faq.action} me={me} page={page} />}
       {last && (
@@ -182,6 +226,7 @@ function Answer({ faq, me, page, last, onHelped, onHuman, onClose }: { faq: Faq;
             <button type="button" onClick={onHelped} className="btn btn-outline">Ano, děkuji</button>
             <button type="button" onClick={onHuman} className="btn btn-outline"><UserRound className="size-5" />Napsat člověku</button>
           </div>
+          <button type="button" onClick={onBack} className="btn btn-outline w-full"><ArrowLeft className="size-5" />Zpět na otázky</button>
         </div>
       )}
     </div>

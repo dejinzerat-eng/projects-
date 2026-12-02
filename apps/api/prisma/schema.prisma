@@ -867,6 +867,9 @@ model SupportFaq {
   keywords   String   @default("")
   linkLabel  String?
   linkUrl    String?
+  /// Druhý odkaz (nepovinný) – např. přihláška autobazaru i realitní kanceláře vedle sebe
+  link2Label String?
+  link2Url   String?
   /// Akce z pevného seznamu SUPPORT_ACTIONS (@dej/shared), kterou pomocník nabídne udělat rovnou
   action     String?
   position   Int      @default(0)

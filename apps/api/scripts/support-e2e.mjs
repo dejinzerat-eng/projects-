@@ -99,6 +99,8 @@ try {
     assert.equal(r.status, 200);
     assert.ok(r.body.length >= 10, `rychlých odpovědí: ${r.body.length}`);
     assert.deepEqual(r.body.filter((f) => f.action).map((f) => f.action).sort(), ['RENEW_LISTINGS', 'RESEND_VERIFICATION', 'RESET_PASSWORD']);
+    const firm = r.body.find((f) => f.id === 'faq-default-10');
+    if (firm) assert.deepEqual([firm.linkUrl, firm.link2Url], ['/pridat-autobazar', '/pridat-realitni-kancelar'], 'autobazar i realitní kancelář');
     assert.equal('views' in r.body[0], false);
     faqId = r.body[0].id;
     assert.equal((await call(`/support/faq/${faqId}/view`, 'POST')).status, 201);
@@ -249,11 +251,14 @@ try {
     assert.equal(r.status, 400);
     r = await call('/admin/support-faq', 'POST', { ...base, action: 'DELETE_ALL_USERS' }, { cookie: cookieAgent });
     assert.equal(r.status, 400);
-    r = await call('/admin/support-faq', 'POST', { ...base, linkUrl: '/cenik', linkLabel: 'Ceník', action: 'RENEW_LISTINGS' }, { cookie: cookieAgent });
+    r = await call('/admin/support-faq', 'POST', { ...base, link2Url: '//evil.example', link2Label: 'Klik' }, { cookie: cookieAgent });
+    assert.equal(r.status, 400, 'druhý odkaz jen bezpečný');
+    r = await call('/admin/support-faq', 'POST', { ...base, linkUrl: '/cenik', linkLabel: 'Ceník', link2Url: '/napoveda', link2Label: 'Nápověda', action: 'RENEW_LISTINGS' }, { cookie: cookieAgent });
     assert.equal(r.status, 201, JSON.stringify(r.body));
     const id = r.body.id;
     let pub = await call('/support/faq');
     assert.equal(pub.body.at(-1).id, id, 'nová odpověď je poslední');
+    assert.equal(pub.body.at(-1).link2Url, '/napoveda', 'druhý odkaz je i ve veřejném seznamu');
     const all = await call('/admin/support-faq', 'GET', undefined, { cookie: cookieAgent });
     const ids = all.body.map((f) => f.id);
     r = await call('/admin/support-faq/order', 'POST', { ids: [id, ...ids.filter((x) => x !== id)] }, { cookie: cookieAgent });

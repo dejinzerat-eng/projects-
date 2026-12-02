@@ -5,12 +5,16 @@ Na každé stránce je vpravo dole tlačítko **Podpora** (na telefonu nad spodn
 1. Pozdrav **„Dobrý den, čím Vám můžeme pomoci?“** a tlačítka s častými dotazy (rychlé odpovědi).
 2. Klepnutím na dotaz se hned ukáže odpověď, případně odkaz (např. Ceník) a u některých tlačítko, které věc rovnou udělá (viz níže).
 3. Člověk může napsat i vlastní otázku – okno najde nejbližší rychlé odpovědi podle slov (bez diakritiky, různé tvary slov nevadí).
-4. Pod každou odpovědí je **„Pomohlo vám to? Ano, děkuji / Napsat člověku“**. Když nic nesedí, okno napíše „Teď vám odpoví člověk z podpory“ a nabídne krátký formulář.
+4. Pod každou odpovědí je **„Pomohlo vám to? Ano, děkuji / Napsat člověku“** a velké tlačítko **„Zpět na otázky“** (stejně funguje šipka vlevo nahoře v okně). Systémové **Zpět** v telefonu (tlačítko na Androidu, gesto na iPhonu) jde v okně o krok zpět – z formuláře k odpovědím, z odpovědi na seznam otázek – a teprve pak okno zavře; stránka pod ním zůstane. Když nic nesedí, okno napíše „Teď vám odpoví člověk z podpory“ a nabídne krátký formulář.
 5. Dotaz dostane číslo (např. `PD-7K3M9Q`), přijde do **Administrace › Podpora** a vám (týmu) e-mail. Odpověď uživateli přijde **e-mailem i na web** (stránka `/podpora`).
 
 | Okno Podpora | Odpověď s akcí | Napsat člověku | Moje dotazy | Administrace |
 |---|---|---|---|---|
 | ![](obrazky/podpora/1-mobil-okno.jpg) | ![](obrazky/podpora/2-mobil-odpoved-akce.jpg) | ![](obrazky/podpora/3-mobil-napsat-cloveku.jpg) | ![](obrazky/podpora/5-mobil-dotaz.jpg) | ![](obrazky/podpora/6-mobil-admin-odpoved.jpg) |
+
+| Dva odkazy (autobazar i realitní kancelář) + Zpět na otázky |
+|---|
+| ![](obrazky/podpora/10-mobil-realitni-kancelar.jpg) |
 
 Okno nikde nepíše „bot“ – vystupuje jako „Podpora DEJINZERAT.cz“ s naším logem. Zároveň se nevydává za konkrétního člověka (žádné vymyšlené jméno ani fotka) a při předání dotazu jasně řekne, že teď odpoví člověk.
 
@@ -30,7 +34,7 @@ Okno jde otevřít i odjinud: tlačítko **Napsat na podporu** v patičce, na st
 
 - Přidat, upravit, skrýt (zaškrtávátko „Zobrazovat na webu“), smazat a posouvat šipkami (pořadí = pořadí tlačítek v okně).
 - **Klíčová slova** – slova, kterými se lidé ptají jinak („heslo zapomněl přihlásit“). Diakritika ani tvary slov nevadí.
-- **Odkaz** – jen cesta na našem webu (`/cenik`) nebo `https://` adresa; nic jiného (např. `javascript:`) se neuloží.
+- **Odkaz** a nepovinný **druhý odkaz** (např. „Přihláška autobazaru“ a „Přihláška realitní kanceláře“ pod sebou) – jen cesta na našem webu (`/cenik`) nebo `https://` adresa; nic jiného (např. `javascript:`) se neuloží. Druhý odkaz přidala migrace `20261202100000_support_second_link` a rovnou ho doplnila k výchozí odpovědi „Jsem autobazar nebo realitní kancelář“ (jen pokud nebyla v administraci změněná).
 - U každé je vidět, kolikrát si ji někdo zobrazil a kolikrát pomohla / nepomohla – podle toho jde texty vylepšovat.
 - Výchozích 10 rychlých odpovědí přidala migrace `20261202000000_support` (jen když byla tabulka prázdná): přidání inzerátu, zapomenuté heslo, ověřovací e-mail, prodloužení, úprava/smazání, proč nevidím inzerát, topování, podvodníci, zrušení účtu, autobazary a RK.
 

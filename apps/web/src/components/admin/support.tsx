@@ -164,9 +164,9 @@ export function SupportTicketDetail({ initial, back }: { initial: SupportDetail;
 
 /* ---------- Rychlé odpovědi pomocníka ---------- */
 
-interface Faq { id: string; question: string; answer: string; keywords: string; linkLabel: string | null; linkUrl: string | null; action: SupportAction | null; active: boolean; views: number; helpful: number; notHelpful: number }
+interface Faq { id: string; question: string; answer: string; keywords: string; linkLabel: string | null; linkUrl: string | null; link2Label: string | null; link2Url: string | null; action: SupportAction | null; active: boolean; views: number; helpful: number; notHelpful: number }
 type Draft = Omit<Faq, 'id' | 'views' | 'helpful' | 'notHelpful'>;
-const EMPTY: Draft = { question: '', answer: '', keywords: '', linkLabel: '', linkUrl: '', action: null, active: true };
+const EMPTY: Draft = { question: '', answer: '', keywords: '', linkLabel: '', linkUrl: '', link2Label: '', link2Url: '', action: null, active: true };
 
 /** Úprava rychlých odpovědí: přidat, upravit, skrýt, smazat, pořadí. Akci lze vybrat jen z pevného seznamu. */
 export function SupportFaqEditor() {
@@ -182,7 +182,7 @@ export function SupportFaqEditor() {
     if (!edit) return;
     setBusy(true); setError(null);
     try {
-      const body = { ...edit.d, linkLabel: edit.d.linkLabel || undefined, linkUrl: edit.d.linkUrl || undefined };
+      const body = { ...edit.d, linkLabel: edit.d.linkLabel || undefined, linkUrl: edit.d.linkUrl || undefined, link2Label: edit.d.link2Label || undefined, link2Url: edit.d.link2Url || undefined };
       const f = edit.id ? await call<Faq>(`/admin/support-faq/${edit.id}`, 'PUT', body) : await call<Faq>('/admin/support-faq', 'POST', body);
       setRows((r) => (edit.id ? r!.map((x) => (x.id === f.id ? f : x)) : [...r!, f]));
       setEdit(null);
@@ -222,6 +222,8 @@ export function SupportFaqEditor() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div><label htmlFor="fq-ll" className="label">Text odkazu (nepovinné)</label><input id="fq-ll" className="input" maxLength={60} placeholder="Ceník" value={edit.d.linkLabel ?? ''} onChange={(e) => set('linkLabel', e.target.value)} /></div>
             <div><label htmlFor="fq-lu" className="label">Adresa odkazu</label><input id="fq-lu" className="input" maxLength={500} placeholder="/cenik" value={edit.d.linkUrl ?? ''} onChange={(e) => set('linkUrl', e.target.value)} /></div>
+            <div><label htmlFor="fq-ll2" className="label">Text druhého odkazu (nepovinné)</label><input id="fq-ll2" className="input" maxLength={60} placeholder="Přihláška realitní kanceláře" value={edit.d.link2Label ?? ''} onChange={(e) => set('link2Label', e.target.value)} /></div>
+            <div><label htmlFor="fq-lu2" className="label">Adresa druhého odkazu</label><input id="fq-lu2" className="input" maxLength={500} placeholder="/pridat-realitni-kancelar" value={edit.d.link2Url ?? ''} onChange={(e) => set('link2Url', e.target.value)} /></div>
           </div>
           <div>
             <label htmlFor="fq-act" className="label">Co okno Podpora udělá rovnou (nepovinné)</label>
@@ -246,6 +248,7 @@ export function SupportFaqEditor() {
                 <p className="mt-1.5 text-sm text-muted">
                   {f.action && <>Umí rovnou: <b>{SUPPORT_ACTIONS[f.action]?.label ?? f.action}</b> · </>}
                   {f.linkUrl && <>Odkaz: {f.linkLabel} ({f.linkUrl}) · </>}
+                  {f.link2Url && <>Odkaz 2: {f.link2Label} ({f.link2Url}) · </>}
                   Zobrazeno {f.views}× · pomohlo {f.helpful} · nepomohlo {f.notHelpful}
                 </p>
               </div>
@@ -255,7 +258,7 @@ export function SupportFaqEditor() {
               </div>
             </div>
             <div className="mt-3 flex gap-2">
-              <button type="button" onClick={() => { setError(null); setEdit({ id: f.id, d: { question: f.question, answer: f.answer, keywords: f.keywords, linkLabel: f.linkLabel ?? '', linkUrl: f.linkUrl ?? '', action: f.action, active: f.active } }); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="btn btn-outline btn-sm"><Pencil className="size-4" />Upravit</button>
+              <button type="button" onClick={() => { setError(null); setEdit({ id: f.id, d: { question: f.question, answer: f.answer, keywords: f.keywords, linkLabel: f.linkLabel ?? '', linkUrl: f.linkUrl ?? '', link2Label: f.link2Label ?? '', link2Url: f.link2Url ?? '', action: f.action, active: f.active } }); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="btn btn-outline btn-sm"><Pencil className="size-4" />Upravit</button>
               <button type="button" onClick={() => remove(f)} className="btn btn-danger btn-sm"><Trash2 className="size-4" />Smazat</button>
             </div>
           </li>
