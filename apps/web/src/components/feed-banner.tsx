@@ -8,10 +8,10 @@ import { track } from './home-banners';
  * Reklamní banner jako karta v mřížce inzerátů (přes 2 sloupce), stavbou podobná kartě inzerátu:
  * nahoře obrázek v poměru 2 : 1 (nic se neořízne), pod ním řádek se štítkem „Reklama“ a popisem banneru.
  * Na mobilu (2 sloupce) je to celý řádek, na širší obrazovce sdílí řádek s inzeráty a má zhruba jejich výšku
- * (banner na konci sekce je sám na řádku, uprostřed). Má-li banner víc variant, plynule se v kartě střídají.
+ * (na úvodní stránce se poslední řada na počítači doplní inzeráty, aby nebyly díry – ListingGrid `fill`). Má-li banner víc variant, plynule se v kartě střídají.
  * Spravuje se v administraci › Reklamní bannery; docs/BANNERY-MEZI-INZERATY.md.
  */
-export function FeedBanner({ ad, trailing }: { ad: GridAd; trailing?: boolean }) {
+export function FeedBanner({ ad }: { ad: GridAd }) {
   const external = !!ad.linkUrl && !ad.linkUrl.startsWith('/');
   const variants = ad.variants?.length ? ad.variants : [{ id: ad.variantId, imageUrl: ad.imageUrl }];
   const [v, setV] = useState(Math.min(ad.variant ?? 0, variants.length - 1));
@@ -54,8 +54,7 @@ export function FeedBanner({ ad, trailing }: { ad: GridAd; trailing?: boolean })
     </>
   );
   return (
-    // Banner na konci sekce (úvodní stránka) má řádek sám pro sebe – na širší obrazovce je uprostřed, široký jako 2 karty
-    <aside ref={box} className={trailing ? 'col-span-full md:mx-auto md:w-[calc((100%-2rem)*2/3+1rem)] xl:w-[calc((100%-3rem)/2+1rem)]' : 'col-span-2'} aria-label="Reklama" data-feed-banner={ad.id}>
+    <aside ref={box} className="col-span-2" aria-label="Reklama" data-feed-banner={ad.id}>
       {ad.linkUrl ? (
         <a href={ad.linkUrl} onClick={() => track(ad.id, variants[v].id)}
           // viditelná odezva na dotyk / kliknutí (pravidlo: každé tlačítko hned reaguje)

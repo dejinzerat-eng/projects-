@@ -6,7 +6,9 @@ Aktivní reklamní bannery (Administrace › Reklamní bannery) se ukazují **po
   a **po každých 4 řadách (8 inzerátech) jeden banner, na stránce nejvýš 3**. Řady se počítají přes sekce, takže banner je
   na konci Doporučených, uprostřed a na konci Nejnovějších. Jsou-li na webu Prémiové nabídky, počítají se do 12 řad
   (Nejnovějších se ukáže méně, ale aspoň 4 řady). Samostatná řada 3 bannerů vedle sebe z úvodní stránky zmizela.
-  Na počítači stejná logika: banner po 8 inzerátech (2 řady po 4), na konci sekce sám na řádku uprostřed.
+  Na počítači stejná logika: banner po 8 inzerátech, vždy **v mřížce přes 2 sloupce vedle inzerátů**. Aby na počítači
+  nevznikla díra ani banner sám na řádku, doplní se do sekce až 3 inzeráty navíc, které jsou vidět **jen na počítači**
+  (při 3 i 4 sloupcích jsou všechny řady plné; na mobilu se neukazují) – `ListingGrid` parametr `fill`, `gridFillCount()`.
 - stránky kategorií a podkategorií (i kategorie ve městě) a výsledky hledání (`/hledat`) – podle nastavení „Jak často“.
 
 Neukazují se v „Doporučeno pro vás“, v podobných inzerátech u detailu, na profilu prodejce ani v oblíbených.

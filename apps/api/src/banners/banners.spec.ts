@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { canRotate, DEFAULT_BANNER_SECONDS, DEFAULT_FEED_BANNER_EVERY, FEED_BANNER_CHOICES, type FeedEntry, feedBannerCount, HOME_FEATURED, HOME_LATEST, homeAdSlots, homeLatestCount, mixFeed, type RotationState, slotDelay, startRotation, stepRotation } from '@dej/shared';
+import { canRotate, DEFAULT_BANNER_SECONDS, DEFAULT_FEED_BANNER_EVERY, FEED_BANNER_CHOICES, type FeedEntry, feedBannerCount, gridFillCount, HOME_FEATURED, HOME_LATEST, homeAdSlots, homeLatestCount, mixFeed, type RotationState, slotDelay, startRotation, stepRotation } from '@dej/shared';
 import { BannerFields, moveInList, validBannerLink, variantsOf } from './banners.logic';
 
 describe('validBannerLink', () => {
@@ -205,5 +205,22 @@ describe('úvodní stránka: 12 řad po 2, banner po 4 řadách, nejvýš 3', ()
   it('mimo úvodní stránku zůstává: banner ne na konci mřížky', () => {
     assert.equal(mixFeed(items(8), 8, 2).filter((x) => x.kind === 'banner').length, 0);
     assert.equal(mixFeed(items(8), 8, 2, 0, { trailing: true }).filter((x) => x.kind === 'banner').length, 1);
+  });
+});
+
+describe('úvodní stránka na počítači: plné řady bez děr (gridFillCount)', () => {
+  const items = (n: number) => Array.from({ length: n }, (_, i) => `L${i + 1}`);
+  const home = (n: number, offset: number, limit: number) => mixFeed(items(n), 8, 3, 0, { offset, limit, trailing: true });
+  it('Doporučené 8 + banner = 10 míst → doplnit 2 (3 i 4 sloupce), na mobilu nic', () => {
+    const e = home(8, 0, 1);
+    assert.equal(gridFillCount(e, 4), 2); assert.equal(gridFillCount(e, 3), 2); assert.equal(gridFillCount(e, 2), 0);
+  });
+  it('Nejnovější 16 + 2 bannery = 20 míst → 4 sloupce plné, 3 sloupce doplnit 1', () => {
+    const e = home(16, 8, 2);
+    assert.equal(e.filter((x) => x.kind === 'banner').length, 2);
+    assert.equal(gridFillCount(e, 4), 0); assert.equal(gridFillCount(e, 3), 1);
+  });
+  it('bez banneru se nic nedoplňuje navíc oproti běžné mřížce', () => {
+    assert.equal(gridFillCount(mixFeed(items(8), 0, 0), 4), 0);
   });
 });
