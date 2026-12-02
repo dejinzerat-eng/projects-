@@ -22,12 +22,14 @@ describe('GDPR export', () => {
     const out = await buildExport(db as never, 'u1');
     assert.ok(out);
     for (const t of ['listing', 'listingImage', 'favorite', 'followSeller', 'savedSearch', 'conversation', 'notification', 'report', 'review', 'block', 'refreshToken', 'verificationToken', 'auditLog',
-      'messageAttachment', 'userRestriction', 'illegalContentNotice', 'moderationAppeal']) assert.ok(asked.includes(t), t);
+      'messageAttachment', 'userRestriction', 'illegalContentNotice', 'moderationAppeal', 'supportTicket']) assert.ok(asked.includes(t), t);
     assert.equal(out.consents.emailOnNewMessage, false);
     assert.deepEqual(out.messageSettings, { emailOnMessage: false, updatedAt: new Date(0) });
-    for (const k of ['messagePhotos', 'illegalContentNotices', 'moderationAppeals', 'accountRestrictions']) assert.ok(k in out, k);
+    for (const k of ['messagePhotos', 'illegalContentNotices', 'moderationAppeals', 'accountRestrictions', 'supportTickets']) assert.ok(k in out, k);
     // Žádné identity členů týmu
     for (const t of ['userRestriction', 'illegalContentNotice', 'moderationAppeal']) assert.ok(!JSON.stringify(selects[t]).match(/decidedById|liftedById/), t);
+    // Dotazy na podporu bez člena týmu a bez klíče z odkazu
+    assert.ok(!JSON.stringify(selects.supportTicket).match(/staffId|accessKey/));
     assert.equal(JSON.stringify(out).includes('hash'), false);
     assert.equal(out.account.hasPassword, true);
     assert.equal(out.company.companyId, '27082440');
@@ -55,6 +57,9 @@ describe('GDPR export', () => {
     assert.deepEqual(by('illegalContentNotice')[0].args.data, { reporterName: null, reporterEmail: null, reporterUserId: null });
     assert.equal(JSON.stringify(by('illegalContentNotice')[0].args.where).includes('a@b.cz'), true);
     assert.equal(by('moderationAppeal')[0].op, 'updateMany');
+    // Dotazy na podporu se smažou – i ty napsané bez přihlášení na ověřený e-mail účtu
+    assert.equal(by('supportTicket')[0].op, 'deleteMany');
+    assert.equal(JSON.stringify(by('supportTicket')[0].args.where).includes('a@b.cz'), true);
     const u = by('user')[0].args.data!;
     assert.equal(u.status, 'BLOCKED');
     for (const k of ['phone', 'avatarUrl', 'bio', 'passwordHash', 'lastActiveAt', 'companyId']) assert.equal(u[k], null, k);
@@ -74,8 +79,9 @@ describe('GDPR export', () => {
     const where: Record<string, unknown> = {};
     const t = (name: string) => ({ deleteMany: async (a: { where: unknown }) => { where[name] = a.where; return { count: 1 }; } });
     const now = Date.parse('2026-11-25T00:00:00Z');
-    const r = await runRetention({ verificationToken: t('codes'), refreshToken: t('sessions'), auditLog: t('audit') } as never, now);
-    assert.deepEqual(r, { codes: 1, sessions: 1, audit: 1 });
+    const r = await runRetention({ verificationToken: t('codes'), refreshToken: t('sessions'), auditLog: t('audit'), supportTicket: t('support') } as never, now);
+    assert.deepEqual(r, { codes: 1, sessions: 1, audit: 1, support: 1 });
+    assert.deepEqual(where.support, { lastMessageAt: { lt: new Date('2025-11-25T00:00:00Z') } });
     assert.deepEqual(where.audit, { createdAt: { lt: new Date('2024-11-25T00:00:00Z') } });
     assert.deepEqual((where.sessions as { OR: unknown[] }).OR[0], { expiresAt: { lt: new Date(now - 90 * 864e5) } });
   });

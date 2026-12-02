@@ -5,6 +5,7 @@ import { Footer } from '@/components/footer';
 import { Header } from '@/components/header';
 import { MobileNav } from '@/components/mobile-nav';
 import { PressFeedback } from '@/components/press-feedback';
+import { SupportButton } from '@/components/support/support-button';
 import { TermsBanner } from '@/components/terms-banner';
 import { ToastProvider } from '@/components/toast';
 import { getMe } from '@/lib/api';
@@ -38,6 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Footer />
           <CookieBar />
           <PressFeedback />
+          <SupportButton me={me ? { email: me.email, name: me.name, verified: !!me.emailVerifiedAt } : null} />
           <MobileNav unread={me ? { messages: me.unreadMessages, notifications: me.unreadNotifications } : undefined} loggedIn={!!me} />
         </ToastProvider>
       </body>

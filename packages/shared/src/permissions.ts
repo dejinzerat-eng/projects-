@@ -38,6 +38,7 @@ export const PERMISSIONS = {
   'prices.edit': 'Ceník prémiových služeb',
   'banners.manage': 'Reklamní bannery na úvodní stránce',
   'emails.bulk': 'Hromadné e-maily uživatelům',
+  'support.handle': 'Zákaznická podpora: dotazy uživatelů a rychlé odpovědi pomocníka',
   'settings.manage': 'Systémová nastavení',
   'audit.read': 'Auditní log',
   'search.reindex': 'Přeindexování vyhledávání',
@@ -47,7 +48,7 @@ const ALL = Object.keys(PERMISSIONS) as Permission[];
 
 export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   USER: [],
-  SUPPORT: ['admin.access', 'stats.read', 'listings.read', 'reports.read', 'users.read', 'users.unblock', 'users.resendVerification'],
+  SUPPORT: ['admin.access', 'stats.read', 'listings.read', 'reports.read', 'users.read', 'users.unblock', 'users.resendVerification', 'support.handle'],
   MODERATOR: ['admin.access', 'stats.read', 'listings.read', 'listings.moderate', 'listings.edit', 'reports.read', 'reports.handle', 'users.read', 'users.block', 'users.unblock', 'users.restrict'],
   BUSINESS_MANAGER: ['admin.access', 'stats.read', 'listings.read', 'listings.promote', 'users.read', 'businesses.manage', 'prices.edit', 'banners.manage'],
   ADMIN: ALL.filter((p) => p !== 'admins.manage' && p !== 'settings.manage'),

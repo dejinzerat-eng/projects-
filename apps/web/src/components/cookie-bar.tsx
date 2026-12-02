@@ -25,7 +25,7 @@ export function CookieBar() {
     setShow(false);
   };
   return (
-    <div className="fixed inset-x-0 bottom-20 z-30 flex justify-center px-4 md:bottom-6">
+    <div className="bottom-bar fixed inset-x-0 bottom-20 z-30 flex justify-center px-4 md:bottom-6">
       <section aria-labelledby="cookie-t" className="animate-fade-up card flex w-full max-w-2xl flex-wrap items-center gap-x-4 gap-y-3 p-4 shadow-pop">
         <div className="min-w-0 flex-1 basis-64">
           <h2 id="cookie-t" className="font-bold">Cookies</h2>

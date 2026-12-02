@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart3, GalleryHorizontal, Building2, FileText, Flag, Globe, Handshake, History, Import, LayoutList, Mail, MessagesSquare, Rss, Settings, ShieldAlert, Tags, Users, Wallet } from 'lucide-react';
+import { BarChart3, LifeBuoy, GalleryHorizontal, Building2, FileText, Flag, Globe, Handshake, History, Import, LayoutList, Mail, MessagesSquare, Rss, Settings, ShieldAlert, Tags, Users, Wallet } from 'lucide-react';
 import type { Permission } from '@dej/shared';
 
 const ITEMS: { href: string; label: string; icon: typeof BarChart3; perm: Permission }[] = [
@@ -11,6 +11,7 @@ const ITEMS: { href: string; label: string; icon: typeof BarChart3; perm: Permis
   { href: '/admin/nezakonny-obsah', label: 'Nezákonný obsah', icon: ShieldAlert, perm: 'reports.handle' },
   { href: '/admin/uzivatele', label: 'Uživatelé', icon: Users, perm: 'users.read' },
   { href: '/admin/zpravy', label: 'Zprávy', icon: MessagesSquare, perm: 'reports.read' },
+  { href: '/admin/podpora', label: 'Podpora', icon: LifeBuoy, perm: 'support.handle' },
   { href: '/admin/emaily', label: 'Hromadné e-maily', icon: Mail, perm: 'emails.bulk' },
   { href: '/admin/firmy', label: 'Firemní účty', icon: Building2, perm: 'businesses.manage' },
   { href: '/admin/partneri', label: 'Partneři a XML import', icon: Handshake, perm: 'businesses.manage' },
