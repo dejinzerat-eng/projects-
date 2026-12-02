@@ -1,7 +1,7 @@
 // Kontrola svátečního vzhledu webu (docs/SVATECNI-VZHLED.md) na telefonu (Pixel 7) i počítači.
 // Spuštění (lokálně běžící web + API po `pnpm seed`):  node scripts/svatecni-vzhled.mjs [http://localhost:3000] [složka-na-snímky]
 // Ověří: 1) bez nastavení web vypadá jako vždy (žádné ozdoby, žádná animace),
-//        2) každé téma (jen jemné detaily): barvy tlačítek, linka pod hlavičkou, ozdoba u loga (výchozí zapnutá), přání s ikonkou
+//        2) každé téma (jen jemné detaily): barvy tlačítek, linka pod hlavičkou, ilustrované sváteční logo (výchozí zapnuté), přání s ikonkou
 //           a jemné světlo na úvodní stránce (ilustrace po stranách jen na počítači), motiv vpravo dole v patičce nezakrytý tlačítkem Podpora,
 //           hlavička stejně vysoká, nic nepřetéká do strany, bílé písmo na tlačítku je čitelné (kontrast),
 //        3) animace jen tam, kde má být, a nikdy při „Omezit pohyb“, 4) tmavý režim,
@@ -53,6 +53,7 @@ const state = (p) => p.evaluate(() => {
     ink: getComputedStyle(document.body).color,
     canvasInHero: !!document.querySelector('.season-hero canvas[data-season-effect]'),
     ornament: !!document.querySelector('header .season-ornament'),
+    logoImg: [...document.querySelectorAll('header img.season-ornament')].some((i) => i.complete && i.naturalWidth > 0),
     greeting: document.querySelector('.season-greeting')?.textContent ?? null,
     canvas: !!document.querySelector('canvas[data-season-effect]'),
     header: Math.round(document.querySelector('header').getBoundingClientRect().height),
@@ -91,7 +92,7 @@ try {
       ok(!!s.hero && s.hero.bg.includes('gradient') && s.hero.art === (device === 'mobil' ? 0 : 2), `${id}: úvod s jemným světlem, ilustrace po stranách jen na počítači (${s.hero?.art ?? 0} viditelné)`);
       ok(!!s.hero && s.hero.title === base.title, `${id}: nadpis úvodu má běžnou barvu (bílé pozadí zůstává)`);
       ok(s.icon === 1, `${id}: přání s malou ikonkou`);
-      ok(s.ornament, `${id}: ozdoba u loga je ve výchozím stavu zapnutá`);
+      ok(s.ornament && s.logoImg, `${id}: sváteční logo je ve výchozím stavu zapnuté a načtené`);
       ok(s.header === base.header, `${id}: hlavička stejně vysoká (${s.header} px)`);
       ok(s.overflow <= 0, `${id}: stránka nepřetéká do strany`);
       ok(!!s.greeting, `${id}: přání na úvodní stránce`);
@@ -114,7 +115,7 @@ try {
       if (SHOTS) await p.screenshot({ path: `${SHOTS}/${id}-${device}.png` });
       await go(p, '/hledat?q=kolo');
       const s2 = await state(p);
-      ok(s2.season === id && s2.strip > 0 && s2.ornament && s2.scene === 3 && !s2.hero && !s2.greeting && !s2.canvas, `${id}: ve vyhledávání barvy, linka, logo a motiv v patičce ano, přání a animace ne`);
+      ok(s2.season === id && s2.strip > 0 && s2.ornament && s2.scene === 3 && !s2.hero && !s2.greeting && !s2.canvas, `${id}: ve vyhledávání barvy, linka, sváteční logo a motiv v patičce ano, přání a animace ne`);
       await ctx.close();
     }
   }
@@ -159,19 +160,19 @@ try {
     await p.check('input[name=mode] >> nth=2');
     await p.selectOption('#season-manual', 'leto');
     await p.fill('#leto-greeting', 'Test přání z administrace');
-    ok(await p.locator('section[aria-labelledby=season-leto] input[type=checkbox]').nth(1).isChecked(), 'ozdoba u loga je v administraci ve výchozím stavu zaškrtnutá');
+    ok(await p.locator('section[aria-labelledby=season-leto] input[type=checkbox]').nth(1).isChecked(), '„Sváteční logo“ je v administraci ve výchozím stavu zaškrtnuté');
     await p.locator('section[aria-labelledby=season-leto] input[type=checkbox]').nth(1).uncheck();
     await p.click('button:has-text("Uložit")');
     await p.waitForSelector('text=Vzhled webu uložen', { timeout: 20_000 });
     const saved = (await api('/admin/season')).config;
-    ok(saved.mode === 'manual' && saved.manual === 'leto' && saved.themes.leto.greeting === 'Test přání z administrace' && saved.themes.leto.logo === false, 'uložení: ručně Léto s vlastním přáním a bez ozdoby loga');
+    ok(saved.mode === 'manual' && saved.manual === 'leto' && saved.themes.leto.greeting === 'Test přání z administrace' && saved.themes.leto.logo === false, 'uložení: ručně Léto s vlastním přáním a bez svátečního loga');
     await ctx.close();
 
     // Web si nastavení načítá s cache 60 s – počkáme, až se projeví (bez náhledu)
     const { ctx: c2, p: v } = await context('pocitac');
     let s;
     for (let i = 0; i < 20; i++) { await go(v, '/'); s = await state(v); if (s.season === 'leto') break; await v.waitForTimeout(5000); }
-    ok(s.season === 'leto' && s.greeting === 'Test přání z administrace' && !s.ornament && !s.previewBar, 'uložené téma (s vypnutou ozdobou loga) vidí všichni návštěvníci (do 2 minut)');
+    ok(s.season === 'leto' && s.greeting === 'Test přání z administrace' && !s.ornament && !s.previewBar, 'uložené téma (s běžným logem) vidí všichni návštěvníci (do 2 minut)');
     await c2.close();
   }
 } finally {

@@ -1,6 +1,6 @@
 /**
  * Sváteční vzhledy webu (Vánoce, Silvestr, Valentýn, Velikonoce, Léto, Halloween) – docs/SVATECNI-VZHLED.md.
- * Vzhled je decentní vrstva nad běžným designem: barevné akcenty, ozdoba u loga, ozdobný proužek pod hlavičkou,
+ * Vzhled je decentní vrstva nad běžným designem: barevné akcenty, sváteční logo, ozdobný proužek pod hlavičkou,
  * volitelné přání na úvodní stránce a jemná animace (sníh, konfety, srdíčka, listí).
  * Nastavení (klíč `seasonTheme` v tabulce Setting) se mění v Administraci › Vzhled webu.
  */
@@ -48,7 +48,7 @@ export interface SeasonThemeSettings {
   /** Přání na úvodní stránce (prázdné = bez přání) */
   greeting: string;
   effect: SeasonEffect;
-  /** Ozdoba u loga (čepice, klobouk…) – výchozí vypnutá */
+  /** Ilustrované sváteční logo místo běžného – výchozí zapnuté */
   logo: boolean;
 }
 
@@ -157,7 +157,7 @@ export interface ActiveSeason {
   greeting: string;
   effect: SeasonEffect;
   effects: SeasonEffectScope;
-  /** Ukázat ozdobu u loga */
+  /** Ukázat sváteční logo */
   logo: boolean;
   /** Do kdy téma běží (jen v automatickém režimu), YYYY-MM-DD */
   until?: string;

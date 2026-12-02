@@ -10,7 +10,7 @@ export default async function Page() {
     <div>
       <h1 className="h-display mb-2 text-3xl font-bold">Vzhled webu</h1>
       <p className="mb-5 max-w-3xl text-muted">
-        Sváteční vzhled přidá k běžnému designu jen jemné detaily: <strong className="text-ink-2">sváteční barvy tlačítek a odkazů</strong>, ozdobu u loga,
+        Sváteční vzhled přidá k běžnému designu jen jemné detaily: <strong className="text-ink-2">sváteční barvy tlačítek a odkazů</strong>, ilustrované sváteční logo,
         tenkou barevnou linku pod hlavičkou, přání s ikonkou a jemnou animací na úvodní stránce a malý motiv vpravo dole v patičce.
         Bílé pozadí, písmena loga, písmo a velikosti textu zůstávají stejné.
         Tlačítkem <strong className="text-ink-2">Náhled na webu</strong> si téma prohlédnete na celém webu jen ve svém prohlížeči – návštěvníci nic nevidí.

@@ -33,7 +33,7 @@ function ThemeMini({ id, greeting, logo }: { id: SeasonId; greeting: string; log
   return (
     <div data-season-preview={id} className="overflow-hidden rounded-xl border border-line bg-paper" aria-hidden>
       <div className="relative flex h-12 items-center gap-2 bg-surface px-3">
-        <Wordmark className={logo && id === 'vanoce' ? 'h-10 w-auto' : 'h-[18px] w-auto'} season={logo ? id : null} />
+        <Wordmark className={logo ? 'h-10 w-auto' : 'h-[18px] w-auto'} season={logo ? id : null} />
         <span className="ml-auto inline-flex h-7 items-center rounded-lg bg-brand px-2.5 text-[12px] font-semibold text-white">+ Přidat inzerát</span>
         <div className="season-line" />
       </div>
@@ -130,7 +130,7 @@ export function SeasonEditor({ initial }: { initial: SeasonState }) {
               </label>
               <label className="flex items-center gap-3">
                 <input type="checkbox" className="size-5" checked={t.logo} onChange={(e) => setTheme(s.id, { logo: e.target.checked })} />
-                <span className="font-medium">Ozdoba u loga <span className="font-normal text-muted">(čepice, klobouk…)</span></span>
+                <span className="font-medium">Sváteční logo <span className="font-normal text-muted">(ilustrované logo místo běžného)</span></span>
               </label>
               {s.easter ? (
                 <p className="flex items-start gap-2 text-sm text-muted"><CalendarDays className="mt-0.5 size-4 shrink-0" />Od Květné neděle do Velikonočního pondělí, termín se počítá sám: {year} {czDate(easter[0].from).slice(0, -5)} – {czDate(easter[0].to)}, {year + 1} {czDate(easter[1].from).slice(0, -5)} – {czDate(easter[1].to)}.</p>
