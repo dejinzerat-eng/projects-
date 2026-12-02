@@ -7,7 +7,7 @@ Vývoj návrhu: kreslené proužky a čepice (Kos 2. 12. 2026: „moc amatérsk�
 
 | Co se mění | Jak |
 |---|---|
-| Ozdoba u loga (výchozí zapnutá, jde vypnout u každého tématu) | Dvě velké ozdoby viditelné i z dálky (Kos: „aby to z dálky šlo vidět“): plastická čepice / klobouk na prvním „D“ (Vánoce Mikulášská čepice, Silvestr cylindr, Valentýn srdíčka, Velikonoce zaječí uši, Léto klobouk se stuhou, Halloween čarodějnický klobouk) a 3D ilustrace za štítkem .CZ (stromeček, šampaňské, srdce s mašlí, kuřátko, sluníčko, dýně). Písmena loga se nemění. |
+| Ozdoba u loga (výchozí zapnutá, jde vypnout u každého tématu) | Dvě velké ozdoby viditelné i z dálky (Kos: „aby to z dálky šlo vidět“): plastická čepice / klobouk na prvním „D“ (Vánoce podle předlohy od Kose: Mikulášská čepice, silný sníh na všech písmenech, jedlové větvičky po stranách, baňka, dárek na štítku .CZ a vločky; Silvestr cylindr, Valentýn srdíčka, Velikonoce zaječí uši, Léto klobouk se stuhou, Halloween čarodějnický klobouk) a u ostatních témat 3D ilustrace za štítkem .CZ (šampaňské, srdce s mašlí, kuřátko, sluníčko, dýně). Písmena loga se nemění. |
 | Barva tlačítek a odkazů | Každé téma má vlastní odstín místo smaragdové (i pro tmavý režim). Bílé písmo na tlačítku má kontrast aspoň jako běžný vzhled. |
 | Linka pod hlavičkou | Tenká (3 px) barevná linka místo spodního okraje hlavičky, na všech stránkách. |
 | Úvod na úvodní stránce | Zůstává bílý (v tmavém režimu tmavý). Přibude jen slabé barevné světlo v rozích, krátké přání s malou ikonkou nad „Co hledáte?“ (prázdné = bez přání) a na počítači dvě drobné 3D ilustrace po stranách. |

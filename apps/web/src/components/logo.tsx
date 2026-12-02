@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import type { SeasonId } from '@dej/shared';
 import { LOGO_PATH_A, LOGO_PATH_B, LOGO_PATH_D, LOGO_VIEWBOX } from './logo-paths';
-import { LogoOrnament } from './season/logo-ornament';
+import { ChristmasBack, LogoOrnament } from './season/logo-ornament';
 
 /** Celé logo „DEJINZERAT.CZ“ (původní tvar z www.dejinzerat.cz). Barvy bere z tokenů --logo-a / --logo-b, takže funguje ve světlém i tmavém režimu. */
 /** `season` přidá sváteční ozdobu (čepice na „D“ apod.) – kreslí se přes okraj loga, písmena zůstávají beze změny. */
 export function Wordmark({ className = 'h-7 w-auto', title, season }: { className?: string; title?: string; season?: SeasonId | null }) {
   return (
     <svg viewBox={LOGO_VIEWBOX} className={className} role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true} overflow={season ? 'visible' : undefined}>
+      {season === 'vanoce' && <ChristmasBack />}
       <path fill="var(--logo-a)" d={LOGO_PATH_A} />
       <path fill="var(--logo-b)" d={LOGO_PATH_B} />
       {season && <LogoOrnament season={season} />}
