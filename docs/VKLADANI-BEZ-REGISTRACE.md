@@ -10,7 +10,7 @@ Návštěvník může vložit inzerát hned, bez registrace. Účet se mu založ
 4. V e-mailu klikne na **Potvrdit e-mail a zveřejnit inzerát** → otevře se `/potvrzeni-inzeratu` a tam klikne na tlačítko. Tím se:
    - ověří e-mail a založí (aktivuje) účet,
    - uživatel přihlásí,
-   - inzerát zveřejní (nebo pošle ke schválení moderátorovi, pokud je zapnutá předběžná moderace nebo inzerát vyhodnotí automatická kontrola jako rizikový).
+   - inzerát zveřejní (nebo pošle ke schválení moderátorovi, pokud je zapnutá předběžná moderace nebo má riziko 1–50; podezřelý obsah s rizikem nad 50 se odmítne už při odeslání formuláře – viz [KONTROLA-RIZIKA.md](KONTROLA-RIZIKA.md)).
 5. Na stejné stránce si může rovnou **nastavit heslo** (doporučené, ale nepovinné). Později ho nastaví v Nastavení účtu nebo přes Zapomenuté heslo.
 
 Odkaz platí 3 dny a jde použít jen jednou. Bez kliknutí se nic nezveřejní.
