@@ -10,12 +10,12 @@ import type { SeasonId } from '@dej/shared';
  * Obrázky mají průhledné pozadí (WebP, výška 168 px).
  */
 export const SEASON_LOGOS: Record<SeasonId, { src: string; width: number; height: number }> = {
-  vanoce: { src: '/img/sezona/logo-vanoce.webp', width: 653, height: 168 },
-  silvestr: { src: '/img/sezona/logo-silvestr.webp', width: 532, height: 168 },
-  valentyn: { src: '/img/sezona/logo-valentyn.webp', width: 576, height: 168 },
-  velikonoce: { src: '/img/sezona/logo-velikonoce.webp', width: 566, height: 168 },
-  leto: { src: '/img/sezona/logo-leto.webp', width: 584, height: 168 },
-  halloween: { src: '/img/sezona/logo-halloween.webp', width: 592, height: 168 },
+  vanoce: { src: '/img/sezona/logo-vanoce.webp', width: 787, height: 168 },
+  silvestr: { src: '/img/sezona/logo-silvestr.webp', width: 619, height: 168 },
+  valentyn: { src: '/img/sezona/logo-valentyn.webp', width: 679, height: 168 },
+  velikonoce: { src: '/img/sezona/logo-velikonoce.webp', width: 669, height: 168 },
+  leto: { src: '/img/sezona/logo-leto.webp', width: 692, height: 168 },
+  halloween: { src: '/img/sezona/logo-halloween.webp', width: 705, height: 168 },
 };
 
 /** Sváteční logo jako obrázek. Je vyšší než běžné logo, výšku určuje className. */

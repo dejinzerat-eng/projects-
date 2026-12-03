@@ -28,7 +28,7 @@ export function LogoMark({ className = 'size-8' }: { className?: string }) {
 export function Logo({ season }: { season?: SeasonId | null }) {
   return (
     <Link href="/" className="flex shrink-0 items-center" aria-label="DEJINZERAT.cz – úvodní stránka">
-      <Wordmark className={season ? 'h-[46px] w-auto sm:h-14' : 'h-[22px] w-auto sm:h-7'} season={season} />
+      <Wordmark className={season ? 'h-[38px] w-auto sm:h-[46px]' : 'h-[22px] w-auto sm:h-7'} season={season} />
     </Link>
   );
 }
