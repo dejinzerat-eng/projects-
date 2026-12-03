@@ -25,12 +25,16 @@ export type ListingsQuery = z.infer<typeof ListingsQuery>;
  * Bez období: nejrizikovější nahoře (fronta ke schválení). S obdobím (`dni`) nebo pro jednoho uživatele (`uzivatel`): nejnovější nahoře.
  * S filtrem propagace: nejdřív ty, kterým propagace skončí nejpozději.
  * Poslední klíč řazení je vždy `id`, aby se při stránkování nic neopakovalo.
+ * „Vše“ bez uživatele = všechny stavy kromě smazaných (ty jsou pod `status=DELETED`).
  */
 export function adminListingList(query: ListingsQuery, now = new Date()) {
   const { status, q, dni, propagace, uzivatel, strana } = query;
   const and: Prisma.ListingWhereInput[] = [];
   if (uzivatel) and.push({ userId: uzivatel });
   if (status !== 'ALL') and.push({ status });
+  // „Vše“ v hlavním seznamu neukazuje smazané (mají vlastní záložku „Smazané“) – jinak by smazaný spam s vysokým
+  // rizikem visel úplně nahoře. U jednoho uživatele „Vše“ smazané ukazuje (je to přehled všeho, co kdy vložil).
+  if (status === 'ALL' && !uzivatel) and.push({ status: { not: 'DELETED' } });
   if (dni) and.push({ createdAt: { gte: since(dni, now) } });
   if (propagace === 'top') and.push({ topUntil: { gt: now } });
   if (propagace === 'zvyrazneni') and.push({ highlightedUntil: { gt: now } });

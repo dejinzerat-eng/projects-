@@ -21,6 +21,9 @@ export function moderationReason(action: 'approve' | 'reject' | 'delete', reason
   return action === 'approve' ? null : (reason ?? DEFAULT_REASON[action]);
 }
 
+/** Trvalé smazání – poznámka jen do auditního logu (autor už dostal upozornění při smazání / zamítnutí). */
+export const PurgeDto = z.object({ reason: optionalReason }).optional();
+
 export const StaffEditDto = z.object({
   title: z.string().trim().min(5, 'Název musí mít alespoň 5 znaků.').max(90).optional(),
   description: z.string().trim().min(20, 'Popis musí mít alespoň 20 znaků.').max(8000).optional(),
