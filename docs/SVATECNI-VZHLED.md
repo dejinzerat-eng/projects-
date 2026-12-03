@@ -38,7 +38,7 @@ Co se **nemění**: logo (tvar ani barvy písmen), písmo, velikost textu, velik
    - **Ručně jedno téma** – zvolené téma platí, dokud ho nevypnete.
 4. **Kde je animace**: nikde / v úvodu na úvodní stránce (doporučeno) / přes celou obrazovku na celém webu.
 5. U každého tématu: malý náhled, zaškrtávátka „Zapínat automaticky podle kalendáře“, „Sváteční logo“ a „Obrázek dole v rohu“ (všechna výchozí zapnutá), období **Od – Do**
-   (den a měsíc, např. `1. 12.` – `26. 12.`), druh animace a text přání.
+   (den a měsíc se **vybírají** ze dvou seznamů, nepíšou se – na telefonu má číselná klávesnice místo tečky čárku; neplatné datum jako 31. 9. vybrat nejde), druh animace a text přání.
 6. Klikněte na **Uložit**. Na webu se změna projeví do 2 minut.
 
 **Náhled jen pro mě**: tlačítko „Náhled na webu (jen pro mě)“ zapne téma na celém webu jen ve vašem prohlížeči (na hodinu).

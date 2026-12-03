@@ -14,16 +14,31 @@ const EFFECT_LABEL: Record<SeasonEffect, string> = { snih: 'Padající sníh', k
 const SCOPE_LABEL: Record<SeasonEffectScope, string> = { off: 'Nikde', home: 'V úvodu na úvodní stránce (doporučeno)', all: 'Přes celou obrazovku na celém webu' };
 const label = (id: SeasonId) => SEASONS.find((s) => s.id === id)!.label;
 
-/** „12-01“ → „1. 12.“ */
-const showMd = (md: string) => (md ? `${Number(md.slice(3))}. ${Number(md.slice(0, 2))}.` : '');
-/** „1. 12.“, „1.12“, „01.12.“ → „12-01“; neplatné → null */
-function parseMd(text: string): string | null {
-  const m = /^\s*(\d{1,2})\s*\.\s*(\d{1,2})\s*\.?\s*$/.exec(text);
-  if (!m) return null;
-  const d = Number(m[1]), mo = Number(m[2]);
-  const max = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mo - 1];
-  if (!max || d < 1 || d > max) return null;
-  return `${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+const MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+const DAYS_IN = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * Den a měsíc dvěma výběry (ne psaním): na telefonu má číselná klávesnice místo tečky čárku a datum nešlo zadat
+ * (Kos 2. 12. 2026). Výběr nedovolí neplatné datum – u kratšího měsíce se den sám zkrátí. Hodnota „MM-DD“.
+ */
+function MonthDayPicker({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (md: string) => void }) {
+  const mo = Number(value.slice(0, 2)) || 1;
+  const d = Number(value.slice(3)) || 1;
+  const set = (m: number, day: number) => onChange(`${pad(m)}-${pad(Math.min(day, DAYS_IN[m - 1]))}`);
+  return (
+    <fieldset>
+      <legend className="label">{label}</legend>
+      <div className="grid grid-cols-[5.5rem_1fr] gap-2">
+        <select id={`${id}-den`} aria-label={`${label} – den`} className="input" value={d} onChange={(e) => set(mo, Number(e.target.value))}>
+          {Array.from({ length: DAYS_IN[mo - 1] }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}.</option>)}
+        </select>
+        <select id={`${id}-mesic`} aria-label={`${label} – měsíc`} className="input" value={mo} onChange={(e) => set(Number(e.target.value), d)}>
+          {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+        </select>
+      </div>
+    </fieldset>
+  );
 }
 
 function preview(id: SeasonId | 'zadny') { setSeasonPreview(id); window.location.href = '/'; }
@@ -51,21 +66,13 @@ function ThemeMini({ id, greeting, logo }: { id: SeasonId; greeting: string; log
 export function SeasonEditor({ initial }: { initial: SeasonState }) {
   const act = useAct();
   const [cfg, setCfg] = useState<SeasonConfig>(initial.config);
-  const [dates, setDates] = useState(() => Object.fromEntries(SEASONS.map((s) => [s.id, { from: showMd(initial.config.themes[s.id].from), to: showMd(initial.config.themes[s.id].to) }])) as Record<SeasonId, { from: string; to: string }>);
   const year = new Date().getFullYear();
-  const errors = SEASONS.filter((s) => !s.easter && cfg.themes[s.id].auto && (!parseMd(dates[s.id].from) || !parseMd(dates[s.id].to))).map((s) => s.id);
   const setTheme = (id: SeasonId, patch: Partial<SeasonConfig['themes'][SeasonId]>) => setCfg({ ...cfg, themes: { ...cfg.themes, [id]: { ...cfg.themes[id], ...patch } } });
-  const setDate = (id: SeasonId, k: 'from' | 'to', text: string) => {
-    setDates({ ...dates, [id]: { ...dates[id], [k]: text } });
-    const md = parseMd(text);
-    if (md) setTheme(id, { [k]: md });
-  };
   const a = initial.active;
 
   return (
     <form className="space-y-4 pb-24" onSubmit={async (e) => {
       e.preventDefault();
-      if (errors.length) return;
       await act(() => call('/admin/season', 'PUT', { seasonTheme: cfg }), 'Motiv uložen. Na webu se projeví do 2 minut.');
     }}>
       <section className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
@@ -112,7 +119,6 @@ export function SeasonEditor({ initial }: { initial: SeasonState }) {
       <div className="grid gap-4 lg:grid-cols-2">
         {SEASONS.map((s) => {
           const t = cfg.themes[s.id];
-          const bad = errors.includes(s.id);
           const easter = [easterWindow(year), easterWindow(year + 1)];
           return (
             <section key={s.id} className="card min-w-0 space-y-3 p-4 sm:p-5" aria-labelledby={`season-${s.id}`}>
@@ -139,10 +145,9 @@ export function SeasonEditor({ initial }: { initial: SeasonState }) {
               {s.easter ? (
                 <p className="flex items-start gap-2 text-sm text-muted"><CalendarDays className="mt-0.5 size-4 shrink-0" />Od Květné neděle do Velikonočního pondělí, termín se počítá sám: {year} {czDate(easter[0].from).slice(0, -5)} – {czDate(easter[0].to)}, {year + 1} {czDate(easter[1].from).slice(0, -5)} – {czDate(easter[1].to)}.</p>
               ) : (
-                <div className="grid grid-cols-2 gap-3">
-                  <div><label className="label" htmlFor={`${s.id}-from`}>Od (den. měsíc.)</label><input id={`${s.id}-from`} className="input" inputMode="decimal" placeholder="1. 12." value={dates[s.id].from} onChange={(e) => setDate(s.id, 'from', e.target.value)} aria-invalid={bad && !parseMd(dates[s.id].from)} /></div>
-                  <div><label className="label" htmlFor={`${s.id}-to`}>Do (včetně)</label><input id={`${s.id}-to`} className="input" inputMode="decimal" placeholder="26. 12." value={dates[s.id].to} onChange={(e) => setDate(s.id, 'to', e.target.value)} aria-invalid={bad && !parseMd(dates[s.id].to)} /></div>
-                  {bad && <p className="col-span-2 text-sm font-medium text-danger">Zadejte datum jako den a měsíc, např. 24. 12.</p>}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <MonthDayPicker id={`${s.id}-from`} label="Od" value={t.from} onChange={(md) => setTheme(s.id, { from: md })} />
+                  <MonthDayPicker id={`${s.id}-to`} label="Do (včetně)" value={t.to} onChange={(md) => setTheme(s.id, { to: md })} />
                 </div>
               )}
               <div className="grid gap-3 sm:grid-cols-[1fr_2fr]">
@@ -168,8 +173,8 @@ export function SeasonEditor({ initial }: { initial: SeasonState }) {
 
       <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-4">
         <div className="mx-auto flex max-w-xl items-center gap-3 rounded-2xl border border-line bg-surface p-2.5 pl-4 shadow-lg">
-          <span className="min-w-0 flex-1 text-sm text-muted">{errors.length ? <span className="font-medium text-danger">Opravte datum u tématu {errors.map(label).join(', ')}.</span> : 'Změny platí až po uložení.'}</span>
-          <button className="btn btn-primary h-12 px-6 text-base" disabled={errors.length > 0}>Uložit</button>
+          <span className="min-w-0 flex-1 text-sm text-muted">Změny platí až po uložení.</span>
+          <button className="btn btn-primary h-12 px-6 text-base">Uložit</button>
         </div>
       </div>
     </form>

@@ -154,9 +154,13 @@ try {
     ok(await p.isVisible('h1:has-text("Motiv")'), 'stránka Motiv v administraci');
     ok((await p.$$('[data-season-preview]')).length === IDS.length, 'náhled každého tématu');
     ok((await state(p)).overflow <= 0, 'administrace na telefonu nepřetéká do strany');
-    await p.fill('#vanoce-from', '40. 12.');
-    ok(await p.isDisabled('button:has-text("Uložit")'), 'neplatné datum: Uložit nejde zmáčknout a je vidět chyba');
-    await p.fill('#vanoce-from', '1. 12.');
+    // datum se vybírá (den + měsíc), ne píše – na telefonu měla číselná klávesnice místo tečky čárku
+    ok(!(await p.$('section[aria-labelledby=season-vanoce] input[inputmode]')), 'datum se nepíše z klávesnice, ale vybírá');
+    await p.selectOption('#leto-to-den', '31');
+    await p.selectOption('#leto-to-mesic', '9'); // září má 30 dní → den se sám zkrátí
+    ok((await p.$$eval('#leto-to-den option', (o) => o.length)) === 30 && (await p.inputValue('#leto-to-den')) === '30', 'výběr data nedovolí neplatný den (31. 9. → 30. 9.)');
+    await p.selectOption('#leto-from-den', '15');
+    await p.selectOption('#leto-from-mesic', '6');
     await p.check('input[name=mode] >> nth=2');
     await p.selectOption('#season-manual', 'leto');
     await p.fill('#leto-greeting', 'Test přání z administrace');
@@ -167,7 +171,7 @@ try {
     await p.click('button:has-text("Uložit")');
     await p.waitForSelector('text=Motiv uložen', { timeout: 20_000 });
     const saved = (await api('/admin/season')).config;
-    ok(saved.mode === 'manual' && saved.manual === 'leto' && saved.themes.leto.greeting === 'Test přání z administrace' && saved.themes.leto.logo === false && saved.themes.leto.scene === false, 'uložení: ručně Léto s vlastním přáním, bez svátečního loga a bez obrázku dole v rohu');
+    ok(saved.mode === 'manual' && saved.manual === 'leto' && saved.themes.leto.greeting === 'Test přání z administrace' && saved.themes.leto.logo === false && saved.themes.leto.scene === false && saved.themes.leto.from === '06-15' && saved.themes.leto.to === '09-30', 'uložení: ručně Léto s vlastním přáním, obdobím 15. 6. – 30. 9., bez svátečního loga a bez obrázku dole v rohu');
     await ctx.close();
 
     // Web si nastavení načítá s cache 60 s – počkáme, až se projeví (bez náhledu)
