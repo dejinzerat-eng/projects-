@@ -1,6 +1,6 @@
 'use client';
 import { cleanParams, CONDITIONS, type FilterDef, freeOfferPrice, isFreeOffer, OFFER_TYPES, offerHasCondition, parseVideoUrl, VIDEO_URL_ERROR } from '@dej/shared';
-import { ArrowLeft, ArrowRight, Camera, Check, ChevronLeft, ChevronRight, ImagePlus, Lightbulb, Loader2, Mail, MailCheck, MapPin, MessageSquare, Phone, Save, Sparkles, Star, Trash2, Wand2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Camera, Check, ChevronLeft, ChevronRight, Clock, ImagePlus, Lightbulb, Loader2, Mail, MailCheck, MapPin, MessageSquare, Phone, Save, Sparkles, Star, Trash2, Wand2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { isImageFile, MAX_UPLOAD_BYTES, shrinkImage } from '@/lib/image';
@@ -73,7 +73,9 @@ export function ListingWizard({ initial, defaultCity, categories, userId, guest:
   const [contact, setContact] = useState<GuestContact>({ email: '', name: '', terms: false });
   const [captcha, setCaptcha] = useState('');
   const [captchaReset, setCaptchaReset] = useState(0);
-  const [sentTo, setSentTo] = useState<{ email: string; devLink?: string; existingAccount?: boolean } | null>(null);
+  const [sentTo, setSentTo] = useState<{ email: string; devLink?: string; existingAccount?: boolean; risk?: number } | null>(null);
+  /** Inzerát šel k moderaci: místo krátké bubliny ukážeme výsledek kontroly i s číslem rizika (docs/KONTROLA-RIZIKA.md). */
+  const [review, setReview] = useState<{ risk: number | null; edit: boolean } | null>(null);
   const [accountExists, setAccountExists] = useState(false);
   // Výchozí stav: telefon i e-mail se u inzerátu ukazují, prodejce je může zaškrtnutím skrýt
   const [ph, setPh] = useState<PhoneChoice>({ value: '', hide: false, hideEmail: false });
@@ -94,6 +96,9 @@ export function ListingWizard({ initial, defaultCity, categories, userId, guest:
   const [d, setD] = useState<WizardInitial>(initial ?? { ...EMPTY, city: defaultCity ?? '' });
   const [step, setStep] = useState(0);
   const [err, setErr] = useState<string | null>(null);
+  const errRef = useRef<HTMLDivElement>(null);
+  // Chyba po odeslání (např. podezřelý obsah) je pod formulářem – na telefonu by zůstala mimo obrazovku
+  useEffect(() => { if (err) errRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, [err]);
   const [busy, setBusy] = useState<'draft' | 'publish' | null>(null);
   const [uploading, setUploading] = useState(0);
   const router = useRouter(); const toast = useToast();
@@ -218,7 +223,7 @@ export function ListingWizard({ initial, defaultCity, categories, userId, guest:
   /** Odeslání bez přihlášení. `link` = e-mail už má účet a uživatel chce odkaz, který inzerát zveřejní v jeho účtu. */
   async function sendGuest(body: ReturnType<typeof buildBody>, link = false) {
     try {
-      const g = await send<{ email: string; devLink?: string; existingAccount?: boolean }>('/listings/guest', 'POST', {
+      const g = await send<{ email: string; devLink?: string; existingAccount?: boolean; risk?: number }>('/listings/guest', 'POST', {
         ...body, publish: true, email: contact.email.trim(), name: contact.name.trim(), terms: true, phone: ph.value.trim() || undefined, hidePhone: ph.hide, hideEmail: ph.hideEmail, ...(captcha ? { captcha } : {}), ...(link ? { existingAccount: 'link' } : {}),
       });
       try { localStorage.removeItem(draftKey); } catch { /* */ }
@@ -248,7 +253,7 @@ export function ListingWizard({ initial, defaultCity, categories, userId, guest:
       await savePhone(choice);
     } catch { /* telefon jde doplnit v nastavení; inzerát zveřejníme i tak */ }
     const body = buildBody(true);
-    type Res = { id: string; slug: string; status: string };
+    type Res = { id: string; slug: string; status: string; risk?: number };
     let r: Res;
     try { r = await send<Res>('/listings', 'POST', body); }
     catch (e) {
@@ -258,8 +263,13 @@ export function ListingWizard({ initial, defaultCity, categories, userId, guest:
       r = await send<Res>('/listings', 'POST', body);
     }
     try { localStorage.removeItem(draftKey); } catch { /* */ }
-    toast(r.status === 'PENDING' ? 'Přihlášeno. Inzerát čeká na kontrolu moderátorem.' : 'Přihlášeno a inzerát je zveřejněný!');
+    if (r.status === 'PENDING') { showReview(r.risk, false); router.refresh(); return; }
+    toast('Přihlášeno a inzerát je zveřejněný!');
     router.push(`/muj-ucet/inzeraty?novy=${r.id}`); router.refresh();
+  }
+
+  function showReview(risk: number | undefined, edit: boolean) {
+    setReview({ risk: typeof risk === 'number' ? risk : null, edit }); setBusy(null); window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   async function sendLink() {
@@ -286,7 +296,7 @@ export function ListingWizard({ initial, defaultCity, categories, userId, guest:
     try {
       if (guest) { await sendGuest(body); return; }
       await savePhone();
-      type Res = { id: string; slug: string; status: string };
+      type Res = { id: string; slug: string; status: string; risk?: number };
       let r: Res;
       if (d.id) {
         try { r = await send<Res>(`/listings/${d.id}`, 'PATCH', body); }
@@ -304,7 +314,8 @@ export function ListingWizard({ initial, defaultCity, categories, userId, guest:
         return;
       }
       forgetLocal(r.id);
-      toast(r.status === 'PENDING' ? 'Inzerát čeká na kontrolu moderátorem.' : live ? 'Změny uloženy' : 'Inzerát je zveřejněný!');
+      if (r.status === 'PENDING') { showReview(r.risk, live); router.refresh(); return; }
+      toast(live ? 'Změny uloženy' : 'Inzerát je zveřejněný!');
       router.push(`/muj-ucet/inzeraty?novy=${r.id}`); router.refresh();
     } catch (e) {
       const f = e instanceof SendError ? e.field : undefined;
@@ -318,7 +329,8 @@ export function ListingWizard({ initial, defaultCity, categories, userId, guest:
   // Koncept na serveru potřebuje účet – bez přihlášení si rozepsaný inzerát pamatuje jen prohlížeč
   const showDraft = isDraft && d.title.trim().length > 0 && !guest;
 
-  if (sentTo) return <GuestSent email={sentTo.email} devLink={sentTo.devLink} existing={!!sentTo.existingAccount} title={d.title} />;
+  if (sentTo) return <GuestSent email={sentTo.email} devLink={sentTo.devLink} existing={!!sentTo.existingAccount} title={d.title} risk={sentTo.risk} />;
+  if (review) return <ReviewSent title={d.title} risk={review.risk} edit={review.edit} />;
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -365,7 +377,7 @@ export function ListingWizard({ initial, defaultCity, categories, userId, guest:
 
 
       {err && (
-        <div role="alert" className="mt-6 rounded-xl bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
+        <div ref={errRef} role="alert" className="mt-6 rounded-xl bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
           <p>{err}</p>
         </div>
       )}
@@ -722,7 +734,7 @@ function GuestContactForm({ contact, setContact, siteKey, onCaptcha, captchaRese
 }
 
 /** Po odeslání bez přihlášení: inzerát čeká na potvrzení e-mailu. */
-function GuestSent({ email, title, devLink, existing }: { email: string; title: string; devLink?: string; existing: boolean }) {
+function GuestSent({ email, title, devLink, existing, risk }: { email: string; title: string; devLink?: string; existing: boolean; risk?: number }) {
   return (
     <div className="mx-auto max-w-xl">
       <div className="card flex flex-col items-center gap-4 p-8 text-center">
@@ -732,9 +744,32 @@ function GuestSent({ email, title, devLink, existing }: { email: string; title: 
           Inzerát <b>„{title}“</b> máme uložený. Na adresu <b>{email}</b> jsme poslali odkaz – klikněte na něj a inzerát zveřejníme
           {existing ? ' ve vašem účtu. Odkaz vás zároveň přihlásí.' : '. Tím se vám zároveň založí účet.'}
         </p>
+        {!!risk && risk > 0 && (
+          <p className="rounded-xl bg-top-soft px-4 py-3 text-ink">Po potvrzení půjde inzerát k moderaci ke schválení. <b className="whitespace-nowrap">Riziko: {risk} ze 100</b></p>
+        )}
         <p className="text-sm text-muted">E-mail nepřišel? Podívejte se i do složky Spam nebo Hromadné. Odkaz platí 3 dny.</p>
         {devLink && <a href={devLink} className="text-sm font-semibold text-brand-ink underline">Vývoj: odkaz z e-mailu (e-maily se neodesílají)</a>}
         <Link href="/" className="btn btn-outline">Zpět na hlavní stranu</Link>
+      </div>
+    </div>
+  );
+}
+
+/** Výsledek kontroly: inzerát (nebo jeho úprava) čeká na moderátora. Riziko 1–50 ukážeme číslem, 0 = zapnutá kontrola všech inzerátů. */
+function ReviewSent({ title, risk, edit }: { title: string; risk: number | null; edit: boolean }) {
+  return (
+    <div className="mx-auto max-w-xl">
+      <div role="status" className="card flex flex-col items-center gap-4 p-8 text-center">
+        <span className="grid size-16 place-items-center rounded-2xl bg-top-soft text-ink"><Clock className="size-8" /></span>
+        <h1 className="h-display text-2xl font-bold">{edit ? 'Změny byly odeslány k moderaci ke schválení' : 'Váš inzerát byl odeslán k moderaci ke schválení'}</h1>
+        {risk != null && risk > 0
+          ? <p className="text-lg font-semibold">Riziko: {risk} ze 100</p>
+          : <p className="text-ink-2">Všechny nové inzeráty teď před zveřejněním kontroluje moderátor.</p>}
+        <p className="text-ink-2">Inzerát <b>„{title}“</b> zkontroluje moderátor. Jakmile ho schválí, hned se zveřejní. Stav uvidíte v Mých inzerátech.</p>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Link href="/muj-ucet/inzeraty" className="btn btn-primary">Moje inzeráty</Link>
+          <Link href="/" className="btn btn-outline">Zpět na hlavní stranu</Link>
+        </div>
       </div>
     </div>
   );

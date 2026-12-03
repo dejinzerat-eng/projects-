@@ -10,7 +10,7 @@ import { RedisService } from '../common/redis.service';
 import { LISTING_INCLUDE, SearchService } from '../search/search.service';
 import { ZodPipe } from '../common/zod';
 import { contentHash, isWeakHash, normalizeText, PHASH_MAX_DISTANCE } from './duplicates';
-import { nextExpiry, nextStatus, REVIEW_SCORE } from './lifecycle';
+import { isBlockedRisk, nextExpiry, nextStatus, REVIEW_SCORE, RISKY_CONTENT_CODE, RISKY_CONTENT_MESSAGE } from './lifecycle';
 import { assessListing } from './moderation';
 import { priceInCzk } from './price';
 import { isPriceAnomaly, LOW_PRICE_REASON, pickPriceStats, PRICE_ANOMALY_MIN_SAMPLE, PRICE_ANOMALY_SCORE, PRICED_OFFER_TYPES, type PriceStats } from './price-anomaly';
@@ -181,10 +181,24 @@ export class ListingsService {
     return dto.composeMs != null && dto.composeMs > 0 && dto.composeMs <= 864e5 ? Math.round(dto.composeMs / 1000) : null;
   }
 
-  /** Kontrola kategorie a parametrů jako při zveřejnění, ještě před založením účtu (inzerát bez registrace). */
+  /**
+   * Kontrola kategorie, parametrů a rizika obsahu jako při zveřejnění, ještě před založením účtu (inzerát bez registrace).
+   * Podezřelý obsah (riziko nad 50) odmítne hned. Vrací riziko z textu a ceny (duplicity se posoudí až u uloženého inzerátu).
+   */
   async precheck(dto: ListingInput) {
     const cat = await this.resolveCategory(dto.categorySlug, dto.subSlug);
     this.cleanAttributes(cat.defs, dto.attributes, true);
+    const risk = assessListing({ title: dto.title, description: dto.description, price: dto.price, categorySlug: dto.categorySlug });
+    let score = risk.score;
+    if (!risk.reasons.includes(LOW_PRICE_REASON) && (await this.lowPrice(dto, cat))) score += PRICE_ANOMALY_SCORE;
+    score = Math.min(100, score);
+    this.blockRisky(score);
+    return { risk: score };
+  }
+
+  /** Riziko nad 50: inzerát se nezveřejní a uživatel hned uvidí proč (docs/KONTROLA-RIZIKA.md). */
+  private blockRisky(score: number) {
+    if (isBlockedRisk(score)) throw new BadRequestException({ message: RISKY_CONTENT_MESSAGE, code: RISKY_CONTENT_CODE, risk: score });
   }
 
   /** `strict`: koncept, který se má později zveřejnit bez úprav (inzerát bez registrace) – parametry se ověří naplno. */
@@ -195,6 +209,11 @@ export class ListingsService {
     const attributes = this.cleanAttributes(cat.defs, dto.attributes, dto.publish || !!opts.strict);
     const loc = resolveLocation(dto.city, dto.zip);
     const risk = await this.assess(user.id, null, dto, dto.publish, cat);
+    // Zveřejnění (i pozdější, u inzerátu bez registrace) s podezřelým obsahem se odmítne. Vysoké riziko omezí účet jako dřív.
+    if ((dto.publish || opts.strict) && isBlockedRisk(risk.score)) {
+      if (!opts.strict) await this.policy.afterSave(user.id, risk.score, dto.title);
+      this.blockRisky(risk.score);
+    }
     const status = nextStatus({ publish: dto.publish, premoderation: await this.policy.premoderation(), score: risk.score });
     const now = new Date();
     const listing = await this.prisma.listing.create({
@@ -212,7 +231,7 @@ export class ListingsService {
     await this.attachImages(listing.id, user.id, dto.imageIds);
     await this.search.index(listing.id);
     await this.policy.afterSave(user.id, risk.score, dto.title);
-    return { id: listing.id, slug: listing.slug, status, moderation: risk.reasons };
+    return { id: listing.id, slug: listing.slug, status, moderation: risk.reasons, risk: risk.score };
   }
 
   /**
@@ -232,7 +251,7 @@ export class ListingsService {
   async publishDraft(id: string, user: AuthUser) {
     const l = await this.prisma.listing.findUnique({ where: { id }, include: { images: { orderBy: { position: 'asc' }, select: { id: true } }, category: { include: { parent: true } } } });
     if (!l || l.status === 'DELETED' || l.userId !== user.id) throw new NotFoundException('Inzerát už neexistuje.');
-    if (l.status !== 'DRAFT') return { id: l.id, slug: l.slug, status: l.status, moderation: [] as string[] };
+    if (l.status !== 'DRAFT') return { id: l.id, slug: l.slug, status: l.status, moderation: [] as string[], risk: l.spamScore };
     const dto: ListingInput = {
       title: l.title, description: l.description, price: l.price, priceNegotiable: l.priceNegotiable, currency: l.currency === 'EUR' ? 'EUR' : 'CZK',
       categorySlug: l.category.parent?.slug ?? l.category.slug, subSlug: l.category.slug, condition: l.condition, offerType: l.offerType,
@@ -271,8 +290,13 @@ export class ListingsService {
     // Lokalita se určí vždy znovu – neznámá obec smaže kraj i souřadnice, nezůstanou ty staré
     const loc = resolveLocation(dto.city, dto.zip);
     const risk = await this.assess(l.userId, l, dto, publishing, cat);
+    // Podezřelý obsah se nezveřejní; u zveřejněného inzerátu zůstane původní verze beze změny
+    if (publishing && isBlockedRisk(risk.score)) {
+      await this.policy.afterSave(user.id, risk.score, dto.title);
+      this.blockRisky(risk.score);
+    }
     const premoderation = await this.policy.premoderation();
-    let status = nextStatus({ current: l.status, publish: dto.publish, premoderation, score: risk.score });
+    let status = nextStatus({ current: l.status, publish: dto.publish, premoderation, score: risk.score, previousScore: l.spamScore });
     // Při premoderaci jde ke schválení i změněný text nebo nové fotografie schváleného inzerátu
     if (premoderation && l.status === 'ACTIVE' && status === 'ACTIVE' && (l.title !== dto.title || l.description !== dto.description || (await this.hasNewPhotos(id, dto.imageIds)))) status = 'PENDING';
     const now = new Date();
@@ -295,7 +319,7 @@ export class ListingsService {
     await this.attachImages(id, l.userId, dto.imageIds);
     await this.search.index(id);
     await this.policy.afterSave(user.id, risk.score, dto.title);
-    return { id, slug: slugify(dto.title) || 'inzerat', status, moderation: risk.reasons };
+    return { id, slug: slugify(dto.title) || 'inzerat', status, moderation: risk.reasons, risk: risk.score };
   }
 
   async setStatus(id: string, user: AuthUser, status: 'ACTIVE' | 'RESERVED' | 'SOLD') {
