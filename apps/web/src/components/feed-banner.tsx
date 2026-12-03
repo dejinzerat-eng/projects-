@@ -6,7 +6,11 @@ import type { GridAd } from '@/lib/feed-banners';
 import { track } from './home-banners';
 import { feedBannerImg } from '@/lib/img';
 
-/** Které bannery jsou právě vidět na stránce (id → počet míst) – aby se stejná reklama neukázala ve dvou místech naráz. */
+/**
+ * Které bannery jsou právě vidět NA OBRAZOVCE (id → počet míst) – aby se stejná reklama neukázala ve dvou místech naráz.
+ * Počítají se jen místa na obrazovce, ne celá stránka: místo mimo obrazovku jinak „drželo“ svou firmu a viditelné místo
+ * pak střídalo jen 2 firmy ze 4 (Kos 3. 12. 2026: „bannery nemají rotace všech reklam“).
+ */
 const onPage = new Map<string, number>();
 const claim = (id: string) => onPage.set(id, (onPage.get(id) ?? 0) + 1);
 const release = (id: string) => { const n = (onPage.get(id) ?? 1) - 1; if (n > 0) onPage.set(id, n); else onPage.delete(id); };
@@ -37,42 +41,59 @@ export function FeedBanner({ ad, pool, index }: { ad: GridAd; pool?: GridAd[]; i
   const variants = variantsOf(banner);
   const external = !!banner.linkUrl && !banner.linkUrl.startsWith('/');
 
-  // Zapsat, který banner je v tomto místě vidět (kvůli výběru volného banneru v ostatních místech).
-  // Při přechodu na jiný banner se zápis mění hned v intervalu (dvě místa si tak nevezmou stejný banner).
+  // Zapsat, který banner je v tomto místě vidět – jen dokud je karta na obrazovce. Při přechodu na jiný banner
+  // se zápis mění hned v intervalu (dvě místa si tak nevezmou stejný banner). Když se karta objeví na obrazovce
+  // a stejnou firmu už ukazuje jiné viditelné místo, hned přejde na volnou firmu.
   const mine = useRef(banner.id);
-  useEffect(() => { claim(mine.current); return () => release(mine.current); }, []);
+  const visible = useRef(false);
+  const swapTo = (j: number, from: { b: number; v: number }) => {
+    const n = { b: j, v: Math.min(nextVariant.get(list[j].id) ?? start(j), variantsOf(list[j]).length - 1) };
+    nextVariant.set(list[from.b].id, (from.v + 1) % variantsOf(list[from.b]).length); // tady se příště pokračuje dalším obrázkem
+    if (visible.current) { release(mine.current); claim(list[j].id); }
+    mine.current = list[j].id;
+    setShown((s) => (s.some((x) => x.b === n.b && x.v === n.v) ? s : [...s, n]));
+    setCur(n);
+  };
+  const curRef = useRef(cur);
+  curRef.current = cur;
+  useEffect(() => {
+    const show = (on: boolean) => {
+      if (on === visible.current) return;
+      visible.current = on;
+      if (!on) { release(mine.current); return; }
+      if (onPage.has(mine.current) && list.length > 1) {
+        const c = curRef.current;
+        const j = nextFreeBanner(c.b, list.length, (i) => onPage.has(list[i].id));
+        if (j >= 0) { claim(list[j].id); visible.current = false; swapTo(j, c); visible.current = true; return; }
+      }
+      claim(mine.current);
+    };
+    const io = box.current && 'IntersectionObserver' in window ? new IntersectionObserver(([e]) => show(e.isIntersecting)) : null;
+    if (box.current && io) io.observe(box.current); else show(true);
+    return () => { io?.disconnect(); if (visible.current) release(mine.current); visible.current = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Střídání (interval z administrace, výchozí 6 s) – jen když je karta vidět, karta prohlížeče je v popředí
-  // a návštěvník nemá zapnuté „omezit pohyb“. Je-li volný banner (není na stránce), přejde na něj s jeho dalším obrázkem;
+  // a návštěvník nemá zapnuté „omezit pohyb“. Je-li volný banner (není na obrazovce), přejde na něj s jeho dalším obrázkem;
   // jinak se střídají obrázky (varianty) současného banneru.
   // Obrázky dalších variant a bannerů se načítají až při prvním ukázání.
   useEffect(() => {
     const canSwap = list.length > 1;
     if ((variants.length < 2 && !canSwap) || !(banner.rotateSeconds > 0) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let visible = false;
-    let ticks = 0;
-    const io = box.current && 'IntersectionObserver' in window ? new IntersectionObserver(([e]) => { visible = e.isIntersecting; }) : null;
-    if (box.current && io) io.observe(box.current); else visible = true;
     const t = setInterval(() => {
-      if (!visible || document.hidden) return;
-      ticks++;
-      let next: { b: number; v: number } | null = null;
+      if (!visible.current || document.hidden) return;
+      const c = curRef.current;
       if (canSwap) {
-        const j = nextFreeBanner(cur.b, list.length, (i) => onPage.has(list[i].id));
-        if (j >= 0) {
-          next = { b: j, v: Math.min(nextVariant.get(list[j].id) ?? start(j), variantsOf(list[j]).length - 1) };
-          nextVariant.set(banner.id, (cur.v + ticks) % variants.length); // tady se příště pokračuje dalším obrázkem
-          release(mine.current); mine.current = list[j].id; claim(mine.current);
-        }
+        const j = nextFreeBanner(c.b, list.length, (i) => onPage.has(list[i].id));
+        if (j >= 0) { swapTo(j, c); return; } // nový banner → efekt se spustí znovu
       }
-      if (!next && variants.length > 1) next = { b: cur.b, v: (cur.v + ticks) % variants.length };
-      if (!next) return;
-      const n = next;
+      if (variants.length < 2) return;
+      const n = { b: c.b, v: (c.v + 1) % variants.length };
       setShown((s) => (s.some((x) => x.b === n.b && x.v === n.v) ? s : [...s, n]));
-      if (n.b !== cur.b) setCur(n); // nový banner → efekt se spustí znovu od začátku
-      else setCur((c) => ({ ...c, v: n.v }));
+      setCur(n);
     }, banner.rotateSeconds * 1000);
-    return () => { clearInterval(t); io?.disconnect(); };
+    return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cur.b, list.length]);
 
