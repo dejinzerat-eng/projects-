@@ -833,6 +833,10 @@ model SupportTicket {
   faqId         String?
   /// Uživatel ještě neviděl naši poslední odpověď
   userUnread    Boolean          @default(false)
+  /// Zprávu začal tým z administrace (ne uživatel) – docs/ZPRAVY-OD-ADMINISTRACE.md
+  fromTeam      Boolean          @default(false)
+  /// Předmět zprávy od týmu (u dotazů uživatelů prázdné)
+  subject       String?
   lastMessageAt DateTime         @default(now())
   closedAt      DateTime?
   createdAt     DateTime         @default(now())

@@ -1,5 +1,6 @@
 import { BadRequestException, Body, ConflictException, Controller, Delete, Get, HttpException, HttpStatus, Logger, NotFoundException, Param, Post, Put, Query, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
+import { TEAM_MESSAGE_TOPIC } from '@dej/shared';
 import { Prisma } from '@prisma/client';
 import type { Request } from 'express';
 import { z } from 'zod';
@@ -14,8 +15,9 @@ import { RedisService } from '../common/redis.service';
 import { ZodPipe } from '../common/zod';
 import { operatorFromEnv } from '../notices/operator';
 import {
-  canAccessTicket, FaqDto, FaqFeedbackDto, type FaqInput, FaqOrderDto, isTicketRef, makeAccessKey, makeTicketRef, NewTicketDto, type NewTicketInput, receivedMail,
+  canAccessTicket, canEmail, FaqDto, FaqFeedbackDto, type FaqInput, FaqOrderDto, isTicketRef, makeAccessKey, makeTicketRef, NewTicketDto, type NewTicketInput, receivedMail,
   ReplyDto, replyMail, replyNotification, safePagePath, staffMail, StaffReplyDto, StatusDto, SUPPORT_MAX_PER_HOUR, SUPPORT_REPLIES_PER_HOUR, supportEmail,
+  TeamMessageDto, type TeamMessageInput, teamMessageMail, teamMessageNotification,
 } from './support';
 
 const log = new Logger('Support');
@@ -27,6 +29,7 @@ type Ticket = Prisma.SupportTicketGetPayload<{ include: { messages: true } }>;
 /** Co z dotazu vidí uživatel: bez klíče, bez identity člena týmu. */
 const publicTicket = (t: Ticket) => ({
   ref: t.ref, topic: t.topic, status: t.status, createdAt: t.createdAt, lastMessageAt: t.lastMessageAt, email: t.email,
+  fromTeam: t.fromTeam, subject: t.subject, about: t.fromTeam ? t.pageUrl : null, canEmail: canEmail(t.email),
   messages: t.messages.map((m) => ({ id: m.id, fromStaff: m.fromStaff, body: m.body, createdAt: m.createdAt })),
 });
 
@@ -118,7 +121,10 @@ export class SupportController {
       orderBy: { lastMessageAt: 'desc' }, take: 50,
       include: { messages: { orderBy: { createdAt: 'desc' }, take: 1 } },
     });
-    return rows.map((t) => ({ ref: t.ref, topic: t.topic, status: t.status, lastMessageAt: t.lastMessageAt, unread: t.userUnread, preview: t.messages[0]?.body.slice(0, 140) ?? '' }));
+    return rows.map((t) => ({
+      ref: t.ref, topic: t.topic, status: t.status, lastMessageAt: t.lastMessageAt, unread: t.userUnread, preview: t.messages[0]?.body.slice(0, 140) ?? '',
+      fromTeam: t.fromTeam, subject: t.subject,
+    }));
   }
 
   private async ticketFor(ref: string, u: AuthUser | undefined, key: string | undefined) {
@@ -166,7 +172,7 @@ export class SupportController {
     const term = (q ?? '').trim().slice(0, 100);
     const where: Prisma.SupportTicketWhereInput = {
       ...(status ? { status } : {}),
-      ...(term ? { OR: [{ ref: { equals: term.toUpperCase() } }, { email: { contains: term, mode: 'insensitive' } }, { name: { contains: term, mode: 'insensitive' } }] } : {}),
+      ...(term ? { OR: [{ ref: { equals: term.toUpperCase() } }, { email: { contains: term, mode: 'insensitive' } }, { name: { contains: term, mode: 'insensitive' } }, { subject: { contains: term, mode: 'insensitive' } }] } : {}),
     };
     const page = Math.max(1, Math.min(1000, Number(strana) || 1));
     const take = 50;
@@ -182,6 +188,7 @@ export class SupportController {
     return {
       rows: rows.map((t) => ({
         id: t.id, ref: t.ref, topic: t.topic, status: t.status, email: t.email, name: t.name, registered: !!t.userId, createdAt: t.createdAt, lastMessageAt: t.lastMessageAt,
+        fromTeam: t.fromTeam, subject: t.subject,
         messages: t._count.messages, lastFromStaff: t.messages[0]?.fromStaff ?? false, preview: t.messages[0]?.body.slice(0, 160) ?? '',
       })),
       total, page, pages: Math.max(1, Math.ceil(total / take)), counts, status: status ?? 'ALL',
@@ -219,11 +226,58 @@ export class SupportController {
     await this.prisma.$transaction([
       this.prisma.supportMessage.create({ data: { ticketId: t.id, body: dto.message, fromStaff: true, staffId: u.id } }),
       this.prisma.supportTicket.update({ where: { id: t.id }, data: { status: dto.close ? 'CLOSED' : 'ANSWERED', closedAt: dto.close ? now : null, lastMessageAt: now, userUnread: true } }),
-      ...(t.userId ? [this.prisma.notification.create({ data: { userId: t.userId, ...replyNotification(t.ref) } })] : []),
+      ...(t.userId ? [this.prisma.notification.create({ data: { userId: t.userId, ...(t.fromTeam ? teamMessageNotification(t.ref, t.subject ?? '') : replyNotification(t.ref)) } })] : []),
     ]);
     await audit(this.prisma, u, 'support.reply', 'support', t.id, { ref: t.ref, close: dto.close });
-    await this.safeSend(t.email, replyMail(t, dto.message, config.webOrigin, dto.close), notifyTo()[0]);
+    if (canEmail(t.email)) {
+      const mail = t.fromTeam ? teamMessageMail({ ...t, subject: `Re: ${t.subject ?? t.ref}` }, dto.message, config.webOrigin) : replyMail(t, dto.message, config.webOrigin, dto.close);
+      await this.safeSend(t.email, mail, notifyTo()[0]);
+    }
     return this.detail(id);
+  }
+
+  /**
+   * Zpráva od týmu konkrétnímu uživateli (Administrace › Uživatelé / Inzeráty / Podpora → „Napsat zprávu“).
+   * Uloží se jako vlákno v Podpoře (uživatel ho vidí ve Zprávách a na /podpora a může odpovědět), přijde do zvonečku
+   * a nepovinně e-mailem. docs/ZPRAVY-OD-ADMINISTRACE.md
+   */
+  @Can('support.handle')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Post('admin/support/message')
+  async teamMessage(@Body(new ZodPipe(TeamMessageDto)) dto: TeamMessageInput, @CurrentUser() u: AuthUser) {
+    const select = { id: true, name: true, email: true } as const;
+    const user = dto.userId
+      ? await this.prisma.user.findUnique({ where: { id: dto.userId }, select })
+      : await this.prisma.user.findFirst({ where: { email: { equals: dto.email!.trim(), mode: 'insensitive' } }, select });
+    if (!user) throw new NotFoundException({ message: dto.userId ? 'Uživatel nenalezen.' : 'Uživatel s tímto e-mailem u nás nemá účet.', field: 'email' });
+    if (/^deleted-.*@dejinzerat\.invalid$/i.test(user.email)) throw new BadRequestException('Tento účet byl smazán – zprávu už nikdo nepřečte.');
+    let pageUrl: string | null = null;
+    if (dto.listingId) {
+      const l = await this.prisma.listing.findFirst({ where: { id: dto.listingId, userId: user.id }, select: { id: true, slug: true } });
+      if (!l) throw new BadRequestException('Inzerát nepatří tomuto uživateli.');
+      pageUrl = `/inzerat/${l.id}/${l.slug}`;
+    }
+    const emailed = dto.sendEmail && canEmail(user.email);
+    let t: Ticket | undefined;
+    for (let attempt = 0; !t; attempt++) {
+      try {
+        t = await this.prisma.supportTicket.create({
+          data: {
+            ref: makeTicketRef(), accessKey: makeAccessKey(), userId: user.id, email: user.email, name: user.name, topic: TEAM_MESSAGE_TOPIC,
+            fromTeam: true, subject: dto.subject, pageUrl, status: 'ANSWERED', userUnread: true,
+            messages: { create: { body: dto.message, fromStaff: true, staffId: u.id } },
+          },
+          include: { messages: true },
+        });
+      } catch (e) {
+        if (attempt < 3 && e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') continue;
+        throw e;
+      }
+    }
+    await this.prisma.notification.create({ data: { userId: user.id, ...teamMessageNotification(t.ref, dto.subject) } });
+    await audit(this.prisma, u, 'support.message', 'support', t.id, { ref: t.ref, userId: user.id, subject: dto.subject, listingId: dto.listingId ?? null, emailed });
+    if (emailed) await this.safeSend(user.email, teamMessageMail({ ...t, subject: dto.subject }, dto.message, config.webOrigin), notifyTo()[0]);
+    return { id: t.id, ref: t.ref, emailed, to: { id: user.id, name: user.name, email: user.email } };
   }
 
   @Can('support.handle')

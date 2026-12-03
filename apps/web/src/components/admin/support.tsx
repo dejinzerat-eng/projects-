@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowDown, ArrowLeft, ArrowUp, ChevronRight, ExternalLink, Pencil, Plus, Search, Send, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { SUPPORT_ACTION_KEYS, SUPPORT_ACTIONS, SUPPORT_TOPICS, type SupportAction, type SupportTopic } from '@dej/shared';
+import { SUPPORT_ACTION_KEYS, SUPPORT_ACTIONS, supportTopicLabel, TEAM_SENDER, type SupportAction } from '@dej/shared';
 import { call } from '@/lib/client';
 import { ago } from '@/lib/format';
 import { useToast } from '../toast';
@@ -11,18 +11,19 @@ import { LinkPending } from './link-pending';
 
 export interface SupportRow {
   id: string; ref: string; topic: string; status: string; email: string; name: string | null; registered: boolean; createdAt: string; lastMessageAt: string;
-  messages: number; lastFromStaff: boolean; preview: string;
+  messages: number; lastFromStaff: boolean; preview: string; fromTeam?: boolean; subject?: string | null;
 }
 export interface SupportList { rows: SupportRow[]; total: number; page: number; pages: number; counts: Record<string, number>; status: string }
 export interface SupportDetail {
   id: string; ref: string; topic: string; status: string; email: string; name: string | null; pageUrl: string | null; faqQuestion: string | null; createdAt: string; closedAt: string | null;
+  fromTeam?: boolean; subject?: string | null;
   messages: { id: string; fromStaff: boolean; staffName: string | null; body: string; createdAt: string }[];
   account: { id: string; name: string; email: string; status: string; createdAt: string; verified: boolean; listings: number; linked: boolean } | null;
 }
 
 const TABS: [string, string][] = [['OPEN', 'Čeká na nás'], ['ANSWERED', 'Odpověděli jsme'], ['CLOSED', 'Uzavřené'], ['ALL', 'Vše']];
 const STATUS: Record<string, [string, string]> = { OPEN: ['Čeká na nás', 'bg-top-soft text-ink'], ANSWERED: ['Odpověděli jsme', 'bg-brand-soft text-brand-ink'], CLOSED: ['Uzavřeno', 'bg-surface-2'] };
-const topicLabel = (t: string) => SUPPORT_TOPICS[t as SupportTopic] ?? t;
+const topicLabel = supportTopicLabel;
 const when = (d: string) => new Date(d).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 /** Seznam dotazů se záložkami podle stavu a hledáním (číslo dotazu, e-mail, jméno). */
@@ -64,8 +65,9 @@ export function SupportInbox({ data, q }: { data: SupportList; q: string }) {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-sm font-bold">{r.ref}</span>
                       <span className={`badge ${cls}`}>{label}</span>
-                      <span className="text-sm text-muted">{topicLabel(r.topic)}</span>
+                      {r.fromTeam ? <span className="badge bg-trust-soft text-trust">Zpráva od nás</span> : <span className="text-sm text-muted">{topicLabel(r.topic)}</span>}
                     </div>
+                    {r.subject && <p className="mt-1 truncate text-[15px] font-semibold">{r.subject}</p>}
                     <p className="mt-1 truncate font-semibold">{r.name ? `${r.name} · ` : ''}{r.email}{!r.registered && <span className="font-normal text-muted"> (bez přihlášení)</span>}</p>
                     <p className="line-clamp-2 text-[15px] text-ink-2">{r.lastFromStaff ? <b>Vy: </b> : null}{r.preview}</p>
                     <p className="mt-0.5 text-sm text-muted">{ago(r.lastMessageAt)} · zpráv: {r.messages}</p>
@@ -120,17 +122,18 @@ export function SupportTicketDetail({ initial, back }: { initial: SupportDetail;
         <div className="flex flex-wrap items-center gap-2">
           <h2 id="sup-d-h" className="font-mono text-xl font-bold">{t.ref}</h2>
           <span className={`badge ${cls}`}>{label}</span>
-          <span className="text-[15px] text-muted">{topicLabel(t.topic)} · {when(t.createdAt)}</span>
+          <span className="text-[15px] text-muted">{t.fromTeam ? 'Zprávu jsme začali my' : topicLabel(t.topic)} · {when(t.createdAt)}</span>
         </div>
+        {t.subject && <p className="text-lg font-semibold">{t.subject}</p>}
         <p className="text-[15px]"><b>{t.name ?? 'Bez jména'}</b> · <a href={`mailto:${t.email}`} className="text-brand-ink underline">{t.email}</a></p>
         {t.account ? (
           <p className="text-[15px] text-ink-2">
-            {t.account.linked ? 'Psal(a) přihlášený' : 'Psal(a) bez přihlášení, ale e-mail má u nás účet'}: <Link href={`/admin/uzivatele?q=${encodeURIComponent(t.account.email)}`} className="font-semibold text-brand-ink underline">{t.account.name}</Link>
+            {t.fromTeam ? 'Komu' : t.account.linked ? 'Psal(a) přihlášený' : 'Psal(a) bez přihlášení, ale e-mail má u nás účet'}: <Link href={`/admin/uzivatele?q=${encodeURIComponent(t.account.email)}`} className="font-semibold text-brand-ink underline">{t.account.name}</Link>
             {' '}· inzerátů: <Link href={`/admin/inzeraty?uzivatel=${t.account.id}`} className="font-semibold text-brand-ink underline">{t.account.listings}</Link>
             {' '}· registrace {new Date(t.account.createdAt).toLocaleDateString('cs-CZ')}{t.account.verified ? '' : ' · e-mail neověřený'}{t.account.status !== 'ACTIVE' ? ` · účet ${t.account.status === 'BLOCKED' ? 'zablokovaný' : 'omezený'}` : ''}
           </p>
         ) : <p className="text-[15px] text-muted">Tento e-mail u nás nemá účet.</p>}
-        {t.pageUrl && <p className="text-[15px] text-ink-2">Psal(a) ze stránky: <a href={t.pageUrl} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-brand-ink underline">{t.pageUrl}<ExternalLink className="size-4" /></a></p>}
+        {t.pageUrl && <p className="text-[15px] text-ink-2">{t.fromTeam ? 'Týká se inzerátu' : 'Psal(a) ze stránky'}: <a href={t.pageUrl} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-brand-ink underline">{t.pageUrl}<ExternalLink className="size-4" /></a></p>}
         {t.faqQuestion && <p className="text-[15px] text-ink-2">Předtím si přečetl(a) rychlou odpověď: „{t.faqQuestion}“</p>}
       </div>
 
@@ -138,7 +141,7 @@ export function SupportTicketDetail({ initial, back }: { initial: SupportDetail;
         {t.messages.map((m) => (
           <li key={m.id} className={`flex ${m.fromStaff ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[90%] rounded-2xl px-4 py-3 ${m.fromStaff ? 'rounded-br-md bg-brand-soft' : 'rounded-bl-md border border-line bg-surface'}`}>
-              <p className="mb-1 text-sm font-semibold text-muted">{m.fromStaff ? `Odpověď · ${m.staffName}` : (t.name ?? 'Uživatel')} · {when(m.createdAt)}</p>
+              <p className="mb-1 text-sm font-semibold text-muted">{m.fromStaff ? `${t.fromTeam ? 'Zpráva' : 'Odpověď'} · ${m.staffName}` : (t.name ?? 'Uživatel')} · {when(m.createdAt)}</p>
               <p className="whitespace-pre-line break-words">{m.body}</p>
             </div>
           </li>
@@ -148,7 +151,7 @@ export function SupportTicketDetail({ initial, back }: { initial: SupportDetail;
       <form onSubmit={reply} className="card space-y-3 p-4 sm:p-5">
         <label htmlFor="sup-reply" className="label">Odpověď uživateli</label>
         <textarea id="sup-reply" rows={6} maxLength={4000} className="input h-auto py-2.5" placeholder={`Dobrý den${t.name ? `, ${t.name}` : ''},\n\n`} value={text} onChange={(e) => setText(e.target.value)} />
-        <p className="text-sm text-muted">Uživatel uvidí odesílatele „Podpora DEJINZERAT.cz“ (vaše jméno jen v administraci). Odpověď mu přijde e-mailem na {t.email} a uvidí ji i na webu.</p>
+        <p className="text-sm text-muted">Uživatel uvidí odesílatele „{t.fromTeam ? TEAM_SENDER : 'Podpora DEJINZERAT.cz'}“ (vaše jméno jen v administraci). Odpověď mu přijde e-mailem na {t.email} a uvidí ji i na webu.</p>
         <label className="flex items-center gap-3 text-[15px]"><input type="checkbox" className="size-5 accent-[var(--brand)]" checked={close} onChange={(e) => setClose(e.target.checked)} />Po odeslání dotaz uzavřít (vyřízeno)</label>
         {error && <p role="alert" className="rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm font-medium text-danger">{error}</p>}
         <div className="flex flex-wrap gap-2">

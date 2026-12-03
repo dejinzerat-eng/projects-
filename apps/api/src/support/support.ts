@@ -3,7 +3,7 @@
  * Bez závislosti na databázi → testy v support.spec.ts.
  */
 import { randomBytes, randomInt } from 'crypto';
-import { isSupportAction, SUPPORT_ACTION_KEYS, SUPPORT_TOPIC_KEYS, SUPPORT_TOPICS, type SupportAction, type SupportTopic } from '@dej/shared';
+import { isSupportAction, SUPPORT_ACTION_KEYS, SUPPORT_TOPIC_KEYS, supportTopicLabel, type SupportAction, type SupportTopic } from '@dej/shared';
 import { z } from 'zod';
 import { escapeHtml as esc } from '../auth/html';
 import { cleanEmail } from '../legacy/legacy-map';
@@ -41,6 +41,24 @@ export const StaffReplyDto = z.object({
   close: z.boolean().default(false),
 });
 export const StatusDto = z.object({ status: z.enum(['OPEN', 'CLOSED']) });
+
+/**
+ * Zpráva od týmu konkrétnímu uživateli (Administrace › Uživatelé / Inzeráty / Podpora – „Napsat zprávu“).
+ * Komu: `userId`, nebo e-mail existujícího účtu. Nepovinně inzerát, kterého se zpráva týká. docs/ZPRAVY-OD-ADMINISTRACE.md
+ */
+export const TeamMessageDto = z.object({
+  userId: z.string().trim().max(40).optional(),
+  email: z.string().trim().max(254).optional(),
+  listingId: z.string().trim().max(40).optional(),
+  subject: z.string().trim().min(3, 'Napište předmět (aspoň pár slov).').max(120, 'Předmět je příliš dlouhý (nejvýš 120 znaků).'),
+  message: z.string().trim().min(5, 'Napište text zprávy.').max(SUPPORT_MESSAGE_MAX, `Zpráva je příliš dlouhá (nejvýš ${SUPPORT_MESSAGE_MAX} znaků).`),
+  /** Poslat zprávu i e-mailem (na webu ji uživatel uvidí vždy) */
+  sendEmail: z.boolean().default(true),
+}).refine((d) => !!d.userId || !!d.email, { path: ['email'], message: 'Vyberte uživatele nebo zadejte jeho e-mail.' });
+export type TeamMessageInput = z.infer<typeof TeamMessageDto>;
+
+/** Dá se na adresu e-mail vůbec poslat? Smazané účty a účty ze starého webu bez e-mailu mají adresu *.invalid. */
+export const canEmail = (email: string) => /@[^@\s]+\.[^@\s]+$/.test(email) && !/\.invalid$/i.test(email);
 
 /** Odkaz u rychlé odpovědi: cesta na našem webu („/cenik“) nebo https:// adresa. */
 const faqLink = z.string().trim().max(500).optional().transform((v, ctx) => {
@@ -105,7 +123,7 @@ const paragraphs = (s: string) => esc(s).split(/\n{2,}/).map((p) => `<p>${p.repl
 const quote = (s: string) => `<div style="border-left:3px solid #e4e7eb;padding:4px 0 4px 12px;color:#344054">${paragraphs(s)}</div>`;
 const button = (href: string, label: string) => `<p style="margin:20px 0"><a href="${esc(href)}" style="display:inline-block;background:#0e9f6e;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:10px">${esc(label)}</a></p>`;
 const sign = '<p style="color:#667085;font-size:13px">Zákaznická podpora DEJINZERAT.cz</p>';
-const topicLabel = (t: string) => (SUPPORT_TOPICS as Record<string, string>)[t] ?? t;
+const topicLabel = supportTopicLabel;
 
 interface MailTicket { ref: string; accessKey: string; topic: string; name?: string | null; email: string }
 
@@ -139,6 +157,19 @@ export function staffMail(t: MailTicket & { pageUrl?: string | null }, text: str
       + '<p style="color:#667085;font-size:13px">Odpovídejte prosím v administraci – odpověď se uloží k dotazu a uživateli přijde na web i e-mailem.</p>',
   };
 }
+
+/** Nová zpráva od týmu uživateli (e-mail s textem a tlačítkem na web, kde může odpovědět). */
+export function teamMessageMail(t: MailTicket & { subject: string }, text: string, origin: string) {
+  return {
+    subject: `${t.subject} – zpráva od DEJINZERAT.cz`,
+    html: `<p>Dobrý den${t.name ? `, ${esc(t.name)}` : ''},</p>` + paragraphs(text)
+      + button(ticketUrl(origin, t), 'Přečíst a odpovědět')
+      + '<p style="color:#667085;font-size:13px">Zprávu vám poslal tým DEJINZERAT.cz. Odpovědět můžete na webu tlačítkem výše, nebo rovnou odpovědí na tento e-mail.</p>'
+      + '<p style="color:#667085;font-size:13px">Tým DEJINZERAT.cz</p>',
+  };
+}
+/** Upozornění ve zvonečku: nová zpráva od týmu. */
+export const teamMessageNotification = (ref: string, subject: string) => ({ type: 'support', title: 'Nová zpráva od DEJINZERAT.cz', body: subject, link: `/podpora/${ref}` });
 
 /** Upozornění v účtu přihlášeného uživatele (zvoneček), když podpora odpoví. */
 export const replyNotification = (ref: string) => ({ type: 'support', title: `Podpora odpověděla na váš dotaz ${ref}`, body: 'Klepněte a přečtěte si odpověď.', link: `/podpora/${ref}` });

@@ -15,6 +15,16 @@ export const SUPPORT_TOPICS = {
 export type SupportTopic = keyof typeof SUPPORT_TOPICS;
 export const SUPPORT_TOPIC_KEYS = Object.keys(SUPPORT_TOPICS) as SupportTopic[];
 
+/**
+ * Zprávu může začít i tým z administrace (docs/ZPRAVY-OD-ADMINISTRACE.md) – takové „vlákno“ má téma MESSAGE.
+ * Uživatel si ho ve formuláři vybrat nemůže (není v SUPPORT_TOPIC_KEYS).
+ */
+export const TEAM_MESSAGE_TOPIC = 'MESSAGE';
+/** Název tématu pro zobrazení (včetně zpráv od týmu). */
+export const supportTopicLabel = (t: string) => (t === TEAM_MESSAGE_TOPIC ? 'Zpráva od DEJINZERAT.cz' : (SUPPORT_TOPICS as Record<string, string>)[t] ?? t);
+/** Jak se uživateli podepisuje tým u zpráv, které začala administrace. */
+export const TEAM_SENDER = 'Tým DEJINZERAT.cz';
+
 /** Stav dotazu: čeká na nás / odpověděli jsme (čeká na uživatele) / uzavřeno. */
 export const SUPPORT_STATUS = { OPEN: 'Čeká na odpověď', ANSWERED: 'Odpověděli jsme', CLOSED: 'Uzavřeno' } as const;
 export type SupportStatus = keyof typeof SUPPORT_STATUS;

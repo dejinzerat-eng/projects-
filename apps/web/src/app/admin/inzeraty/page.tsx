@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { ROLE_LABEL, type Role } from '@dej/shared';
 import { LinkPending } from '@/components/admin/link-pending';
+import { TeamMessageButton } from '@/components/admin/team-message';
 import { ModerationList } from '@/components/admin/moderation';
 import { api } from '@/lib/api';
 import { ago, dateTime, plural } from '@/lib/format';
@@ -66,6 +67,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href={`/admin/uzivatele?q=${encodeURIComponent(owner.email)}`} className="btn btn-outline btn-sm"><ChevronLeft className="size-4" />Zpět na účet<LinkPending /></Link>
+            {perms.includes('support.handle') && <TeamMessageButton user={{ id: owner.id, name: owner.name, email: owner.email }} className="btn btn-primary btn-sm" />}
             <Link href={`/uzivatel/${owner.id}`} target="_blank" className="btn btn-ghost btn-sm">Veřejný profil</Link>
             <Link href="/admin/inzeraty" className="btn btn-ghost btn-sm"><X className="size-4" />Všechny inzeráty webu<LinkPending /></Link>
           </div>

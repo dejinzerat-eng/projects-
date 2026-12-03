@@ -12,6 +12,7 @@ import { ReportButton } from '@/components/report-button';
 import { SellerStatus } from '@/components/seller-status';
 import { ShareButton } from '@/components/share-button';
 import { can, parseVideoUrl } from '@dej/shared';
+import { TeamMessageButton } from '@/components/admin/team-message';
 import { PromoteSwitches } from '@/components/admin/promote-switches';
 import { TrackView } from '@/components/track-view';
 import { api, ApiError, getMe } from '@/lib/api';
@@ -74,6 +75,7 @@ export default async function Page({ params }: Props) {
     // Administrátor (oprávnění listings.promote) vidí přímo u inzerátu přepínače Topování a Zvýraznění
     can(me?.role, 'listings.promote') ? api<Promotion>(`/admin/listings/${id}/promote`).catch(() => null) : Promise.resolve(null),
   ]);
+  const canMessage = can(me?.role, 'support.handle') && !l.isOwner;
   const parent = l.category.parent ?? l.category;
   const params2 = l.filters.map((f) => ({ f, v: l.attributes[f.key] })).filter((x) => x.v !== undefined && x.v !== '');
   const fmt = (f: FilterDef, v: unknown) => f.type === 'boolean' ? 'Ano' : f.type === 'range' ? `${new Intl.NumberFormat('cs-CZ').format(Number(v))}${f.unit ? ` ${f.unit}` : ''}` : Array.isArray(v) ? v.join(', ') : String(v);
@@ -100,12 +102,14 @@ export default async function Page({ params }: Props) {
         </div>
       )}
 
-      {promo && (
+      {(promo || canMessage) && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3 pl-4" aria-label="Administrace inzerátu">
-          <span className="inline-flex items-center gap-1.5 text-sm"><ShieldCheck className="size-4 text-brand" /><b>Administrace</b> · stav: {STATUS_LABEL[promo.status]}</span>
+          <span className="inline-flex items-center gap-1.5 text-sm"><ShieldCheck className="size-4 text-brand" /><b>Administrace</b>{promo && <> · stav: {STATUS_LABEL[promo.status]}</>}</span>
           <div className="flex flex-wrap items-center gap-2">
-            <PromoteSwitches id={promo.id} topUntil={promo.topUntil} highlightedUntil={promo.highlightedUntil} />
-            <Link href={`/admin/inzeraty?status=ALL&q=${promo.id}`} className="btn btn-ghost btn-sm">V administraci</Link>
+            {promo && <PromoteSwitches id={promo.id} topUntil={promo.topUntil} highlightedUntil={promo.highlightedUntil} />}
+            {/* Zpráva prodejci od týmu (docs/ZPRAVY-OD-ADMINISTRACE.md) */}
+            {canMessage && <TeamMessageButton user={{ id: l.seller.id, name: l.seller.name }} listing={{ id: l.id, title: l.title }} label="Napsat prodejci" />}
+            {promo && <Link href={`/admin/inzeraty?status=ALL&q=${promo.id}`} className="btn btn-ghost btn-sm">V administraci</Link>}
           </div>
         </div>
       )}

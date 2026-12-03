@@ -94,6 +94,9 @@ jobs:
       - name: Zákaznická podpora (okno Podpora, dotazy, odpovědi, rychlé odpovědi)
         run: pnpm --filter @dej/api support:e2e
 
+      - name: Zprávy od administrace uživatelům (napsat zprávu, odpověď, e-mail, odznak)
+        run: pnpm --filter @dej/api admin-messages:e2e
+
       - name: Zabalení API pro Vercel
         working-directory: apps/api
         run: node scripts/bundle.mjs

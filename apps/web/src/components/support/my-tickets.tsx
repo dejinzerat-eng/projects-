@@ -2,17 +2,17 @@
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { SUPPORT_STATUS, SUPPORT_TOPICS, type SupportStatus, type SupportTopic } from '@dej/shared';
+import { SUPPORT_STATUS, supportTopicLabel, type SupportStatus } from '@dej/shared';
 import { call } from '@/lib/client';
 import { OpenSupportButton } from './open-support-button';
 import { storedTickets } from './support-store';
 
-type Row = { ref: string; topic: string; status: string; lastMessageAt: string; unread: boolean; preview: string; key?: string };
-type Full = { ref: string; topic: string; status: string; lastMessageAt: string; messages: { fromStaff: boolean; body: string }[] };
+type Row = { ref: string; topic: string; status: string; lastMessageAt: string; unread: boolean; preview: string; key?: string; fromTeam?: boolean; subject?: string | null };
+type Full = { ref: string; topic: string; status: string; lastMessageAt: string; fromTeam?: boolean; subject?: string | null; messages: { fromStaff: boolean; body: string }[] };
 
 export const STATUS_TONE: Record<string, string> = { OPEN: 'bg-top-soft text-ink', ANSWERED: 'bg-brand-soft text-brand-ink', CLOSED: 'bg-surface-2 text-muted' };
-export const statusLabel = (s: string) => (s === 'OPEN' ? 'Čeká na naši odpověď' : SUPPORT_STATUS[s as SupportStatus] ?? s);
-export const topicLabel = (t: string) => SUPPORT_TOPICS[t as SupportTopic] ?? t;
+export const statusLabel = (s: string, fromTeam = false) => (s === 'OPEN' ? 'Čeká na naši odpověď' : fromTeam && s === 'ANSWERED' ? 'Zpráva od nás' : SUPPORT_STATUS[s as SupportStatus] ?? s);
+export const topicLabel = supportTopicLabel;
 export const when = (d: string) => new Date(d).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 /** Seznam mých dotazů: z účtu (přihlášený) + napsané v tomto prohlížeči bez přihlášení. */
@@ -27,7 +27,7 @@ export function MyTickets({ loggedIn }: { loggedIn: boolean }) {
         try {
           const f = await call<Full>(`/support/tickets/${t.ref}?k=${encodeURIComponent(t.key)}`);
           const last = f.messages[f.messages.length - 1];
-          return { ref: f.ref, topic: f.topic, status: f.status, lastMessageAt: f.lastMessageAt, unread: false, preview: last?.body.slice(0, 140) ?? '', key: t.key } satisfies Row;
+          return { ref: f.ref, topic: f.topic, status: f.status, lastMessageAt: f.lastMessageAt, unread: false, preview: last?.body.slice(0, 140) ?? '', key: t.key, fromTeam: f.fromTeam, subject: f.subject } satisfies Row;
         } catch { return null; }
       }));
       setRows([...mine, ...local.filter((r): r is NonNullable<typeof r> => !!r)].sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt)));
@@ -55,10 +55,10 @@ export function MyTickets({ loggedIn }: { loggedIn: boolean }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-sm font-bold">{r.ref}</span>
-                    <span className={`badge ${STATUS_TONE[r.status] ?? ''}`}>{statusLabel(r.status)}</span>
-                    {r.unread && <span className="badge bg-brand text-white">Nová odpověď</span>}
+                    <span className={`badge ${STATUS_TONE[r.status] ?? ''}`}>{statusLabel(r.status, r.fromTeam)}</span>
+                    {r.unread && <span className="badge bg-brand text-white">{r.fromTeam ? 'Nepřečteno' : 'Nová odpověď'}</span>}
                   </div>
-                  <p className="mt-1 font-semibold">{topicLabel(r.topic)}</p>
+                  <p className="mt-1 font-semibold">{r.subject || topicLabel(r.topic)}</p>
                   <p className="truncate text-[15px] text-muted">{r.preview}</p>
                   <p className="mt-0.5 text-sm text-muted">{when(r.lastMessageAt)}</p>
                 </div>
