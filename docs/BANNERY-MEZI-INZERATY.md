@@ -55,6 +55,10 @@ Oprávnění: `banners.manage` (stejné jako správa bannerů). Změna se zapisu
   není. Varianty jednoho banneru se ukazují postupně – když se banner do místa vrátí, pokračuje dalším obrázkem.
   Stejná reklama tak nikdy není ve dvou místech naráz a během prohlížení se ukážou všechny. Při stejném nebo menším
   počtu bannerů než míst se jako dřív střídají jen varianty.
+  „Volný“ = není zrovna **na obrazovce** (ne „na stránce“): místo mimo obrazovku svou firmu nedrží, takže viditelné
+  místo projde všechny firmy dokola (Kos 3. 12. 2026: „bannery nemají rotace všech reklam“ – dřív na mobilu viditelné
+  místo střídalo jen 2 firmy ze 4). Když se karta objeví na obrazovce a stejnou firmu už ukazuje jiné viditelné místo,
+  hned přejde na jinou.
   Logika výběru: `nextFreeBanner()` v `packages/shared/src/feed-banners.ts`.
 - U banneru s více variantami se nejdřív ukáže **náhodná varianta** a pak se varianty v kartě **plynule prolínají**
   podle volby „Střídání variant“ (výchozí 6 s). Nestřídá se, když karta není na obrazovce, když je karta prohlížeče
