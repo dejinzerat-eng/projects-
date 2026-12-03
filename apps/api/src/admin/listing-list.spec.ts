@@ -13,14 +13,19 @@ describe('seznam inzerátů v administraci', () => {
     assert.equal(a.skip, 0);
     assert.equal(a.take, LISTINGS_PAGE_SIZE);
   });
-  it('dlaždice Nové inzeráty: všechny stavy za 7 dní, od nejnovějších', () => {
+  it('Vše bez smazaných (ty mají záložku Smazané); u jednoho uživatele Vše smazané ukazuje', () => {
+    assert.deepEqual(list({ status: 'ALL' }).where, { status: { not: 'DELETED' } });
+    assert.deepEqual(list({ status: 'DELETED' }).where, { status: 'DELETED' });
+    assert.deepEqual(list({ status: 'ALL', uzivatel: 'u1' }).where, { userId: 'u1' });
+  });
+  it('dlaždice Nové inzeráty: všechny stavy kromě smazaných za 7 dní, od nejnovějších', () => {
     const a = list({ status: 'ALL', dni: '7' });
-    assert.deepEqual(a.where, { createdAt: { gte: new Date('2026-11-22T15:00:00Z') } });
+    assert.deepEqual(a.where, { AND: [{ status: { not: 'DELETED' } }, { createdAt: { gte: new Date('2026-11-22T15:00:00Z') } }] });
     assert.deepEqual(a.orderBy, [{ createdAt: 'desc' }, { id: 'desc' }]);
   });
   it('období 24 h a 30 dní se kombinuje se stavem', () => {
     assert.deepEqual(list({ status: 'ACTIVE', dni: '1' }).where, { AND: [{ status: 'ACTIVE' }, { createdAt: { gte: new Date('2026-11-28T15:00:00Z') } }] });
-    assert.deepEqual((list({ status: 'ALL', dni: '30' }).where as { createdAt: unknown }).createdAt, { gte: new Date('2026-10-30T15:00:00Z') });
+    assert.deepEqual((list({ status: 'ALL', dni: '30' }).where as { AND: { createdAt?: unknown }[] }).AND[1].createdAt, { gte: new Date('2026-10-30T15:00:00Z') });
   });
   it('neplatné hodnoty z adresy spadnou na výchozí', () => {
     const a = list({ status: 'xyz', dni: '3', strana: '-1' });
@@ -30,13 +35,13 @@ describe('seznam inzerátů v administraci', () => {
   it('hledání se kombinuje s obdobím; stránkování po 100', () => {
     const a = list({ status: 'ALL', dni: '7', q: ' kolo ', strana: '2' });
     const w = a.where as { AND: Record<string, unknown>[] };
-    assert.equal(w.AND.length, 2);
-    assert.ok('OR' in w.AND[1]);
+    assert.equal(w.AND.length, 3);
+    assert.ok('OR' in w.AND[2]);
     assert.equal(a.skip, LISTINGS_PAGE_SIZE);
   });
   it('filtr propagace: topované, zvýrazněné nebo obojí – jen právě běžící', () => {
-    assert.deepEqual(list({ status: 'ALL', propagace: 'top' }).where, { topUntil: { gt: now } });
-    assert.deepEqual(list({ status: 'ALL', propagace: 'zvyrazneni' }).where, { highlightedUntil: { gt: now } });
+    assert.deepEqual(list({ status: 'ALL', propagace: 'top' }).where, { AND: [{ status: { not: 'DELETED' } }, { topUntil: { gt: now } }] });
+    assert.deepEqual(list({ status: 'ALL', propagace: 'zvyrazneni' }).where, { AND: [{ status: { not: 'DELETED' } }, { highlightedUntil: { gt: now } }] });
     assert.deepEqual(list({ status: 'ACTIVE', propagace: 'ano' }).where, { AND: [{ status: 'ACTIVE' }, { OR: [{ topUntil: { gt: now } }, { highlightedUntil: { gt: now } }] }] });
     assert.deepEqual(list({ status: 'ALL', propagace: 'top' }).orderBy[0], { topUntil: { sort: 'desc', nulls: 'last' } });
     assert.deepEqual(list({ status: 'ALL', propagace: 'zvyrazneni' }).orderBy[0], { highlightedUntil: { sort: 'desc', nulls: 'last' } });

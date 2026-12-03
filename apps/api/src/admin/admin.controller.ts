@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Patch, Post, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Logger, NotFoundException, Param, Patch, Post, Query } from '@nestjs/common';
 import { ListingStatus } from '@prisma/client';
 import { z } from 'zod';
 import { AuthUser, CurrentUser } from '../common/auth.guard';
@@ -9,18 +9,21 @@ import { ZodPipe } from '../common/zod';
 import { assessListingDetailed } from '../listings/moderation';
 import { priceInCzk } from '../listings/price';
 import { LISTING_INCLUDE, SearchService } from '../search/search.service';
-import { ModerateDto, moderationReason, PromoteDto, StaffEditDto } from './admin-dto';
+import { ModerateDto, moderationReason, PromoteDto, PurgeDto, StaffEditDto } from './admin-dto';
 import { audit, diff } from './audit';
 import { adminListingList, LISTING_STATUSES, LISTINGS_PAGE_SIZE, ListingsQuery } from './listing-list';
 import { adminMessageList, CONVERSATIONS_PAGE_SIZE, MessagesQuery } from './message-list';
 import { AuditQuery, auditWhere, encodeCursor } from './audit-query';
 import { ListingPolicyService } from './listing-policy.service';
+import { StorageService } from '../media/storage.service';
+import { canPurge } from './purge';
 
 const STATUSES = LISTING_STATUSES;
 /** Administrace: přehled, moderace inzerátů, auditní log. Oprávnění podle mapy rolí (@Can). */
 @Controller('admin')
 export class AdminController {
-  constructor(private prisma: PrismaService, private search: SearchService, private policy: ListingPolicyService) {}
+  private log = new Logger('Admin');
+  constructor(private prisma: PrismaService, private search: SearchService, private policy: ListingPolicyService, private storage: StorageService) {}
 
   @Can('stats.read')
   @Get('stats')
@@ -32,7 +35,8 @@ export class AdminController {
       u.count(), u.count({ where: { createdAt: { gte: week } } }), u.count({ where: { createdAt: { gte: month } } }),
       u.count({ where: { lastActiveAt: { gte: day } } }), u.count({ where: { lastActiveAt: { gte: week } } }), u.count({ where: { lastActiveAt: { gte: month } } }),
       l.count({ where: { status: { not: 'DELETED' } } }), l.groupBy({ by: ['status'], _count: true }),
-      l.count({ where: { createdAt: { gte: day } } }), l.count({ where: { createdAt: { gte: week } } }), l.count({ where: { createdAt: { gte: month } } }),
+      // Nové inzeráty bez smazaných – stejně jako seznam „Vše“, kam dlaždice vede
+      l.count({ where: { createdAt: { gte: day }, status: { not: 'DELETED' } } }), l.count({ where: { createdAt: { gte: week }, status: { not: 'DELETED' } } }), l.count({ where: { createdAt: { gte: month }, status: { not: 'DELETED' } } }),
       this.prisma.report.count({ where: { status: 'OPEN' } }),
       this.prisma.report.groupBy({ by: ['targetType', 'targetId'], where: { status: 'OPEN' } }).then((g) => g.length),
       this.prisma.message.count({ where: { createdAt: { gte: week } } }),
@@ -173,6 +177,38 @@ export class AdminController {
     await audit(this.prisma, u, `listing.${dto.action}`, 'listing', id, { reason: dto.reason ?? null, from: l.status, to: status, owner: l.userId, changes: diff(l as unknown as Record<string, unknown>, data) });
     await this.search.index(id);
     return { ok: true };
+  }
+
+  /**
+   * Trvalé smazání inzerátu (tlačítko „Smazat natrvalo“) – jen u smazaného nebo zamítnutého inzerátu a jen když proti
+   * rozhodnutí neběží námitka. Smaže inzerát, jeho fotky (i soubory v úložišti), oblíbení; konverzace a zprávy lidí
+   * zůstanou (jen bez odkazu na inzerát). Do auditu se uloží, co se smazalo. Nejde vrátit.
+   */
+  @Can('listings.moderate')
+  @Delete('listings/:id')
+  async purge(@Param('id') id: string, @CurrentUser() u: AuthUser, @Body(new ZodPipe(PurgeDto)) dto: z.infer<typeof PurgeDto>) {
+    const l = await this.prisma.listing.findUnique({ where: { id }, include: { images: true, _count: { select: { conversations: true, favorites: true } } } });
+    if (!l) throw new NotFoundException('Inzerát už neexistuje – nejspíš byl smazán natrvalo.');
+    const openAppeals = await this.prisma.moderationAppeal.count({ where: { listingId: id, status: 'OPEN' } });
+    const refusal = canPurge(l.status, openAppeals);
+    if (refusal) throw new BadRequestException(refusal);
+    await this.prisma.$transaction([
+      this.prisma.conversation.updateMany({ where: { listingId: id }, data: { listingId: null } }),
+      this.prisma.listing.delete({ where: { id } }),
+    ]);
+    // Soubory mažeme až po databázi a jen ty, na které už žádná jiná fotka neodkazuje.
+    const urls = [...new Set(l.images.flatMap((i) => [i.url, i.thumbUrl]))];
+    const stillUsed = urls.length
+      ? await this.prisma.listingImage.findMany({ where: { OR: [{ url: { in: urls } }, { thumbUrl: { in: urls } }] }, select: { url: true, thumbUrl: true } })
+      : [];
+    const used = new Set(stillUsed.flatMap((i) => [i.url, i.thumbUrl]));
+    const files = await this.storage.deleteMany(urls.filter((x) => !used.has(x))).catch((e) => { this.log.warn(`Soubory inzerátu ${id}: ${(e as Error).message}`); return 0; });
+    await audit(this.prisma, u, 'listing.purge', 'listing', id, {
+      reason: dto?.reason ?? null, owner: l.userId, status: l.status, title: l.title, spamScore: l.spamScore, createdAt: l.createdAt,
+      images: l.images.length, files, conversations: l._count.conversations, favorites: l._count.favorites,
+    });
+    await this.search.index(id);
+    return { ok: true, images: l.images.length, files, conversations: l._count.conversations };
   }
 
   /** Úprava cizího inzerátu členem týmu – důvod je nepovinný; zapisuje se do auditu a autor dostane upozornění. */
