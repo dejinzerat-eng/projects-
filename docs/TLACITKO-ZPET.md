@@ -27,7 +27,7 @@ ve starších (starší Safari / Firefox) si `BackTracker` v `app/layout.tsx` za
 
 | Stránka | Když stránku otevřu přímo, Zpět vede na |
 |---|---|
-| Detail inzerátu `/inzerat/…` | podkategorii inzerátu |
+| Detail inzerátu `/kategorie/podkategorie/nazev-CISLO` (dřív `/inzerat/…`) | podkategorii inzerátu |
 | Profil prodejce `/uzivatel/…` | úvodní stránku |
 | Přidat inzerát `/pridat` a Upravit inzerát (nahoře, v 2.–5. kroku o krok zpět) | úvod / Moje inzeráty |
 | Přihlášení, Registrace | úvodní stránku |

@@ -5,7 +5,7 @@
  * - Heureka / Zboží.cz (`<SHOP><SHOPITEM>`, bazarové zboží jako ITEM_TYPE bazaar).
  * Do feedu jdou jen veřejné údaje z inzerátu. Kontakty (e-mail, telefon) ani jméno soukromé osoby se neexportují.
  */
-import { REGIONS, type FilterDef } from '@dej/shared';
+import { listingPath, REGIONS, type FilterDef } from '@dej/shared';
 
 export type ExportFormat = 'dejinzerat' | 'google' | 'heureka';
 export const EXPORT_FORMATS: ExportFormat[] = ['dejinzerat', 'google', 'heureka'];
@@ -18,7 +18,8 @@ const OFFER_CS: Record<string, string> = { SELL: 'prodej', BUY: 'koupím', EXCHA
 
 /** Inzerát, jak ho načte služba exportu (jen pole, která feed potřebuje). */
 export interface ExportListing {
-  id: string; slug: string; title: string; description: string; price: number | null; priceNegotiable: boolean; currency: string;
+  /** number = číslo inzerátu do adresy (docs/ADRESY-INZERATU.md); bez něj stará podoba /inzerat/<id>/… */
+  id: string; number?: number | null; slug: string; title: string; description: string; price: number | null; priceNegotiable: boolean; currency: string;
   condition: string | null; offerType: string; city: string; region: string; zip: string | null; attributes: unknown;
   publishedAt: Date | null; updatedAt: Date;
   images: { url: string }[];
@@ -78,7 +79,7 @@ export function toExportItem(l: ExportListing, defs: FilterDef[], origin: string
     // „k jednání“ je pořád cena; bez ceny (dohodou) = null
     price: l.price !== null && l.price > 0 ? l.price : null,
     currency: l.currency || 'CZK',
-    url: `${origin.replace(/\/$/, '')}/inzerat/${l.id}/${l.slug}`,
+    url: `${origin.replace(/\/$/, '')}${listingPath(l)}`,
     images: l.images.slice(0, EXPORT_MAX_IMAGES).map((i) => absolute(i.url, origin)),
     category: path.join(' › '), categoryPath: path,
     condition: l.condition, offerType: l.offerType, city: l.city, zip: l.zip, region: REGIONS.find((r) => r.code === l.region)?.name ?? l.region,

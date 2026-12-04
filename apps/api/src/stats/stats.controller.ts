@@ -20,7 +20,8 @@ export class StatsController {
     const rows = await this.prisma.listing.findMany({
       where: { userId: u.id, status: { not: 'DELETED' } },
       select: {
-        id: true, slug: true, title: true, status: true, price: true, priceNegotiable: true, currency: true, views: true,
+        id: true, number: true, slug: true, title: true, status: true, price: true, priceNegotiable: true, currency: true, views: true,
+        category: { select: { slug: true, parent: { select: { slug: true } } } },
         images: { orderBy: { position: 'asc' }, take: 1, select: { thumbUrl: true } },
         _count: { select: { favorites: true, conversations: true } },
       },
@@ -37,7 +38,7 @@ export class StatsController {
     return buildSellerStats({
       days, today, statRows, favorites, conversations, trackingSince: first?.day ?? null,
       listings: rows.map((l) => ({
-        id: l.id, slug: l.slug, title: l.title, status: l.status, image: l.images[0]?.thumbUrl ?? null,
+        id: l.id, number: l.number, categorySlug: l.category.slug, parentCategorySlug: l.category.parent?.slug ?? l.category.slug, slug: l.slug, title: l.title, status: l.status, image: l.images[0]?.thumbUrl ?? null,
         price: l.price, priceNegotiable: l.priceNegotiable, currency: l.currency,
         views: l.views, favorites: l._count.favorites, conversations: l._count.conversations,
       })),

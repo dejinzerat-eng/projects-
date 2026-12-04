@@ -1,3 +1,4 @@
+import { listingPath, type ListingPathInput } from '@dej/shared';
 import { api } from '@/lib/api';
 import { meta, staticUrls, urlset } from '@/lib/sitemap';
 
@@ -13,8 +14,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ file: s
   if (!m) return new Response('Not found', { status: 404 });
   const chunk = Number(m[2]);
   if (m[1] === 'inzeraty') {
-    const rows = await api<{ id: string; slug: string; updatedAt: string }[]>(`/seo/sitemap/listings?chunk=${chunk}`, { revalidate: 3600, auth: false }).catch(() => []);
-    return urlset(rows.map((l) => ({ loc: `/inzerat/${l.id}/${l.slug}`, lastmod: l.updatedAt, priority: 0.6 })));
+    const rows = await api<(ListingPathInput & { updatedAt: string })[]>(`/seo/sitemap/listings?chunk=${chunk}`, { revalidate: 3600, auth: false }).catch(() => []);
+    // Nová podoba adresy /kategorie/podkategorie/nazev-CISLO (docs/ADRESY-INZERATU.md)
+    return urlset(rows.map((l) => ({ loc: listingPath(l), lastmod: l.updatedAt, priority: 0.6 })));
   }
   const rows = await api<{ id: string; updatedAt: string }[]>(`/seo/sitemap/profiles?chunk=${chunk}`, { revalidate: 3600, auth: false }).catch(() => []);
   return urlset(rows.map((u) => ({ loc: `/uzivatel/${u.id}`, lastmod: u.updatedAt, priority: 0.4 })));

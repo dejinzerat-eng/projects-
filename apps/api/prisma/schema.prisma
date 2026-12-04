@@ -179,6 +179,8 @@ model Category {
 
 model Listing {
   id               String        @id @default(cuid())
+  /// Krátké veřejné číslo inzerátu – konec adresy /kategorie/podkategorie/nazev-CISLO (docs/ADRESY-INZERATU.md)
+  number           Int           @unique @default(autoincrement())
   slug             String
   title            String
   description      String

@@ -23,7 +23,8 @@ const ATTR_KEYS = [...new Set(CATEGORIES.flatMap((c) => [...c.filters, ...c.chil
 const PAGE = 24;
 
 export interface ListingCard {
-  id: string; slug: string; title: string; price: number | null; priceNegotiable: boolean; currency: string;
+  /** number = číslo inzerátu do adresy (docs/ADRESY-INZERATU.md) */
+  id: string; number: number; slug: string; title: string; price: number | null; priceNegotiable: boolean; currency: string;
   city: string; region: string; condition: string | null; offerType: string; image: string | null; createdAt: number;
   /** isBusiness = firma s ověřeným IČO (štítek „Firma“); samotné označení „podnikatel“ nestačí */
   categorySlug: string; parentCategorySlug: string; categoryName: string; verified: boolean; isBusiness: boolean; isTop: boolean; highlighted: boolean;
@@ -103,7 +104,7 @@ export class SearchService implements OnModuleInit {
   toCard(l: ListingWith, now = Date.now()): ListingCard {
     const parent = l.category.parent ?? l.category;
     return {
-      id: l.id, slug: l.slug, title: l.title, price: l.price, priceNegotiable: l.priceNegotiable, currency: l.currency,
+      id: l.id, number: l.number, slug: l.slug, title: l.title, price: l.price, priceNegotiable: l.priceNegotiable, currency: l.currency,
       city: l.city, region: l.region, condition: l.condition, offerType: l.offerType, image: l.images[0]?.thumbUrl ?? null,
       createdAt: (l.publishedAt ?? l.createdAt).getTime(), categorySlug: l.category.slug, parentCategorySlug: parent.slug, categoryName: l.category.name,
       verified: !!l.user.phoneVerifiedAt, isBusiness: !!l.user.isBusiness && !!l.user.companyVerifiedAt,

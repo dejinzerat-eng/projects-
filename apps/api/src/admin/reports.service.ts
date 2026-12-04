@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { ReportStatus, ReportTarget } from '@prisma/client';
 import { z } from 'zod';
+import { LISTING_PATH_SELECT } from '../common/listing-path';
 import { AuthUser } from '../common/auth.guard';
 import { PrismaService } from '../common/prisma.service';
 import { TrustService } from './trust.service';
@@ -80,10 +81,10 @@ export class ReportsService {
     const ids = (t: string) => [...new Set(rows.filter((r) => r.targetType === t).map((r) => r.targetId))];
     const resolverIds = [...new Set(rows.map((r) => r.resolvedById).filter((x): x is string => !!x))];
     const [ls, us, ms, cs, resolvers] = await Promise.all([
-      this.prisma.listing.findMany({ where: { id: { in: ids('LISTING') } }, select: { id: true, title: true, slug: true, status: true, userId: true, user: { select: { id: true, name: true, status: true, role: true } } } }),
+      this.prisma.listing.findMany({ where: { id: { in: ids('LISTING') } }, select: { ...LISTING_PATH_SELECT, title: true, status: true, userId: true, user: { select: { id: true, name: true, status: true, role: true } } } }),
       this.prisma.user.findMany({ where: { id: { in: ids('USER') } }, select: { id: true, name: true, email: true, status: true, role: true } }),
-      this.prisma.message.findMany({ where: { id: { in: ids('MESSAGE') } }, select: { id: true, body: true, imageUrl: true, createdAt: true, conversationId: true, sender: { select: { id: true, name: true, email: true, status: true, role: true } }, conversation: { select: { listing: { select: { id: true, title: true, slug: true } } } } } }),
-      this.prisma.conversation.findMany({ where: { id: { in: ids('CONVERSATION') } }, select: { id: true, buyer: { select: { id: true, name: true, email: true, status: true, role: true } }, seller: { select: { id: true, name: true, email: true, status: true, role: true } }, listing: { select: { id: true, title: true, slug: true } } } }),
+      this.prisma.message.findMany({ where: { id: { in: ids('MESSAGE') } }, select: { id: true, body: true, imageUrl: true, createdAt: true, conversationId: true, sender: { select: { id: true, name: true, email: true, status: true, role: true } }, conversation: { select: { listing: { select: { ...LISTING_PATH_SELECT, title: true } } } } } }),
+      this.prisma.conversation.findMany({ where: { id: { in: ids('CONVERSATION') } }, select: { id: true, buyer: { select: { id: true, name: true, email: true, status: true, role: true } }, seller: { select: { id: true, name: true, email: true, status: true, role: true } }, listing: { select: { ...LISTING_PATH_SELECT, title: true } } } }),
       this.prisma.user.findMany({ where: { id: { in: resolverIds } }, select: { id: true, name: true } }),
     ]);
     const target = (type: string, id: string) => ({

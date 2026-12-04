@@ -46,7 +46,8 @@ export async function recordListingStat(prisma: PrismaService, listingId: string
 }
 
 export interface StatListing {
-  id: string; slug: string; title: string; status: string; image: string | null;
+  /** number + kategorie = adresa inzerátu (docs/ADRESY-INZERATU.md) */
+  id: string; number?: number; categorySlug?: string; parentCategorySlug?: string; slug: string; title: string; status: string; image: string | null;
   price: number | null; priceNegotiable: boolean; currency: string;
   /** Celkové hodnoty za celou dobu inzerátu */
   views: number; favorites: number; conversations: number;
