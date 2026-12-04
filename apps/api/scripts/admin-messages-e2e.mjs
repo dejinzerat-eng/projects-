@@ -10,6 +10,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { PrismaClient } = require('@prisma/client');
+const { listingPath } = require('@dej/shared');
 const bcrypt = require('bcryptjs');
 const prisma = new PrismaClient();
 
@@ -77,7 +78,7 @@ async function cleanup() {
   await prisma.user.deleteMany({ where: { id: { in: ids } } });
 }
 
-let jana, petr, agent, legacy, listing, ticket, cookieJana, cookiePetr, cookieAgent, cookieMod;
+let jana, petr, agent, legacy, listing, listingUrl, ticket, cookieJana, cookiePetr, cookieAgent, cookieMod;
 try {
   await cleanup();
   const hash = await bcrypt.hash(PASSWORD, 10);
@@ -89,7 +90,9 @@ try {
   await prisma.user.create({ data: { email: MOD, name: 'Moderátor E2E', role: 'MODERATOR', ...base_ } });
   legacy = await prisma.user.create({ data: { email: NOMAIL, name: 'Starý prodejce E2E', ...base_ } });
   const cat = await prisma.category.findFirst({ where: { parentId: { not: null } } });
-  listing = await prisma.listing.create({ data: { userId: jana.id, categoryId: cat.id, title: 'Kolo E2E', slug: 'kolo-e2e', description: 'Testovací inzerát.', price: 1000, city: 'Brno', region: 'Jihomoravský', status: 'ACTIVE', expiresAt: new Date(Date.now() + 20 * 864e5) } });
+  listing = await prisma.listing.create({ data: { userId: jana.id, categoryId: cat.id, title: 'Kolo E2E', slug: 'kolo-e2e', description: 'Testovací inzerát.', price: 1000, city: 'Brno', region: 'Jihomoravský', status: 'ACTIVE', expiresAt: new Date(Date.now() + 20 * 864e5) }, include: { category: { include: { parent: true } } } });
+  // Odkaz na inzerát v nové podobě /kategorie/podkategorie/nazev-CISLO (docs/ADRESY-INZERATU.md)
+  listingUrl = listingPath(listing);
   const deadline = Date.now() + 30_000;
   for (;;) {
     if (api.exitCode !== null) throw new Error(`API skončilo s kódem ${api.exitCode}`);
@@ -131,7 +134,8 @@ try {
     assert.equal(ticket.subject, 'Doplňte prosím fotky');
     assert.equal(ticket.status, 'ANSWERED');
     assert.equal(ticket.userUnread, true);
-    assert.equal(ticket.pageUrl, `/inzerat/${listing.id}/kolo-e2e`);
+    assert.equal(ticket.pageUrl, listingUrl);
+    assert.match(listingUrl, new RegExp(`^/[a-z0-9-]+/[a-z0-9-]+/kolo-e2e-${listing.number}$`));
     assert.equal(ticket.messages.length, 1);
     assert.equal(ticket.messages[0].fromStaff, true);
     assert.equal(ticket.messages[0].staffId, agent.id);
@@ -157,7 +161,7 @@ try {
     const one = await call(`/support/tickets/${ticket.ref}`, 'GET', undefined, { cookie: cookieJana });
     assert.equal(one.status, 200);
     assert.equal(one.body.fromTeam, true);
-    assert.equal(one.body.about, `/inzerat/${listing.id}/kolo-e2e`);
+    assert.equal(one.body.about, listingUrl);
     assert.equal(JSON.stringify(one.body).includes('Agentka'), false, 'jméno agenta uživatel nevidí');
     assert.equal('accessKey' in one.body, false);
     u = await call('/me/unread', 'GET', undefined, { cookie: cookieJana });
