@@ -103,6 +103,9 @@ jobs:
       - name: Kontrola rizika při vložení inzerátu (0 hned, 1–50 ke schválení, nad 50 odmítnout)
         run: pnpm --filter @dej/api risk:e2e
 
+      - name: Statistiky pro prodejce (co se počítá, co ne, přehled za 7/30/90 dní)
+        run: pnpm --filter @dej/api seller-stats:e2e
+
       - name: Zabalení API pro Vercel
         working-directory: apps/api
         run: node scripts/bundle.mjs

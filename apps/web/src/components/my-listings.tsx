@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { Eye, Heart, MessageCircle, MoreHorizontal, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { ChartColumn, Eye, Heart, MessageCircle, MoreHorizontal, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { call } from '@/lib/client';
@@ -24,7 +24,10 @@ export function MyListings({ items }: { items: Mine[] }) {
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="h-display text-3xl font-bold">Moje inzeráty</h1>
-        <Link href="/pridat" className="btn btn-primary btn-sm"><Plus className="size-4" />Přidat inzerát</Link>
+        <div className="flex gap-2">
+          <Link href="/muj-ucet/statistiky" className="btn btn-outline btn-sm"><ChartColumn className="size-4" />Statistiky</Link>
+          <Link href="/pridat" className="btn btn-primary btn-sm"><Plus className="size-4" />Přidat inzerát</Link>
+        </div>
       </div>
       <div className="mb-5 flex gap-1.5 overflow-x-auto scrollbar-none">
         {TABS.map(([v, l]) => { const n = items.filter((i) => !v || i.status === v).length; return (n > 0 || !v) && <button key={v} onClick={() => setTab(v)} className={`chip shrink-0 ${tab === v ? 'chip-active' : ''}`}>{l} <span className="opacity-60">{n}</span></button>; })}
