@@ -27,6 +27,8 @@ jen tlačítko jde zmáčknout i s prázdným polem.
 
 Když důvod vyplníte, uživatel uvidí váš text (jako dřív).
 
+U zamítnutí, smazání a stažení inzerátu lze od 4. 12. 2026 vybrat **hotový důvod ze seznamu** – viz [DUVODY-ZAMITNUTI.md](DUVODY-ZAMITNUTI.md).
+
 ## Co zůstalo povinné a proč
 
 **Nezákonný obsah a námitky** (Administrace → Nezákonný obsah) dál vyžadují odůvodnění.
