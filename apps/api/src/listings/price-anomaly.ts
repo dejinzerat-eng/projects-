@@ -7,7 +7,7 @@ export const LOW_PRICE_REASON = 'Podezřele nízká cena';
 export const PRICE_ANOMALY_RATIO = 0.3;
 /** Nejmenší počet aktivních inzerátů s cenou, ze kterého medián bereme vážně. */
 export const PRICE_ANOMALY_MIN_SAMPLE = 8;
-/** Riziko přičtené k skóre (samo o sobě inzerát ke schválení nepošle, s dalším signálem ano). */
+/** Riziko přičtené k skóre (inzerát s rizikem 1–50 jde ke schválení, viz docs/KONTROLA-RIZIKA.md). */
 export const PRICE_ANOMALY_SCORE = 30;
 /** Typy nabídky, u kterých cena znamená cenu zboží (dar je zdarma, poptávka a výměna se nesrovnávají). */
 export const PRICED_OFFER_TYPES = ['SELL', 'RENT'];

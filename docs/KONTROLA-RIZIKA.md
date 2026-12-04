@@ -37,9 +37,13 @@ Když je v Administraci zapnutá **předběžná moderace všech inzerátů**, j
 | padělky značek, léky na předpis, kradené zboží, rizikové půjčky | 60 |
 | znaky podvodu (Western Union, kurýr po zaplacení, „pište jen na WhatsApp“…) | 50 |
 | text nebo fotka z inzerátu jiného uživatele | +50 za každé |
-| podezřele nízká cena | +30 |
+| podezřele nízká cena (pod 30 % obvyklé ceny ve **stejné podkategorii**, jen když je v ní aspoň 8 aktivních inzerátů) | +30 |
 | víc než 2 odkazy | +20 |
 | nadpis velkými písmeny, opakované znaky | +10 |
+
+Cena se dřív při malém počtu inzerátů v podkategorii srovnávala s celou hlavní kategorií. Tam se ale míchají
+nesrovnatelné věci (auta s příslušenstvím, bazény se zahradní technikou), takže např. vysokotlaká myčka za 5 000 Kč
+dostala +30 jako „podezřele levná“. Od 4. 12. 2026 se srovnává jen s podkategorií.
 
 Pravidla jsou v `apps/api/src/listings/moderation.ts`, hranice v `apps/api/src/listings/lifecycle.ts`
 (`BLOCK_ABOVE_SCORE = 50`, `nextStatus`, `isBlockedRisk`).
