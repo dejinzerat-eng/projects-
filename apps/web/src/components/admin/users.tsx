@@ -7,6 +7,7 @@ import { call } from '@/lib/client';
 import { ago, dateTime, listingUrl, STATUS_LABEL } from '@/lib/format';
 import { useAct, useReasonDialog } from './dialog';
 import { LinkPending } from './link-pending';
+import { TeamMessageButton } from './team-message';
 
 interface U {
   id: string; email: string; name: string; role: Role; status: 'ACTIVE' | 'BLOCKED' | 'RESTRICTED'; createdAt: string; lastActiveAt: string | null;
@@ -76,6 +77,8 @@ export function UsersTable({ rows, perms, meId }: { rows: U[]; perms: Permission
                 {!u.emailVerifiedAt && can('users.resendVerification') && <button onClick={() => act(() => call(`/admin/users/${u.id}/resend-verification`, 'POST'), 'Ověřovací e-mail odeslán')} className="btn btn-ghost btn-sm">Poslat ověření</button>}
                 {/* Všechen obsah uživatele: jeho inzeráty ve všech stavech (i koncepty, zamítnuté a smazané) s fotkami a akcemi */}
                 {can('listings.read') && <Link href={`/admin/inzeraty?uzivatel=${encodeURIComponent(u.id)}`} className="btn btn-primary btn-sm"><Images className="size-4" />Inzeráty ({u._count.listings})<LinkPending /></Link>}
+                {/* Zpráva od týmu přímo tomuto uživateli – přijde do jeho Zpráv na webu a e-mailem (docs/ZPRAVY-OD-ADMINISTRACE.md) */}
+                {can('support.handle') && u.id !== meId && <TeamMessageButton user={u} />}
                 <button onClick={() => toggle(u)} aria-expanded={!!d} className="btn btn-ghost btn-sm">{d ? 'Skrýt' : 'Detail'}</button>
               </div>
             </div>

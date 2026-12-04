@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { isSupportAction, matchFaq, supportWords, SUPPORT_ACTION_KEYS } from '@dej/shared';
+import { isSupportAction, matchFaq, supportTopicLabel, supportWords, SUPPORT_ACTION_KEYS, TEAM_MESSAGE_TOPIC } from '@dej/shared';
 import { isTrustedWrite } from '../auth/csrf';
 import {
-  canAccessTicket, FaqDto, isTicketRef, makeAccessKey, makeTicketRef, NewTicketDto, receivedMail, replyMail, safePagePath, staffMail, StaffReplyDto, supportEmail, ticketUrl,
+  canAccessTicket, canEmail, FaqDto, isTicketRef, makeAccessKey, makeTicketRef, NewTicketDto, receivedMail, replyMail, safePagePath, staffMail, StaffReplyDto, supportEmail, TeamMessageDto, teamMessageMail, ticketUrl,
 } from './support';
 
 const FAQ = [
@@ -106,5 +106,34 @@ describe('dotaz na podporu', () => {
     const allowed = new Set(['https://www.dejinzerat.cz']);
     assert.equal(isTrustedWrite({ method: 'POST', path: '/support/tickets', origin: 'https://evil.example', hasCookie: true, hasBearer: false }, allowed), false);
     assert.equal(isTrustedWrite({ method: 'POST', path: '/support/tickets', origin: 'https://www.dejinzerat.cz', hasCookie: true, hasBearer: false }, allowed), true);
+  });
+});
+
+describe('zprávy od administrace (docs/ZPRAVY-OD-ADMINISTRACE.md)', () => {
+  it('příjemce: ID nebo e-mail je povinný, předmět a text s rozumnou délkou, e-mail se posílá ve výchozím stavu', () => {
+    assert.equal(TeamMessageDto.safeParse({ subject: 'Ahoj světe', message: 'Text zprávy.' }).success, false);
+    assert.equal(TeamMessageDto.safeParse({ userId: 'u1', subject: 'A', message: 'Text zprávy.' }).success, false);
+    assert.equal(TeamMessageDto.safeParse({ userId: 'u1', subject: 'Ahoj světe', message: 'x' }).success, false);
+    assert.equal(TeamMessageDto.safeParse({ userId: 'u1', subject: 'x'.repeat(121), message: 'Text zprávy.' }).success, false);
+    const ok = TeamMessageDto.parse({ email: 'jan@example.cz', subject: '  Ahoj světe ', message: 'Text zprávy.' });
+    assert.equal(ok.sendEmail, true);
+    assert.equal(ok.subject, 'Ahoj světe');
+  });
+  it('e-mail neodchází na smazané účty a účty bez e-mailu (*.invalid)', () => {
+    assert.equal(canEmail('jan@example.cz'), true);
+    assert.equal(canEmail('deleted-abc@dejinzerat.invalid'), false);
+    assert.equal(canEmail('LEGACY-1@stary-web.INVALID'), false);
+    assert.equal(canEmail('bez-zavinace'), false);
+  });
+  it('e-mail se zprávou: escapovaný text i jméno, odkaz s klíčem, předmět', () => {
+    const m = teamMessageMail({ ref: 'PD-ABCDEF', accessKey: 'k&y', topic: TEAM_MESSAGE_TOPIC, name: '<b>Jan</b>', email: 'jan@example.cz', subject: 'Fotky' }, 'Ahoj <script>x</script>\n\nDíky', 'https://www.dejinzerat.cz');
+    assert.equal(m.subject, 'Fotky – zpráva od DEJINZERAT.cz');
+    assert.ok(!m.html.includes('<script>') && !m.html.includes('<b>Jan'));
+    assert.ok(m.html.includes('https://www.dejinzerat.cz/podpora/PD-ABCDEF?k=k%26y'));
+  });
+  it('téma MESSAGE má popisek, ale uživatel si ho ve formuláři vybrat nemůže', () => {
+    assert.equal(supportTopicLabel(TEAM_MESSAGE_TOPIC), 'Zpráva od DEJINZERAT.cz');
+    assert.equal(supportTopicLabel('ACCOUNT'), 'Účet a přihlášení');
+    assert.equal(NewTicketDto.safeParse({ topic: TEAM_MESSAGE_TOPIC, message: 'Předstírám zprávu od týmu.' }).success, false);
   });
 });

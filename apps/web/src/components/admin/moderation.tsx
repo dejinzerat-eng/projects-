@@ -9,6 +9,7 @@ import { ago, listingUrl, price, STATUS_LABEL } from '@/lib/format';
 import { useAct, useReasonDialog } from './dialog';
 import { PhotoButton } from '../lightbox';
 import { PromoteSwitches } from './promote-switches';
+import { TeamMessageButton } from './team-message';
 
 interface Row {
   id: string; slug: string; title: string; price: number | null; priceNegotiable: boolean; image: string | null; status: string; spamScore: number;
@@ -114,6 +115,7 @@ export function ModerationList({ rows, perms, counts }: { rows: Row[]; perms: Pe
               {!uzivatel && <p className="mt-1 text-xs text-muted">{r.userName} · {r.userEmail} · <Link href={`/admin/uzivatele?q=${encodeURIComponent(r.userEmail)}`} className="underline">účet</Link> · <Link href={`/admin/inzeraty?uzivatel=${encodeURIComponent(r.userId)}`} className="underline">všechny jeho inzeráty</Link></p>}
               {(r.riskLabels.length > 0 || r.riskReasons.length > 0) && <p className="mt-1 text-xs text-danger">Automat: {[...r.riskReasons.filter((x) => !x.startsWith('Možný') && !x.startsWith('Znaky')), ...r.riskLabels].join(' · ')}</p>}
               {r.rejectReason && <p className="mt-1 text-xs text-danger">{r.status === 'DELETED' ? 'Důvod smazání' : 'Důvod zamítnutí'}: {r.rejectReason}</p>}
+              {perms.includes('support.handle') && <div className="mt-2"><TeamMessageButton user={{ id: r.userId, name: r.userName, email: r.userEmail }} listing={{ id: r.id, title: r.title }} label="Napsat autorovi" /></div>}
             </div>
             {/* Smazaný inzerát: jen obnovit, nebo smazat natrvalo – topování, zamítnutí ani úprava u něj nedávají smysl. */}
             {canPromote && r.status !== 'DELETED' && <PromoteSwitches id={r.id} topUntil={r.topUntil} highlightedUntil={r.highlightedUntil} />}

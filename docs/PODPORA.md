@@ -20,6 +20,8 @@ Okno nikde nepíše „bot“ – vystupuje jako „Podpora DEJINZERAT.cz“ s n
 
 Okno jde otevřít i odjinud: tlačítko **Napsat na podporu** v patičce, na stránkách **Kontakt** a **Nápověda**, na stránce **Moje dotazy** (`/podpora`), a jakýkoli odkaz končící `#podpora` (např. `https://www.dejinzerat.cz/#podpora`). Plovoucí tlačítko se neukazuje v administraci, při vkládání a úpravě inzerátu, v otevřené konverzaci a když je dole lišta cookies nebo porovnání.
 
+Tým může i sám napsat zprávu konkrétnímu uživateli (tlačítko „Napsat zprávu“ u uživatele či inzerátu, „Napsat uživateli“ v Podpoře) – viz `docs/ZPRAVY-OD-ADMINISTRACE.md`.
+
 ## Odpovídání (Administrace › Podpora)
 
 - **Kdo:** role Zákaznická podpora, Administrátor a Hlavní administrátor (oprávnění `support.handle`).

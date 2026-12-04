@@ -97,6 +97,9 @@ jobs:
       - name: Zákaznická podpora (okno Podpora, dotazy, odpovědi, rychlé odpovědi)
         run: pnpm --filter @dej/api support:e2e
 
+      - name: Zprávy od administrace uživatelům (napsat zprávu, odpověď, e-mail, odznak)
+        run: pnpm --filter @dej/api admin-messages:e2e
+
       - name: Kontrola rizika při vložení inzerátu (0 hned, 1–50 ke schválení, nad 50 odmítnout)
         run: pnpm --filter @dej/api risk:e2e
 
