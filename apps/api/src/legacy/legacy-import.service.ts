@@ -5,6 +5,7 @@ import { createHash } from 'crypto';
 import sharp from 'sharp';
 import { ListingPolicyService } from '../admin/listing-policy.service';
 import { AuthService } from '../auth/auth.service';
+import { LISTING_PATH_SELECT } from '../common/listing-path';
 import { config } from '../common/config';
 import { emailLayout } from '../common/mailer.service';
 import { PrismaService } from '../common/prisma.service';
@@ -359,7 +360,7 @@ export class LegacyImportService {
 
   /** Nová adresa inzerátu podle ID ze starého webu (přesměrování /produkt?id=…). */
   async resolve(legacyId: string) {
-    return this.prisma.listing.findUnique({ where: { legacyId }, select: { id: true, slug: true } });
+    return this.prisma.listing.findUnique({ where: { legacyId }, select: LISTING_PATH_SELECT });
   }
 }
 

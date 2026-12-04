@@ -23,7 +23,7 @@ export const exportUrl = (token: string) => `${config.webOrigin.replace(/\/$/, '
 const CHUNK = 500;
 
 const LISTING_SELECT = {
-  id: true, slug: true, title: true, description: true, price: true, priceNegotiable: true, currency: true, condition: true, offerType: true,
+  id: true, number: true, slug: true, title: true, description: true, price: true, priceNegotiable: true, currency: true, condition: true, offerType: true,
   city: true, region: true, zip: true, attributes: true, publishedAt: true, updatedAt: true, categoryId: true,
   images: { select: { url: true }, orderBy: { position: 'asc' as const }, take: 10 },
   category: { select: { name: true, slug: true, filters: true, parent: { select: { name: true, slug: true, filters: true } } } },

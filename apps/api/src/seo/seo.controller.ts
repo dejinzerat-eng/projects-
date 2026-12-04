@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, NotFoundException, Param, Post, Put, Que
 import { CITIES } from '@dej/shared';
 import { z } from 'zod';
 import { AuthUser, CurrentUser } from '../common/auth.guard';
+import { LISTING_PATH_SELECT } from '../common/listing-path';
 import { HomeSeoDto, SettingsService } from '../admin/settings.service';
 import { Can } from '../common/permissions';
 import { PrismaService } from '../common/prisma.service';
@@ -53,7 +54,7 @@ export class SeoController {
   @Get('sitemap/listings')
   async sitemapListings(@Query('chunk') chunk = '0') {
     const n = Math.max(0, Math.floor(Number(chunk) || 0));
-    return this.prisma.listing.findMany({ where: { status: { in: [...PUBLIC_STATUSES] } }, select: { id: true, slug: true, updatedAt: true }, orderBy: { id: 'asc' }, skip: n * SITEMAP_CHUNK, take: SITEMAP_CHUNK });
+    return this.prisma.listing.findMany({ where: { status: { in: [...PUBLIC_STATUSES] } }, select: { ...LISTING_PATH_SELECT, updatedAt: true }, orderBy: { id: 'asc' }, skip: n * SITEMAP_CHUNK, take: SITEMAP_CHUNK });
   }
 
   /** Veřejné profily prodejců s alespoň jedním aktivním inzerátem. */
@@ -69,7 +70,9 @@ export class SeoController {
   /** Odstraněný nebo dávno neaktivní inzerát → kam ho přesměrovat (kategorie). */
   @Get('gone/:id')
   async gone(@Param('id') id: string) {
-    const l = await this.prisma.listing.findUnique({ where: { id }, select: { status: true, expiresAt: true, updatedAt: true, category: { select: { slug: true, active: true, parent: { select: { slug: true, active: true } } } } } });
+    // Také podle čísla z nové adresy inzerátu (docs/ADRESY-INZERATU.md)
+    const num = /^\d{1,9}$/.test(id) ? Number(id) : null;
+    const l = await this.prisma.listing.findUnique({ where: num !== null ? { number: num } : { id }, select: { status: true, expiresAt: true, updatedAt: true, category: { select: { slug: true, active: true, parent: { select: { slug: true, active: true } } } } } });
     if (!l || !isGone(l)) throw new NotFoundException();
     const c = l.category;
     const path = c.parent ? (c.parent.active ? (c.active ? `/kategorie/${c.parent.slug}/${c.slug}` : `/kategorie/${c.parent.slug}`) : null) : c.active ? `/kategorie/${c.slug}` : null;

@@ -350,9 +350,12 @@ export class ListingsService {
     return { ok: true };
   }
 
-  async detail(id: string, viewer?: AuthUser, ip?: string) {
+  /** ref = ID inzerátu, nebo jeho číslo z nové adresy /kategorie/podkategorie/nazev-CISLO (docs/ADRESY-INZERATU.md) */
+  async detail(ref: string, viewer?: AuthUser, ip?: string) {
+    const num = /^\d{1,10}$/.test(ref) ? Number(ref) : null;
+    if (num !== null && num > 2_147_483_647) throw new NotFoundException('Inzerát neexistuje nebo byl odstraněn.');
     const l = await this.prisma.listing.findUnique({
-      where: { id },
+      where: num !== null ? { number: num } : { id: ref },
       include: {
         images: { orderBy: { position: 'asc' } }, category: { include: { parent: true } },
         user: { select: { id: true, name: true, avatarUrl: true, city: true, createdAt: true, phoneVerifiedAt: true, emailVerifiedAt: true, isBusiness: true, companyName: true, companyId: true, companyVerifiedAt: true, lastSeenAt: true, phone: true, showPhone: true, email: true, showEmail: true, status: true } },
@@ -361,6 +364,7 @@ export class ListingsService {
     const isOwner = !!viewer && viewer.id === l?.userId;
     const staff = !!viewer && can(viewer.role, 'listings.read'); // WP6: tým vidí i neveřejné inzeráty, ale není vlastník (úpravy jen přes /admin)
     if (!l || l.status === 'DELETED' || (!isOwner && !staff && ['DRAFT', 'PENDING', 'REJECTED'].includes(l.status))) throw new NotFoundException('Inzerát neexistuje nebo byl odstraněn.');
+    const id = l.id;
     if (!isOwner && !staff && (await this.redis.lock(`view:${id}:${viewer?.id ?? ip}`, 3600))) {
       await this.prisma.listing.update({ where: { id }, data: { views: { increment: 1 } } });
       await recordListingStat(this.prisma, id, 'views'); // denní statistika pro prodejce (docs/STATISTIKY-PRODEJCE.md)

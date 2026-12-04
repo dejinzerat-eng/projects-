@@ -10,6 +10,7 @@ import { cleanupUnsentAttachments } from '../messages/attachments-cleanup';
 import { promotionExpired } from '../search/search-query';
 import { SearchService } from '../search/search.service';
 import { runRetention } from '../users/gdpr';
+import { listingAbsUrl } from '../common/listing-path';
 
 /**
  * Pravidelné úlohy (každých 5 minut, zámek v Redisu → běží jen na jedné instanci):
@@ -91,7 +92,7 @@ export class JobsService implements OnApplicationBootstrap, OnModuleDestroy {
       if (!fresh.length) continue;
       const link = `/hledat?${toSearchString(s.query as SearchParams)}`;
       await this.prisma.notification.create({ data: { userId: s.userId, type: 'saved-search', title: `${fresh.length}× nový inzerát: ${s.name}`, body: fresh.slice(0, 3).map((h) => h.title).join(' · '), link } });
-      await this.mail.send(s.user.email, `Nové inzeráty pro „${s.name}“`, `<p>Našli jsme nové nabídky:</p><ul>${fresh.map((h) => `<li><a href="${config.webOrigin}/inzerat/${h.id}/${h.slug}">${h.title}</a> – ${h.price ?? 'dohodou'} Kč, ${h.city}</li>`).join('')}</ul><p><a href="${config.webOrigin}${link}">Zobrazit vše</a></p>`);
+      await this.mail.send(s.user.email, `Nové inzeráty pro „${s.name}“`, `<p>Našli jsme nové nabídky:</p><ul>${fresh.map((h) => `<li><a href="${listingAbsUrl(h)}">${h.title}</a> – ${h.price ?? 'dohodou'} Kč, ${h.city}</li>`).join('')}</ul><p><a href="${config.webOrigin}${link}">Zobrazit vše</a></p>`);
     }
   }
 }

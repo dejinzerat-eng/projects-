@@ -1,3 +1,4 @@
+import { listingPath, type ListingPathInput } from '@dej/shared';
 import { abs, SITE, SITE_NAME } from './seo';
 
 /** Strukturovaná data schema.org podle typu obsahu. */
@@ -10,10 +11,10 @@ export function breadcrumbs(items: { name: string; path: string }[]): Json {
   };
 }
 
-export function itemList(items: { id: string; slug: string; title: string }[], startAt = 1): Json {
+export function itemList(items: (ListingPathInput & { title: string })[], startAt = 1): Json {
   return {
     '@context': 'https://schema.org', '@type': 'ItemList', numberOfItems: items.length,
-    itemListElement: items.map((l, i) => ({ '@type': 'ListItem', position: startAt + i, url: abs(`/inzerat/${l.id}/${l.slug}`), name: l.title })),
+    itemListElement: items.map((l, i) => ({ '@type': 'ListItem', position: startAt + i, url: abs(listingPath(l)), name: l.title })),
   };
 }
 
@@ -35,7 +36,7 @@ export function organization(o: { name: string; email?: string; phone?: string; 
 }
 
 export interface ListingLd {
-  id: string; slug: string; title: string; description: string; price: number | null; currency: string; condition: string | null; offerType: string; status: string;
+  id: string; number?: number; slug: string; title: string; description: string; price: number | null; currency: string; condition: string | null; offerType: string; status: string;
   city: string; region: string; zip: string | null; attributes: Record<string, unknown>; publishedAt: string | null; createdAt: string; expiresAt: string;
   images: { url: string }[]; category: { slug: string; name: string; parent: { slug: string; name: string } | null };
   seller: { id: string; name: string; isBusiness: boolean; companyName: string | null; rating: number | null; reviewCount: number };
@@ -62,7 +63,7 @@ export function listingKind(parentSlug: string, subSlug: string): 'job' | 'reale
 
 export function listingJsonLd(l: ListingLd): Json[] {
   const parent = l.category.parent ?? l.category;
-  const url = abs(`/inzerat/${l.id}/${l.slug}`);
+  const url = abs(listingPath(l));
   const description = l.description.slice(0, 500);
   const images = l.images.map((i) => abs(i.url));
   const a = l.attributes ?? {};
@@ -119,7 +120,7 @@ export function listingJsonLd(l: ListingLd): Json[] {
   }
   return [
     { '@context': 'https://schema.org', ...main },
-    breadcrumbs([{ name: 'Domů', path: '/' }, { name: parent.name, path: `/kategorie/${parent.slug}` }, ...(l.category.parent ? [{ name: l.category.name, path: `/kategorie/${parent.slug}/${l.category.slug}` }] : []), { name: l.title, path: `/inzerat/${l.id}/${l.slug}` }]),
+    breadcrumbs([{ name: 'Domů', path: '/' }, { name: parent.name, path: `/kategorie/${parent.slug}` }, ...(l.category.parent ? [{ name: l.category.name, path: `/kategorie/${parent.slug}/${l.category.slug}` }] : []), { name: l.title, path: listingPath(l) }]),
   ];
 }
 

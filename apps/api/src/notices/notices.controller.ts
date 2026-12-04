@@ -2,8 +2,10 @@ import { BadRequestException, Body, Controller, ForbiddenException, Get, Logger,
 import { Throttle } from '@nestjs/throttler';
 import { Prisma, type Listing } from '@prisma/client';
 import type { Request } from 'express';
+import { listingNumberFromUrl } from '@dej/shared';
 import { z } from 'zod';
 import { diff } from '../admin/audit';
+import { LISTING_PATH_SELECT } from '../common/listing-path';
 import { Auth, AuthUser, CurrentUser } from '../common/auth.guard';
 import { Can } from '../common/permissions';
 import { verifyCaptcha } from '../common/captcha';
@@ -38,7 +40,7 @@ export class NoticesController {
   @Post('notices')
   async create(@Body(new ZodPipe(NoticeDto)) dto: NoticeInput, @CurrentUser() u: AuthUser | undefined, @Req() req: Request) {
     await verifyCaptcha(dto.captcha, req.ip);
-    const target = parseTarget(dto.targetUrl);
+    const target = parseTarget(dto.targetUrl) ?? (await this.targetByNumber(dto.targetUrl));
     let notice;
     for (let attempt = 0; ; attempt++) {
       try {
@@ -68,8 +70,10 @@ export class NoticesController {
   @Post('appeals')
   async appeal(@CurrentUser() u: AuthUser, @Body(new ZodPipe(AppealDto)) dto: z.infer<typeof AppealDto>) {
     const id = listingIdFrom(dto.listing);
-    const l = id ? await this.prisma.listing.findUnique({ where: { id } }) : null;
-    if (!l) throw new NotFoundException('Inzerát jsme nenašli. Vložte odkaz na inzerát nebo jeho ID.');
+    // Nová adresa /kategorie/podkategorie/nazev-CISLO nebo jen číslo inzerátu (docs/ADRESY-INZERATU.md)
+    const num = id ? null : /^\s*\d{1,9}\s*$/.test(dto.listing) ? Number(dto.listing) : listingNumberFromUrl(dto.listing.trim().startsWith('/') || /^https?:/i.test(dto.listing.trim()) ? dto.listing : `/${dto.listing.trim()}`);
+    const l = id ? await this.prisma.listing.findUnique({ where: { id } }) : num ? await this.prisma.listing.findUnique({ where: { number: num } }) : null;
+    if (!l) throw new NotFoundException('Inzerát jsme nenašli. Vložte odkaz na inzerát nebo jeho číslo.');
     if (l.userId !== u.id) throw new ForbiddenException('Námitku může podat jen autor inzerátu.');
     if (!(await this.moderated(l))) throw new BadRequestException('Námitku lze podat jen proti rozhodnutí moderace (zamítnutý nebo stažený inzerát).');
     if (await this.prisma.moderationAppeal.findFirst({ where: { listingId: l.id, status: 'OPEN' } })) throw new BadRequestException('K tomuto inzerátu už námitku vyřizujeme.');
@@ -79,6 +83,13 @@ export class NoticesController {
   }
 
   /** Inzerát stáhla moderace (ne sám autor): zamítnutý, nebo smazaný s důvodem či záznamem moderátora v auditním logu. */
+  /** Oznámení s odkazem v nové podobě /kategorie/podkategorie/nazev-CISLO → inzerát podle čísla. */
+  private async targetByNumber(url: string): Promise<{ targetType: 'LISTING'; targetId: string } | null> {
+    const num = listingNumberFromUrl(url);
+    const l = num ? await this.prisma.listing.findUnique({ where: { number: num }, select: { id: true } }) : null;
+    return l ? { targetType: 'LISTING', targetId: l.id } : null;
+  }
+
   private async moderated(l: { id: string; status: string; rejectReason: string | null }) {
     if (l.status === 'REJECTED') return true;
     if (l.status !== 'DELETED') return false;
@@ -110,7 +121,7 @@ export class NoticesAdminController {
   async list(@Query('status') status = 'RECEIVED') {
     const st = ['RECEIVED', 'ACTION_TAKEN', 'NO_ACTION'].includes(status) ? (status as 'RECEIVED') : undefined;
     const rows = await this.prisma.illegalContentNotice.findMany({ where: st ? { status: st } : {}, orderBy: { createdAt: st === 'RECEIVED' ? 'asc' : 'desc' }, take: 200 });
-    const listings = await this.prisma.listing.findMany({ where: { id: { in: rows.filter((r) => r.targetType === 'LISTING').map((r) => r.targetId!) } }, select: { id: true, slug: true, title: true, status: true } });
+    const listings = await this.prisma.listing.findMany({ where: { id: { in: rows.filter((r) => r.targetType === 'LISTING').map((r) => r.targetId!) } }, select: { ...LISTING_PATH_SELECT, title: true, status: true } });
     return rows.map((r) => ({ ...r, categoryLabel: NOTICE_CATEGORIES[r.category as NoticeCategory] ?? r.category, listing: listings.find((l) => l.id === r.targetId) ?? null }));
   }
 
@@ -174,7 +185,7 @@ export class NoticesAdminController {
     const where = st ? { status: st } : status === 'DECIDED' ? { status: { in: ['UPHELD' as const, 'REJECTED' as const] } } : {};
     const rows = await this.prisma.moderationAppeal.findMany({ where, orderBy: { createdAt: st === 'OPEN' ? 'asc' : 'desc' }, take: 200 });
     const [ls, us] = await Promise.all([
-      this.prisma.listing.findMany({ where: { id: { in: rows.map((r) => r.listingId) } }, select: { id: true, slug: true, title: true, status: true, rejectReason: true } }),
+      this.prisma.listing.findMany({ where: { id: { in: rows.map((r) => r.listingId) } }, select: { ...LISTING_PATH_SELECT, title: true, status: true, rejectReason: true } }),
       this.prisma.user.findMany({ where: { id: { in: rows.map((r) => r.userId) } }, select: { id: true, name: true, email: true } }),
     ]);
     return rows.map((r) => ({ ...r, listing: ls.find((l) => l.id === r.listingId) ?? null, user: us.find((x) => x.id === r.userId) ?? null }));

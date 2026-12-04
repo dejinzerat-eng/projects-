@@ -1,6 +1,7 @@
 import { BadRequestException, Body, Controller, Delete, Get, Logger, NotFoundException, Param, Patch, Post, Query } from '@nestjs/common';
 import { ListingStatus } from '@prisma/client';
 import { z } from 'zod';
+import { LISTING_PATH_SELECT } from '../common/listing-path';
 import { AuthUser, CurrentUser } from '../common/auth.guard';
 import { config } from '../common/config';
 import { Can } from '../common/permissions';
@@ -135,7 +136,7 @@ export class AdminController {
       this.prisma.conversation.findMany({
         where: args.where, orderBy: args.orderBy, skip: args.skip, take: args.take,
         include: {
-          listing: { select: { id: true, slug: true, title: true, status: true } }, buyer: person, seller: person,
+          listing: { select: { ...LISTING_PATH_SELECT, title: true, status: true } }, buyer: person, seller: person,
           _count: { select: { messages: true } },
         },
       }),

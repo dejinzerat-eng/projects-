@@ -1,5 +1,6 @@
 export interface ListingCard {
-  id: string; slug: string; title: string; price: number | null; priceNegotiable: boolean; currency: string;
+  /** number = číslo inzerátu do adresy (docs/ADRESY-INZERATU.md) */
+  id: string; number?: number; slug: string; title: string; price: number | null; priceNegotiable: boolean; currency: string;
   city: string; region: string; condition: string | null; offerType: string; image: string | null; createdAt: number;
   categorySlug: string; parentCategorySlug: string; categoryName: string; verified: boolean; /** Firma s IČO ověřeným v ARES (štítek „Firma“) */ isBusiness?: boolean; isTop: boolean; highlighted: boolean;
   status: string; distanceKm?: number;

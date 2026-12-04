@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { ROLES, Role } from '@dej/shared';
 import { z } from 'zod';
 import { AuthService } from '../auth/auth.service';
+import { LISTING_PATH_SELECT } from '../common/listing-path';
 import { AuthUser, CurrentUser } from '../common/auth.guard';
 import { Can } from '../common/permissions';
 import { PrismaService } from '../common/prisma.service';
@@ -74,7 +75,7 @@ export class AdminUsersController {
     const u = await this.prisma.user.findUnique({ where: { id }, select: { ...USER_SELECT, phone: true, city: true } });
     if (!u) throw new NotFoundException('Uživatel neexistuje.');
     const [listings, restrictions, sessions, reportsAgainst, reporters7] = await Promise.all([
-      this.prisma.listing.findMany({ where: { userId: id }, select: { id: true, slug: true, title: true, status: true, spamScore: true, createdAt: true }, orderBy: { createdAt: 'desc' }, take: 20 }),
+      this.prisma.listing.findMany({ where: { userId: id }, select: { ...LISTING_PATH_SELECT, title: true, status: true, spamScore: true, createdAt: true }, orderBy: { createdAt: 'desc' }, take: 20 }),
       this.prisma.userRestriction.findMany({ where: { userId: id }, orderBy: { createdAt: 'desc' }, take: 20 }),
       this.prisma.refreshToken.count({ where: { userId: id, revokedAt: null, expiresAt: { gt: new Date() } } }),
       this.prisma.report.count({ where: { targetType: 'USER', targetId: id } }),

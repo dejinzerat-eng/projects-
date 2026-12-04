@@ -12,7 +12,7 @@ const carFilters = effectiveFilters(auto.slug, auto.filters, car.slug, car.filte
 const cats: CatRef[] = CATEGORIES.flatMap((p) => p.children.map((c) => ({ id: `${p.slug}/${c.slug}`, slug: c.slug, name: c.name, parentSlug: p.slug, parentName: p.name })));
 
 const listing = (over: Partial<ExportListing> = {}): ExportListing => ({
-  id: 'cmexport0001', slug: 'skoda-octavia-combi', title: 'Škoda Octavia Combi 2.0 TDI', description: 'Servisní knížka & 1. majitel "top stav"\u0007',
+  id: 'cmexport0001', number: 10234, slug: 'skoda-octavia-combi', title: 'Škoda Octavia Combi 2.0 TDI', description: 'Servisní knížka & 1. majitel "top stav"\u0007',
   price: 289000, priceNegotiable: false, currency: 'CZK', condition: 'USED', offerType: 'SELL', city: 'Brno', region: 'JHM', zip: '60200',
   attributes: { brand: 'Škoda', year: 2018, mileage: 125000, fuel: ['Nafta'], gearbox: 'Manuální', secret: 'nepatří sem' },
   publishedAt: new Date('2026-11-20T10:00:00Z'), updatedAt: new Date('2026-11-21T10:00:00Z'),
@@ -36,7 +36,8 @@ describe('XML export inzerátů', () => {
 
   it('položka: odkaz na inzerát, kraj, parametry podle filtrů kategorie, bez jména soukromé osoby', () => {
     const it = toExportItem(listing(), carFilters, ORIGIN);
-    assert.equal(it.url, `${ORIGIN}/inzerat/cmexport0001/skoda-octavia-combi`);
+    assert.equal(it.url, `${ORIGIN}/${auto.slug}/${car.slug}/skoda-octavia-combi-10234`);
+    assert.equal(toExportItem(listing({ number: null }), carFilters, ORIGIN).url, `${ORIGIN}/inzerat/cmexport0001/skoda-octavia-combi`);
     assert.equal(it.region, 'Jihomoravský kraj');
     assert.deepEqual(it.images, ['https://blob.example/1.jpg', `${ORIGIN}/uploads/2.jpg`]);
     assert.equal(it.category, 'Auto-moto › Osobní automobily');
@@ -79,7 +80,7 @@ describe('XML export inzerátů', () => {
       assert.equal(item.title, 'Škoda Octavia Combi 2.0 TDI');
       assert.equal(item.description, 'Servisní knížka & 1. majitel "top stav"');
       assert.equal(item.price, 289000);
-      assert.equal(item.url, `${ORIGIN}/inzerat/cmexport0001/skoda-octavia-combi`);
+      assert.equal(item.url, `${ORIGIN}/${auto.slug}/${car.slug}/skoda-octavia-combi-10234`);
       assert.deepEqual(item.images, ['https://blob.example/1.jpg', `${ORIGIN}/uploads/2.jpg`]);
       assert.equal(item.condition, 'USED');
       const cat = suggestCategory(item.category, cats, { attrs: item.attrs })!;

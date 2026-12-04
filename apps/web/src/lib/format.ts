@@ -1,4 +1,4 @@
-import { freeOfferPrice } from '@dej/shared';
+import { freeOfferPrice, listingPath, type ListingPathInput } from '@dej/shared';
 
 export const CONDITION_LABEL: Record<string, string> = { NEW: 'Nové', LIKE_NEW: 'Jako nové', USED: 'Použité', DAMAGED: 'Poškozené' };
 export const OFFER_LABEL: Record<string, string> = { SELL: 'Prodám', BUY: 'Koupím', EXCHANGE: 'Vyměním', GIVE: 'Daruji', RENT: 'Pronajmu', SERVICE: 'Služby', PICKUP: 'Za odvoz' };
@@ -30,7 +30,8 @@ export function plural(n: number, one: string, few: string, many: string) {
   return `${new Intl.NumberFormat('cs-CZ').format(n)} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
 }
 
-export const listingUrl = (l: { id: string; slug: string }) => `/inzerat/${l.id}/${l.slug}`;
+/** Adresa inzerátu /kategorie/podkategorie/nazev-CISLO (docs/ADRESY-INZERATU.md); bez čísla stará /inzerat/<id>/… (přesměruje). */
+export const listingUrl = (l: ListingPathInput) => listingPath(l);
 
 const PRAGUE = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Prague', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 /** Přesné datum a čas v pražském čase, např. „29. 11. 2026 14:05“ (stejně na serveru i v prohlížeči). */

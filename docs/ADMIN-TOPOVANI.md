@@ -41,7 +41,7 @@ Inzerát najdete i podle názvu, ID nebo e-mailu autora v poli Hledat.
 - API: `GET /admin/listings/:id/promote` – stav propagace pro lištu na stránce inzerátu (jen `listings.promote`).
 - API: `GET /admin/listings?propagace=ano|top|zvyrazneni` – filtr v seznamu (`apps/api/src/admin/listing-list.ts`).
 - Web: `apps/web/src/components/admin/promote-switches.tsx` (vypínače), použité v `components/admin/moderation.tsx`
-  a na stránce `app/inzerat/[id]/[slug]/page.tsx`.
+  a na stránce inzerátu (`components/listing-detail.tsx`, adresy viz docs/ADRESY-INZERATU.md).
 - Bez změny databáze (žádná migrace).
 
 ## Testy

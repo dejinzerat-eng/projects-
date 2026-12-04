@@ -53,7 +53,7 @@ Ukázka položky ve formátu DEJINZERAT XML:
     <mesto>Brno</mesto>
     <psc>60200</psc>
     <kraj>Jihomoravský kraj</kraj>
-    <url>https://dejinzerat.cz/inzerat/cm1a2b3c4d/skoda-octavia-combi</url>
+    <url>https://www.dejinzerat.cz/auto-moto/osobni-automobily/skoda-octavia-combi-10234</url>
     <foto>https://…/1.jpg</foto>
     <parametr nazev="Značka">Škoda</parametr>
     <parametr nazev="Najeto" jednotka="km">125000</parametr>

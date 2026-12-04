@@ -1,6 +1,6 @@
 import { BadRequestException, Body, ConflictException, Controller, Delete, Get, HttpException, HttpStatus, Logger, NotFoundException, Param, Post, Put, Query, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { TEAM_MESSAGE_TOPIC } from '@dej/shared';
+import { listingPath, TEAM_MESSAGE_TOPIC } from '@dej/shared';
 import { Prisma } from '@prisma/client';
 import type { Request } from 'express';
 import { z } from 'zod';
@@ -14,6 +14,7 @@ import { PrismaService } from '../common/prisma.service';
 import { RedisService } from '../common/redis.service';
 import { ZodPipe } from '../common/zod';
 import { operatorFromEnv } from '../notices/operator';
+import { LISTING_PATH_SELECT } from '../common/listing-path';
 import {
   canAccessTicket, canEmail, FaqDto, FaqFeedbackDto, type FaqInput, FaqOrderDto, isTicketRef, makeAccessKey, makeTicketRef, NewTicketDto, type NewTicketInput, receivedMail,
   ReplyDto, replyMail, replyNotification, safePagePath, staffMail, StaffReplyDto, StatusDto, SUPPORT_MAX_PER_HOUR, SUPPORT_REPLIES_PER_HOUR, supportEmail,
@@ -253,9 +254,9 @@ export class SupportController {
     if (/^deleted-.*@dejinzerat\.invalid$/i.test(user.email)) throw new BadRequestException('Tento účet byl smazán – zprávu už nikdo nepřečte.');
     let pageUrl: string | null = null;
     if (dto.listingId) {
-      const l = await this.prisma.listing.findFirst({ where: { id: dto.listingId, userId: user.id }, select: { id: true, slug: true } });
+      const l = await this.prisma.listing.findFirst({ where: { id: dto.listingId, userId: user.id }, select: LISTING_PATH_SELECT });
       if (!l) throw new BadRequestException('Inzerát nepatří tomuto uživateli.');
-      pageUrl = `/inzerat/${l.id}/${l.slug}`;
+      pageUrl = listingPath(l);
     }
     const emailed = dto.sendEmail && canEmail(user.email);
     let t: Ticket | undefined;
