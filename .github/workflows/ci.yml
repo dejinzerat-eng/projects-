@@ -88,6 +88,9 @@ jobs:
       - name: XML export inzerátů (feed ve všech formátech, zpětné načtení importem)
         run: pnpm --filter @dej/api exports:e2e
 
+      - name: Trvalé smazání inzerátu v administraci (fotky, soubory, námitka, audit)
+        run: pnpm --filter @dej/api purge:e2e
+
       - name: Hromadné e-maily (souhlas, dávky, odhlášení)
         run: pnpm --filter @dej/api bulk-emails:e2e
 
@@ -96,6 +99,9 @@ jobs:
 
       - name: Zprávy od administrace uživatelům (napsat zprávu, odpověď, e-mail, odznak)
         run: pnpm --filter @dej/api admin-messages:e2e
+
+      - name: Kontrola rizika při vložení inzerátu (0 hned, 1–50 ke schválení, nad 50 odmítnout)
+        run: pnpm --filter @dej/api risk:e2e
 
       - name: Zabalení API pro Vercel
         working-directory: apps/api

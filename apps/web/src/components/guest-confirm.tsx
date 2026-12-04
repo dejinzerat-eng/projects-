@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { call } from '@/lib/client';
 
-type Result = { listing: { id: string; slug: string | null; status: string } | null; publishError?: string; hasPassword: boolean };
+type Result = { listing: { id: string; slug: string | null; status: string; risk?: number } | null; publishError?: string; hasPassword: boolean };
 
 /**
  * Potvrzení inzerátu vloženého bez registrace. Až kliknutím (POST) – odkaz z e-mailu mohou otevřít
@@ -52,8 +52,9 @@ function Done({ res }: { res: Result }) {
         <p className="text-ink-2">
           {publishError
             ? <>Jste přihlášení, ale inzerát se nepodařilo zveřejnit: <b>{publishError}</b> {listing ? 'Najdete ho v Mých inzerátech mezi koncepty.' : ''}</>
-            : live ? 'Hotovo! Jste přihlášení a inzerát je zveřejněný.' : 'E-mail je ověřený. Inzerát teď zkontroluje moderátor a hned potom ho zveřejníme.'}
+            : live ? 'Hotovo! Jste přihlášení a inzerát je zveřejněný.' : 'E-mail je ověřený. Váš inzerát byl odeslán k moderaci ke schválení. Jakmile ho moderátor schválí, hned ho zveřejníme.'}
         </p>
+        {!publishError && listing?.status === 'PENDING' && !!listing.risk && <p className="text-lg font-semibold">Riziko: {listing.risk} ze 100</p>}
         <div className="flex flex-wrap justify-center gap-2">
           {live && listing?.slug && <Link href={`/inzerat/${listing.id}/${listing.slug}`} className="btn btn-primary">Zobrazit inzerát</Link>}
           <Link href="/muj-ucet/inzeraty" className={`btn ${live && listing?.slug ? 'btn-outline' : 'btn-primary'}`}>Moje inzeráty</Link>

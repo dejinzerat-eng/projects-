@@ -67,12 +67,13 @@ export class GuestListingController {
     const { email: _e, name: _n, terms: _t, captcha: _c, existingAccount: _x, phone, hidePhone, hideEmail, ...listing } = dto;
     const showPhone = !!phone && !hidePhone;
     const showEmail = !hideEmail;
-    await this.listings.precheck({ ...listing, publish: true });
+    // Podezřelý obsah (riziko nad 50) odmítne hned – nezaloží účet ani nepošle e-mail
+    const { risk } = await this.listings.precheck({ ...listing, publish: true });
 
     // Existující účet: do účtu nic nezapíšeme, dokud majitel e-mailu neklikne na odkaz
     if (decision === 'login' && existing) {
       const dev = await this.auth.sendExistingAccountListingLink(existing, { listing: { ...listing, publish: true }, guestOwner: guestOwnerOf(req), contact: { ...(phone ? { phone, showPhone } : {}), showEmail } }, listing.title);
-      return { ok: true, email, existingAccount: true, ...dev };
+      return { ok: true, email, existingAccount: true, risk, ...dev };
     }
 
     const client = clientInfo(req);
@@ -82,7 +83,7 @@ export class GuestListingController {
       : await this.auth.createGuestAccount(email, name, client);
     const authUser: AuthUser = { id: user.id, role: user.role, name: user.name, email: user.email, emailVerified: false, phoneVerified: false };
     const owner = guestOwnerOf(req);
-    let created: { id: string; status: string };
+    let created: { id: string; status: string; risk: number };
     try {
       // Telefon u nového účtu: zobrazí se, až bude inzerát po potvrzení e-mailu aktivní
       if (phone) await applyContactPhone(this.prisma, user.id, phone, showPhone);
@@ -100,7 +101,7 @@ export class GuestListingController {
       throw e;
     }
     const dev = await this.auth.sendGuestListingConfirmation(user, created.id, listing.title, !existing);
-    return { ok: true, email, listingId: created.id, ...dev };
+    return { ok: true, email, listingId: created.id, risk: created.risk, ...dev };
   }
 
   /**
@@ -120,7 +121,7 @@ export class GuestListingController {
     if (!listingId) throw new BadRequestException('Kód je neplatný nebo vypršel.');
     try {
       const r = await this.listings.publishDraft(listingId, authUser);
-      return { ok: true, listing: { id: r.id, slug: r.slug, status: r.status }, hasPassword: !!user.passwordHash };
+      return { ok: true, listing: { id: r.id, slug: r.slug, status: r.status, risk: r.risk }, hasPassword: !!user.passwordHash };
     } catch (e) {
       const msg = e instanceof HttpException ? messageOf(e) : 'Inzerát se nepodařilo zveřejnit.';
       if (!(e instanceof HttpException)) this.log.error((e as Error).stack);
@@ -147,7 +148,7 @@ export class GuestListingController {
     if (typeof pending.contact?.showEmail === 'boolean') await applyEmailVisibility(this.prisma, user.id, pending.contact.showEmail, true);
     try {
       const r = await this.listings.create(authUser, dto);
-      return { ok: true, listing: { id: r.id, slug: r.slug, status: r.status }, hasPassword: !!user.passwordHash };
+      return { ok: true, listing: { id: r.id, slug: r.slug, status: r.status, risk: r.risk }, hasPassword: !!user.passwordHash };
     } catch (e) {
       const msg = e instanceof HttpException ? messageOf(e) : 'Inzerát se nepodařilo zveřejnit.';
       if (!(e instanceof HttpException)) this.log.error((e as Error).stack);

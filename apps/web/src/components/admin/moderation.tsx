@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import type { Permission } from '@dej/shared';
 import { call } from '@/lib/client';
 import { ago, listingUrl, price, STATUS_LABEL } from '@/lib/format';
@@ -30,6 +31,8 @@ const USER_STATUSES = ['ACTIVE', 'PENDING', 'DRAFT', 'RESERVED', 'SOLD', 'EXPIRE
 export function ModerationList({ rows, perms, counts }: { rows: Row[]; perms: Permission[]; counts?: Record<string, number> | null }) {
   const sp = useSearchParams()!; const act = useAct(); const { ask, dialog } = useReasonDialog();
   const [edit, setEdit] = useState<Row | null>(null);
+  /** Právě probíhající akce („id:akce“) – tlačítko hned ukáže točící se kolečko a ostatní v řádku se zablokují. */
+  const [busy, setBusy] = useState<string | null>(null);
   const canModerate = perms.includes('listings.moderate'), canEdit = perms.includes('listings.edit'), canPromote = perms.includes('listings.promote');
 
   async function moderate(r: Row, action: 'approve' | 'reject' | 'delete') {
@@ -39,8 +42,34 @@ export function ModerationList({ rows, perms, counts }: { rows: Row[]; perms: Pe
       if (v === null) return;
       reason = v;
     }
-    await act(() => call(`/admin/listings/${r.id}/moderate`, 'POST', { action, reason }), action === 'approve' ? 'Schváleno' : action === 'reject' ? 'Zamítnuto' : 'Smazáno');
+    const restore = action === 'approve' && r.status === 'DELETED';
+    setBusy(`${r.id}:${action}`);
+    await act(() => call(`/admin/listings/${r.id}/moderate`, 'POST', { action, reason }), restore ? 'Obnoveno' : action === 'approve' ? 'Schváleno' : action === 'reject' ? 'Zamítnuto' : 'Smazáno');
+    setBusy(null);
   }
+
+  /** „Smazat natrvalo“ – jen u smazaných a zamítnutých; po potvrzení inzerát včetně fotek zmizí z databáze. */
+  async function purge(r: Row) {
+    const v = await ask({
+      title: 'Smazat natrvalo?', label: 'Poznámka do auditního logu',
+      hint: `Inzerát „${r.title}“ i jeho fotky se smažou úplně a nepůjdou vrátit. Autor už další upozornění nedostane. Případné zprávy lidí zůstanou.`,
+      confirm: 'Smazat natrvalo', danger: true,
+    });
+    if (v === null) return;
+    setBusy(`${r.id}:purge`);
+    await act(() => call(`/admin/listings/${r.id}`, 'DELETE', v ? { reason: v } : {}), 'Smazáno natrvalo');
+    setBusy(null);
+  }
+
+  /** Tlačítko akce s okamžitou odezvou: točící se kolečko u právě běžící akce, ostatní v řádku zablokované. */
+  const actionButton = (r: Row, key: string, label: string, pendingLabel: string, className: string, onClick: () => void) => {
+    const running = busy === `${r.id}:${key}`;
+    return (
+      <button key={key} type="button" onClick={onClick} disabled={!!busy && busy.startsWith(`${r.id}:`)} aria-busy={running} className={`btn btn-sm ${className} disabled:opacity-60`}>
+        {running && <Loader2 className="size-4 animate-spin" aria-hidden />}{running ? pendingLabel : label}
+      </button>
+    );
+  };
 
   const uzivatel = sp.get('uzivatel') ?? '';
   const status = sp.get('status') ?? (uzivatel ? 'ALL' : 'PENDING');
@@ -50,7 +79,7 @@ export function ModerationList({ rows, perms, counts }: { rows: Row[]; perms: Pe
   const keep = `${dni ? `&dni=${dni}` : ''}${propagace ? `&propagace=${propagace}` : ''}${uzivatel ? `&uzivatel=${encodeURIComponent(uzivatel)}` : ''}`;
   const chips: [string, string][] = counts
     ? [['ALL', `Vše (${Object.values(counts).reduce((a, b) => a + b, 0)})`], ...USER_STATUSES.filter((s) => counts[s]).map((s): [string, string] => [s, `${STATUS_LABEL[s]} (${counts[s]})`])]
-    : ['PENDING', 'ACTIVE', 'REJECTED', 'EXPIRED', 'ALL'].map((s) => [s, s === 'ALL' ? 'Vše' : STATUS_LABEL[s]]);
+    : ['PENDING', 'ACTIVE', 'REJECTED', 'EXPIRED', 'DELETED', 'ALL'].map((s) => [s, s === 'ALL' ? 'Vše' : s === 'DELETED' ? 'Smazané' : STATUS_LABEL[s]]);
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-1.5">
@@ -85,16 +114,17 @@ export function ModerationList({ rows, perms, counts }: { rows: Row[]; perms: Pe
               <p className="mt-1 line-clamp-3 whitespace-pre-line text-sm text-muted">{r.description}</p>
               {!uzivatel && <p className="mt-1 text-xs text-muted">{r.userName} · {r.userEmail} · <Link href={`/admin/uzivatele?q=${encodeURIComponent(r.userEmail)}`} className="underline">účet</Link> · <Link href={`/admin/inzeraty?uzivatel=${encodeURIComponent(r.userId)}`} className="underline">všechny jeho inzeráty</Link></p>}
               {(r.riskLabels.length > 0 || r.riskReasons.length > 0) && <p className="mt-1 text-xs text-danger">Automat: {[...r.riskReasons.filter((x) => !x.startsWith('Možný') && !x.startsWith('Znaky')), ...r.riskLabels].join(' · ')}</p>}
-              {r.rejectReason && <p className="mt-1 text-xs text-danger">Důvod zamítnutí: {r.rejectReason}</p>}
+              {r.rejectReason && <p className="mt-1 text-xs text-danger">{r.status === 'DELETED' ? 'Důvod smazání' : 'Důvod zamítnutí'}: {r.rejectReason}</p>}
               {perms.includes('support.handle') && <div className="mt-2"><TeamMessageButton user={{ id: r.userId, name: r.userName, email: r.userEmail }} listing={{ id: r.id, title: r.title }} label="Napsat autorovi" /></div>}
             </div>
-            {canPromote && <PromoteSwitches id={r.id} topUntil={r.topUntil} highlightedUntil={r.highlightedUntil} />}
+            {/* Smazaný inzerát: jen obnovit, nebo smazat natrvalo – topování, zamítnutí ani úprava u něj nedávají smysl. */}
+            {canPromote && r.status !== 'DELETED' && <PromoteSwitches id={r.id} topUntil={r.topUntil} highlightedUntil={r.highlightedUntil} />}
             <div className="flex flex-wrap gap-2">
-              {canModerate && r.status !== 'ACTIVE' && <button onClick={() => moderate(r, 'approve')} className="btn btn-sm bg-trust text-white">Schválit</button>}
-              {canModerate && r.status !== 'REJECTED' && <button onClick={() => moderate(r, 'reject')} className="btn btn-outline btn-sm">Zamítnout</button>}
-              {canEdit && <button onClick={() => setEdit(r)} className="btn btn-outline btn-sm">Upravit</button>}
-              {canModerate && r.status !== 'DELETED' && <button onClick={() => moderate(r, 'delete')} className="btn btn-danger btn-sm">Smazat</button>}
-
+              {canModerate && r.status !== 'ACTIVE' && actionButton(r, 'approve', r.status === 'DELETED' ? 'Obnovit' : 'Schválit', r.status === 'DELETED' ? 'Obnovuji…' : 'Schvaluji…', 'bg-trust text-white', () => moderate(r, 'approve'))}
+              {canModerate && r.status !== 'REJECTED' && r.status !== 'DELETED' && actionButton(r, 'reject', 'Zamítnout', 'Zamítám…', 'btn-outline', () => moderate(r, 'reject'))}
+              {canEdit && r.status !== 'DELETED' && <button type="button" onClick={() => setEdit(r)} disabled={!!busy && busy.startsWith(`${r.id}:`)} className="btn btn-outline btn-sm disabled:opacity-60">Upravit</button>}
+              {canModerate && r.status !== 'DELETED' && actionButton(r, 'delete', 'Smazat', 'Mažu…', 'btn-danger', () => moderate(r, 'delete'))}
+              {canModerate && (r.status === 'DELETED' || r.status === 'REJECTED') && actionButton(r, 'purge', 'Smazat natrvalo', 'Mažu natrvalo…', 'btn-danger', () => purge(r))}
             </div>
           </li>
           );
