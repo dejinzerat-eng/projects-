@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
+const Redis = require('ioredis');
 
 const mails = [];
 const resend = createServer((req, res) => {
@@ -32,7 +33,7 @@ api.stderr.on('data', (d) => (log += d));
 
 const checks = [];
 const check = async (name, fn) => {
-  try { await fn(); checks.push(`ok   ${name}`); } catch (e) { checks.push(`FAIL ${name}: ${e.message}`); }
+  try { await fn(); checks.push(`ok   ${name}`); } catch (e) { checks.push(`FAIL ${name}: ${e.message || e.stack}`); }
 };
 let ipSeq = 10;
 const ipNet = `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
@@ -155,6 +156,32 @@ try {
     const r = await call(`/listings/${cleanId}`, 'PATCH', body({ title: 'DŘEVĚNÝ JÍDELNÍ STŮL MASIV', price: 1200 }), seller);
     assert.ok(r.status < 300, JSON.stringify(r.body));
     assert.equal(r.body.status, 'ACTIVE');
+  });
+
+  await check('cena se srovnává jen s podkategorií: levná věc vedle drahých z jiné podkategorie riziko nemá', async () => {
+    // Hlavní kategorie s podkategoriemi A (drahé zboží) a B (prázdná). Myčka za 5 000 Kč v B dřív dostala +30,
+    // protože se při málo inzerátech v B brala cena celé hlavní kategorie (auta, bazény…).
+    const parent = await prisma.category.findFirst({ where: { slug: cat.slug, parentId: null }, include: { children: { orderBy: { position: 'asc' } } } });
+    const [subA, subB] = parent.children.filter((c) => c.slug !== cat.sub);
+    const redis = new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379');
+    const clearCache = async () => { const keys = await redis.keys('pricemed:*'); if (keys.length) await redis.del(...keys); };
+    await clearCache();
+    const owner = await prisma.user.findUnique({ where: { email: 'demo3@dejinzerat.cz' } }); // jiný prodejce, ať se nepočítá do hodinového limitu
+    for (let i = 0; i < 10; i++) {
+      const l = await prisma.listing.create({ data: { slug: 'drahe', title: `Drahé zboží ${i}`, description: `Drahé zboží pro test ceny. Kód ${RUN}.`, price: 200000, priceCzk: 200000, currency: 'CZK', categoryId: subA.id, userId: owner.id, city: 'Brno', region: 'JM', offerType: 'SELL', status: 'ACTIVE', publishedAt: new Date(), createdAt: new Date(Date.now() - 3 * 864e5) } });
+      created.push(l.id);
+    }
+    const cheapInB = await post({ subSlug: subB.slug, title: 'Vysokotlaká myčka', description: `Vysokotlaká myčka, plně funkční, hadice a pistole. Kód ${RUN}.`, price: 5000 });
+    assert.equal(cheapInB.status, 201, JSON.stringify(cheapInB.body));
+    assert.equal(cheapInB.body.risk, 0, `myčka v jiné podkategorii: riziko ${cheapInB.body.risk} (${JSON.stringify(cheapInB.body.moderation)})`);
+    assert.equal(cheapInB.body.status, 'ACTIVE');
+    // Ve stejné podkategorii s dost inzeráty kontrola ceny dál funguje
+    await clearCache();
+    const cheapInA = await post({ subSlug: subA.slug, title: 'Levné zboží', description: `Podezřele levné zboží ve stejné podkategorii. Kód ${RUN}.`, price: 5000 });
+    assert.equal(cheapInA.body.risk, 30, JSON.stringify(cheapInA.body));
+    assert.ok(cheapInA.body.moderation.includes('Podezřele nízká cena'));
+    await clearCache();
+    redis.disconnect();
   });
 
   await check('bez registrace: podezřelý obsah se odmítne hned – bez účtu a bez e-mailu', async () => {
