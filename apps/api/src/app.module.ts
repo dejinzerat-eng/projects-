@@ -32,11 +32,12 @@ import { NoticesAdminController, NoticesController } from './notices/notices.con
 import { SearchService } from './search/search.service';
 import { SeoAdminController, SeoController } from './seo/seo.controller';
 import { SupportController } from './support/support.controller';
+import { StatsController } from './stats/stats.controller';
 import { UsersController } from './users/users.controller';
 
 @Module({
   imports: [ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 300 }])],
-  controllers: [HealthController, AuthController, DiscoveryController, GuestListingController, ListingsController, MessagesController, UsersController, MediaController, JobsController, NoticesController, NoticesAdminController, SeoController, SeoAdminController, LegacyAdminController, LegacyPublicController, BannersController, BannersAdminController, FeedsAdminController, PartnerApplicationsController, ExportPublicController, ExportAdminController, BulkEmailAdminController, NewsletterController, SupportController, ...ADMIN_CONTROLLERS],
+  controllers: [HealthController, AuthController, DiscoveryController, GuestListingController, ListingsController, MessagesController, UsersController, MediaController, JobsController, NoticesController, NoticesAdminController, SeoController, SeoAdminController, LegacyAdminController, LegacyPublicController, BannersController, BannersAdminController, FeedsAdminController, PartnerApplicationsController, ExportPublicController, ExportAdminController, BulkEmailAdminController, NewsletterController, SupportController, StatsController, ...ADMIN_CONTROLLERS],
   providers: [
     PrismaService, RedisService, MailerService, SmsService, StorageService, SearchService, AuthService, ListingsService, JobsService, LegacyImportService, FeedImportService, FeedExportService, BulkEmailService, ...ADMIN_PROVIDERS,
     { provide: APP_GUARD, useClass: ThrottlerGuard },

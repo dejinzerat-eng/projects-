@@ -236,6 +236,7 @@ model Listing {
   images        ListingImage[]
   favorites     Favorite[]
   conversations Conversation[]
+  statDays      ListingStatDay[]
 
   @@index([status, categoryId])
   @@index([userId, status])
@@ -886,4 +887,18 @@ model SupportFaq {
   updatedAt  DateTime @updatedAt
 
   @@index([active, position])
+}
+
+/// Denní statistiky inzerátu pro prodejce (docs/STATISTIKY-PRODEJCE.md): zobrazení detailu, telefonu a e-mailu.
+/// Den podle času v Praze. Vlastní návštěvy a návštěvy týmu se nepočítají.
+model ListingStatDay {
+  listingId    String
+  listing      Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  day          DateTime @db.Date
+  views        Int      @default(0)
+  phoneReveals Int      @default(0)
+  emailReveals Int      @default(0)
+
+  @@id([listingId, day])
+  @@index([day])
 }

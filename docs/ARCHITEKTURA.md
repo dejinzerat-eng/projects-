@@ -48,6 +48,6 @@ Klíčová rozhodnutí:
 - AI asistent (Claude): popis z několika slov, rozpoznání nevhodného obsahu z textu i fotek
 - Doporučení podle historie hledání, „podobné“ přes vektorové hledání
 - Mapa inzerátů
-- Firemní profily s vlastní stránkou, statistiky pro prodejce
+- Firemní profily s vlastní stránkou (statistiky pro prodejce hotové – docs/STATISTIKY-PRODEJCE.md)
 - Mobilní aplikace (React Native / Expo), push notifikace, rychlé vložení z fotoaparátu
 - Slovenská jazyková verze a další trhy

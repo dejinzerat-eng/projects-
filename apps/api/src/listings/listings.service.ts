@@ -8,6 +8,7 @@ import { config } from '../common/config';
 import { PrismaService } from '../common/prisma.service';
 import { RedisService } from '../common/redis.service';
 import { LISTING_INCLUDE, SearchService } from '../search/search.service';
+import { recordListingStat } from '../stats/seller-stats';
 import { ZodPipe } from '../common/zod';
 import { contentHash, isWeakHash, normalizeText, PHASH_MAX_DISTANCE } from './duplicates';
 import { isBlockedRisk, nextExpiry, nextStatus, REVIEW_SCORE, RISKY_CONTENT_CODE, RISKY_CONTENT_MESSAGE } from './lifecycle';
@@ -360,6 +361,7 @@ export class ListingsService {
     if (!l || l.status === 'DELETED' || (!isOwner && !staff && ['DRAFT', 'PENDING', 'REJECTED'].includes(l.status))) throw new NotFoundException('Inzerát neexistuje nebo byl odstraněn.');
     if (!isOwner && !staff && (await this.redis.lock(`view:${id}:${viewer?.id ?? ip}`, 3600))) {
       await this.prisma.listing.update({ where: { id }, data: { views: { increment: 1 } } });
+      await recordListingStat(this.prisma, id, 'views'); // denní statistika pro prodejce (docs/STATISTIKY-PRODEJCE.md)
     }
     const [rating, activeCount, favCount, isFavorite] = await Promise.all([
       this.prisma.review.aggregate({ where: { sellerId: l.userId }, _avg: { rating: true }, _count: true }),
@@ -384,6 +386,7 @@ export class ListingsService {
     const blocked = !!l && l.userId !== viewer.id && (await this.prisma.block.count({ where: { OR: [{ blockerId: l.userId, blockedId: viewer.id }, { blockerId: viewer.id, blockedId: l.userId }] } })) > 0;
     if (!l?.user.phone || !canRevealPhone(l.status, l.user, blocked)) throw new NotFoundException('Prodejce telefon nezveřejnil.');
     if ((await this.redis.incr(`phone:${viewer.id}`, 86400)) > 50) throw new BadRequestException('Denní limit zobrazení telefonu vyčerpán.');
+    await this.countReveal(id, l.userId, viewer, 'phoneReveals');
     return { phone: l.user.phone };
   }
 
@@ -392,7 +395,14 @@ export class ListingsService {
     const blocked = !!l && l.userId !== viewer.id && (await this.prisma.block.count({ where: { OR: [{ blockerId: l.userId, blockedId: viewer.id }, { blockerId: viewer.id, blockedId: l.userId }] } })) > 0;
     if (!l || !canRevealEmail(l.status, l.user, blocked)) throw new NotFoundException('Prodejce e-mail nezveřejnil.');
     if ((await this.redis.incr(`email:${viewer.id}`, 86400)) > 50) throw new BadRequestException('Denní limit zobrazení e-mailu vyčerpán.');
+    await this.countReveal(id, l.userId, viewer, 'emailReveals');
     return { email: l.user.email };
+  }
+
+  /** Statistika pro prodejce: jeden zájemce se u inzerátu počítá nejvýš jednou za 24 h; vlastník a tým se nepočítají. */
+  private async countReveal(id: string, ownerId: string, viewer: AuthUser, kind: 'phoneReveals' | 'emailReveals') {
+    if (viewer.id === ownerId || can(viewer.role, 'listings.read')) return;
+    if (await this.redis.lock(`${kind === 'phoneReveals' ? 'phonestat' : 'emailstat'}:${id}:${viewer.id}`, 86400)) await recordListingStat(this.prisma, id, kind);
   }
 
   async similar(id: string) {
