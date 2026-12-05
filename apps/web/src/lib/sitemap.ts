@@ -17,12 +17,13 @@ export const meta = () => api<SitemapMeta>('/seo/sitemap', { revalidate: 3600, a
 const x = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const iso = (d: string | Date | null | undefined) => (d ? new Date(d).toISOString() : undefined);
 
-export function urlset(urls: Url[]) {
+/** maxAge = jak dlouho smí CDN soubor držet (s); inzeráty a profily krátce, aby v nich nezůstaly skryté/smazané adresy (404). */
+export function urlset(urls: Url[], maxAge = 3600) {
   const body = urls.map((u) => {
     const lm = iso(u.lastmod);
     return `<url><loc>${x(abs(u.loc))}</loc>${lm ? `<lastmod>${lm}</lastmod>` : ''}${u.changefreq ? `<changefreq>${u.changefreq}</changefreq>` : ''}${u.priority != null ? `<priority>${u.priority}</priority>` : ''}</url>`;
   }).join('\n');
-  return xml(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>`);
+  return xml(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>`, maxAge);
 }
 
 export function sitemapIndex(files: { loc: string; lastmod?: string | Date | null }[]) {
@@ -30,8 +31,9 @@ export function sitemapIndex(files: { loc: string; lastmod?: string | Date | nul
   return xml(`<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</sitemapindex>`);
 }
 
-function xml(s: string) {
-  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n${s}`, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400' } });
+function xml(s: string, maxAge = 3600) {
+  // Dříve stale-while-revalidate=86400: CDN mohla den rozdávat sitemapu s už skrytými inzeráty → chyby 404 v auditu
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n${s}`, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': `public, max-age=0, s-maxage=${maxAge}, stale-while-revalidate=${maxAge}` } });
 }
 
 const maxDate = (ds: (string | null | undefined)[]) => ds.reduce<string | null>((m, d) => (d && (!m || d > m) ? d : m), null);

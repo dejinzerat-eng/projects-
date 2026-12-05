@@ -19,3 +19,4 @@ export * from './home-latest';
 export * from './image-url';
 export * from './listing-url';
 export * from './moderation-reasons';
+export * from './seo-text';

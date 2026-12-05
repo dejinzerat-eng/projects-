@@ -11,14 +11,14 @@ import { ListingGrid } from '@/components/listing-card';
 import { ReportButton } from '@/components/report-button';
 import { SellerStatus } from '@/components/seller-status';
 import { ShareButton } from '@/components/share-button';
-import { can, listingPath, parseVideoUrl } from '@dej/shared';
+import { can, DESC_FILLERS, fitDescription, fitTitle, listingPath, parseVideoUrl } from '@dej/shared';
 import { TeamMessageButton } from '@/components/admin/team-message';
 import { PromoteSwitches } from '@/components/admin/promote-switches';
 import { TrackView } from '@/components/track-view';
 import { api, ApiError, getMe } from '@/lib/api';
 import { getFavoriteIds } from '@/lib/favorites';
 import { listingJsonLd } from '@/lib/jsonld';
-import { social } from '@/lib/seo';
+import { SITE_NAME, social } from '@/lib/seo';
 import { ago, CONDITION_LABEL, OFFER_LABEL, plural, price, STATUS_LABEL } from '@/lib/format';
 import type { FilterDef, ListingCard } from '@/lib/types';
 import { BackButton } from '@/components/back-button';
@@ -59,9 +59,12 @@ async function gone(id: string, orNotFound = true) {
 export async function listingDetailMetadata(ref: string): Promise<Metadata> {
   const l = await load(ref);
   const path = listingPath(l);
-  const desc = `${price(l.price, l.priceNegotiable, l.currency, l.offerType)} · ${l.city} · ${l.description.slice(0, 140).replace(/\s+/g, ' ')}`;
+  const pr = price(l.price, l.priceNegotiable, l.currency, l.offerType);
+  // Titulek do 60 znaků, popis 110–160 znaků (docs/SEO-DELKY.md)
+  const title = fitTitle([`${l.title} – ${pr}, ${l.city} | ${SITE_NAME}`, `${l.title} – ${pr} | ${SITE_NAME}`, `${l.title} | ${SITE_NAME}`], { head: l.title, tail: ` | ${SITE_NAME}` });
+  const desc = fitDescription(`${pr} · ${l.city} · ${l.description}`, [`Inzerát na ${SITE_NAME} – kontaktujte prodejce zprávou zdarma.`, ...DESC_FILLERS]);
   return {
-    title: `${l.title} – ${price(l.price, l.priceNegotiable, l.currency, l.offerType)}, ${l.city}`, description: desc,
+    title: { absolute: title }, description: desc,
     alternates: { canonical: path },
     ...social({ title: l.title, description: desc, path, image: l.images[0]?.url, type: 'article' }),
     robots: ['ACTIVE', 'RESERVED'].includes(l.status) ? undefined : { index: false },

@@ -95,3 +95,21 @@ export function regionCounts(rows: { region: string; count: number }[]): { regio
   const by = new Map(rows.map((r) => [r.region, r.count]));
   return CZ_REGIONS.map((region) => ({ region, count: by.get(region) ?? 0 }));
 }
+
+/**
+ * Lokality pro sitemapu: jen inzeráty, které stránka lokality opravdu ukáže – vyhledávání bere
+ * obec podle názvu a kraje (kraj obce nebo prázdný). Inzerát „Brno“ s jiným krajem by jinak dal
+ * do sitemapy prázdnou stránku s noindex (audit Ahrefs, docs/SEO-DELKY.md).
+ */
+export function sitemapLocations(rows: { cat: string; city: string; region: string | null; n: bigint | number }[], cityRegion: Map<string, string>) {
+  const sum = new Map<string, { category: string; city: string; count: number }>();
+  for (const r of rows) {
+    const reg = cityRegion.get(r.city);
+    if (!reg || (r.region && r.region !== reg)) continue;
+    const key = `${r.cat}\u0000${r.city}`;
+    const cur = sum.get(key) ?? { category: r.cat, city: r.city, count: 0 };
+    cur.count += Number(r.n);
+    sum.set(key, cur);
+  }
+  return [...sum.values()];
+}
