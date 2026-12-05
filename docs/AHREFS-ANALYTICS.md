@@ -6,7 +6,7 @@ Web posílá návštěvnost do Ahrefs Web Analytics (projekt **dejinzerat.cz** v
 
 - Skript `https://analytics.ahrefs.com/analytics.js` s klíčem projektu vkládá komponenta `apps/web/src/components/ahrefs-analytics.tsx` (v `app/layout.tsx`). Pravidla jsou v `apps/web/src/lib/ahrefs.ts`.
 - Ahrefs **nepoužívá cookies ani localStorage**, proto se načítá **bez souhlasu** z cookie lišty (§ 89 odst. 3 zák. 127/2005 Sb. se týká ukládání do prohlížeče). Google Analytics dál běží jen po kliknutí na **Přijmout**, beze změny.
-- Měří se **jen na ostré adrese** (`www.dejinzerat.cz` a `dejinzerat.cz`). Na `dejinzerat.vercel.app`, náhledech Vercelu a lokálně se skript nenačte.
+- Měří se **jen na ostré adrese** (`www.dejinzerat.cz` a `dejinzerat.cz`, pevný seznam v `lib/ahrefs.ts`; jiné domény jde zadat proměnnou `NEXT_PUBLIC_AHREFS_HOSTS`, oddělené čárkou). Na `dejinzerat.vercel.app`, náhledech Vercelu a lokálně se skript nenačte. Pozor: `NEXT_PUBLIC_SITE_URL` se v prohlížeči nedá použít – na Vercelu při sestavení není, proto pevný seznam.
 - **Neměří se** soukromé části a stránky otevírané tajným odkazem z e-mailu: `/admin…`, `/muj-ucet…`, `/zpravy…`, `/obnova-hesla`, `/overeni-emailu`, `/potvrzeni-inzeratu`, `/odhlaseni-novinek`, `/podpora/<číslo dotazu>`. Když návštěvník do nich přejde z veřejné stránky, skript nic neodešle ani při kliknutí.
 - Do Ahrefsu posíláme **adresu bez parametrů** – hledaný text, tokeny ani klíče z e-mailů neodchází. Zůstávají jen `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content` a `ref`, aby šlo poznat, odkud návštěva přišla (kampaně, e-maily).
 - Předchozí adresa z našeho webu (referrer) jde bez parametrů. Cizí zdroje (Google, Seznam, Bazoš…) zůstávají celé.
@@ -37,5 +37,5 @@ Po nasazení otevřít v Ahrefsu Web Analytics › projekt dejinzerat.cz › **R
 ## Testy
 
 - `node --test scripts/ahrefs-analytics.test.mjs` – pravidla (které stránky, čištění adresy a referreru, ostrá doména).
-- `node scripts/ahrefs-analytics.mjs` – skutečný prohlížeč proti místnímu webu sestavenému s `NEXT_PUBLIC_SITE_URL=https://www.dejinzerat.cz` (prohlížeč si www.dejinzerat.cz přesměruje na místní web, události do Ahrefsu zachytí a zkontroluje, nic neodchází). Ověří načtení skriptu s klíčem, jedno zobrazení na stránku, čisté adresy, neměření administrace (přihlášený správce) a stránek s tokeny, referrer a dejinzerat.vercel.app.
+- `node scripts/ahrefs-analytics.mjs` – skutečný prohlížeč proti místnímu produkčnímu buildu (`next build` + `next start`, bez zvláštních proměnných – stejně jako na Vercelu) (prohlížeč si www.dejinzerat.cz přesměruje na místní web, události do Ahrefsu zachytí a zkontroluje, nic neodchází). Ověří načtení skriptu s klíčem, jedno zobrazení na stránku, čisté adresy, neměření administrace (přihlášený správce) a stránek s tokeny, referrer a dejinzerat.vercel.app.
 - `pnpm --filter @dej/api test` – mimo jiné kontrola, že migrace a seed mají stejné texty.

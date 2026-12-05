@@ -27,13 +27,16 @@ export function isTrackedPath(pathname: string): boolean {
   return !PRIVATE_PREFIXES.some((x) => (x.endsWith('/') ? p.startsWith(x) : p === x || p.startsWith(`${x}/`)));
 }
 
-/** Měří se jen na hostiteli ostré adresy webu (www i bez www). */
-export function isProductionHost(hostname: string, site: string): boolean {
-  let siteHost: string;
-  try { siteHost = new URL(site).hostname.toLowerCase(); } catch { return false; }
-  if (!siteHost || siteHost === 'localhost' || siteHost.endsWith('.vercel.app')) return false;
-  const bare = (h: string) => h.toLowerCase().replace(/^www\./, '');
-  return bare(hostname) === bare(siteHost);
+/**
+ * Ostré domény, na kterých se měří. Pevný seznam: v prohlížeči proměnná NEXT_PUBLIC_SITE_URL na Vercelu
+ * k dispozici není (SITE tam spadne na localhost). Jiné domény jde zadat v NEXT_PUBLIC_AHREFS_HOSTS (oddělené čárkou).
+ */
+export const AHREFS_HOSTS = (process.env.NEXT_PUBLIC_AHREFS_HOSTS ?? 'www.dejinzerat.cz,dejinzerat.cz')
+  .split(',').map((h) => h.trim().toLowerCase()).filter(Boolean);
+
+/** Měří se jen na ostré doméně (ne na dejinzerat.vercel.app, náhledech Vercelu ani lokálně). */
+export function isProductionHost(hostname: string, hosts: string[] = AHREFS_HOSTS): boolean {
+  return hosts.includes(hostname.toLowerCase());
 }
 
 /** Adresa stránky pro Ahrefs: cesta + jen povolené parametry (utm_*, ref). */

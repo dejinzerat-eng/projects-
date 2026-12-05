@@ -2,7 +2,6 @@
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { AHREFS_KEY, AHREFS_SRC, cleanLocation, cleanReferrer, isProductionHost, isTrackedPath } from '@/lib/ahrefs';
-import { SITE } from '@/lib/seo';
 
 type AhrefsWindow = Window & { AhrefsAnalytics?: { sendEvent: (name: string) => void } };
 
@@ -41,7 +40,7 @@ function hideReferrerParams() {
 export function AhrefsAnalytics() {
   const pathname = usePathname() ?? '/';
   useEffect(() => {
-    if (!AHREFS_KEY || !isProductionHost(location.hostname, SITE)) return;
+    if (!AHREFS_KEY || !isProductionHost(location.hostname)) return;
     if (!isTrackedPath(pathname)) {
       // Na neměřené stránce (např. po přechodu do administrace) skript kliknutí a formuláře zahodí: bez klíče nic neodešle.
       script?.removeAttribute('data-key');
