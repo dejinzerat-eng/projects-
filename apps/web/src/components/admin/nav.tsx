@@ -1,11 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart3, LifeBuoy, GalleryHorizontal, Building2, FileText, Flag, Globe, Handshake, History, Import, LayoutList, Mail, MessagesSquare, Palette, Rss, Settings, ShieldAlert, Tags, Users, Wallet } from 'lucide-react';
+import { BarChart3, TrendingUp, LifeBuoy, GalleryHorizontal, Building2, FileText, Flag, Globe, Handshake, History, Import, LayoutList, Mail, MessagesSquare, Palette, Rss, Settings, ShieldAlert, Tags, Users, Wallet } from 'lucide-react';
 import type { Permission } from '@dej/shared';
 
 const ITEMS: { href: string; label: string; icon: typeof BarChart3; perm: Permission }[] = [
   { href: '/admin', label: 'Přehled', icon: BarChart3, perm: 'stats.read' },
+  { href: '/admin/navstevnost', label: 'Návštěvnost', icon: TrendingUp, perm: 'stats.read' },
   { href: '/admin/inzeraty', label: 'Inzeráty', icon: LayoutList, perm: 'listings.read' },
   { href: '/admin/nahlaseni', label: 'Nahlášení', icon: Flag, perm: 'reports.read' },
   { href: '/admin/nezakonny-obsah', label: 'Nezákonný obsah', icon: ShieldAlert, perm: 'reports.handle' },

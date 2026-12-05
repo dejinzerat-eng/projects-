@@ -19,6 +19,7 @@ import { AuditQuery, auditWhere, encodeCursor } from './audit-query';
 import { ListingPolicyService } from './listing-policy.service';
 import { StorageService } from '../media/storage.service';
 import { canPurge } from './purge';
+import { addDays, dayToDate, pragueDay } from '../stats/seller-stats';
 
 const STATUSES = LISTING_STATUSES;
 /** Administrace: přehled, moderace inzerátů, auditní log. Oprávnění podle mapy rolí (@Can). */
@@ -61,7 +62,15 @@ export class AdminController {
       daily: daily.map((d) => ({ date: d.d.toISOString().slice(0, 10), listings: Number(d.listings), users: Number(d.users) })),
       searchEngine: this.search.usingMeili ? 'Meilisearch' : 'PostgreSQL (záložní)',
       composeTime: await this.composeTime(month),
+      traffic: await this.traffic7(),
     };
+  }
+
+  /** Návštěvnost za posledních 7 dní (včetně dneška) pro dlaždici v Přehledu – docs/NAVSTEVNOST.md */
+  private async traffic7() {
+    const from = dayToDate(addDays(pragueDay(), -6));
+    const t = await this.prisma.trafficDay.aggregate({ where: { dim: 'all', day: { gte: from } }, _sum: { views: true, visits: true } }).catch(() => null);
+    return { visits7: t?._sum.visits ?? 0, views7: t?._sum.views ?? 0 };
   }
 
   /** Doba vložení inzerátu (od otevření průvodce po zveřejnění) za posledních 30 dní – cíl je do 60 s. */
