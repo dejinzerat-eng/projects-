@@ -10,11 +10,12 @@ import { useAct, useReasonDialog } from './dialog';
 import { PhotoButton } from '../lightbox';
 import { PromoteSwitches } from './promote-switches';
 import { TeamMessageButton } from './team-message';
+import { ChangeCategoryButton } from './change-category';
 
 interface Row {
   id: string; slug: string; title: string; price: number | null; priceNegotiable: boolean; image: string | null; status: string; spamScore: number;
   riskReasons: string[]; riskLabels: string[]; images: { id: string; url: string; thumbUrl: string }[]; openReports: number;
-  userEmail: string; userName: string; userId: string; userStatus: string; description: string; createdAt: number; city: string; categoryName: string;
+  userEmail: string; userName: string; userId: string; userStatus: string; description: string; createdAt: number; city: string; categoryName: string; categoryId: string; parentCategoryName?: string | null;
   rejectReason: string | null; topUntil: string | null; highlightedUntil: string | null; currency?: string; offerType?: string;
 }
 
@@ -104,7 +105,7 @@ export function ModerationList({ rows, perms, counts }: { rows: Row[]; perms: Pe
               {r.userStatus !== 'ACTIVE' && <span className="badge bg-danger-soft text-danger">{r.userStatus === 'RESTRICTED' ? 'Účet omezen' : 'Účet zablokován'}</span>}
               {isTop && <span className="badge bg-top-soft">Top do {until(r.topUntil!)}</span>}
               {isHighlighted && <span className="badge bg-top-soft">Zvýrazněno do {until(r.highlightedUntil!)}</span>}
-              <span className="text-muted">{r.categoryName} · {r.city} · {ago(r.createdAt)}</span>
+              <span className="text-muted">{r.parentCategoryName ? `${r.parentCategoryName} › ` : ''}{r.categoryName} · {r.city} · {ago(r.createdAt)}</span>
             </div>
             {r.images.length > 0 ? (
               <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={`Fotografie (${r.images.length})`}>
@@ -129,6 +130,7 @@ export function ModerationList({ rows, perms, counts }: { rows: Row[]; perms: Pe
               {canModerate && r.status !== 'ACTIVE' && actionButton(r, 'approve', r.status === 'DELETED' ? 'Obnovit' : 'Schválit', r.status === 'DELETED' ? 'Obnovuji…' : 'Schvaluji…', 'bg-trust text-white', () => moderate(r, 'approve'))}
               {canModerate && r.status !== 'REJECTED' && r.status !== 'DELETED' && actionButton(r, 'reject', 'Zamítnout', 'Zamítám…', 'btn-outline', () => moderate(r, 'reject'))}
               {canEdit && r.status !== 'DELETED' && <button type="button" onClick={() => setEdit(r)} disabled={!!busy && busy.startsWith(`${r.id}:`)} className="btn btn-outline btn-sm disabled:opacity-60">Upravit</button>}
+              {canEdit && r.status !== 'DELETED' && <ChangeCategoryButton listing={{ id: r.id, title: r.title, categoryId: r.categoryId }} />}
               {canModerate && r.status !== 'DELETED' && actionButton(r, 'delete', 'Smazat', 'Mažu…', 'btn-danger', () => moderate(r, 'delete'))}
               {canModerate && (r.status === 'DELETED' || r.status === 'REJECTED') && actionButton(r, 'purge', 'Smazat natrvalo', 'Mažu natrvalo…', 'btn-danger', () => purge(r))}
             </div>
