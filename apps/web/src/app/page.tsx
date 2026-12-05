@@ -79,7 +79,7 @@ export default async function Home() {
         </div>
       </HomeHero>
 
-      <Section id="kat" title="Kategorie" compact>
+      <Section id="kat" title="Kategorie" hideTitle>
         {/* Karty kategorií s 3D ilustrací (vybráno 29. 11. 2026, docs/IKONY-KATEGORII.md) */}
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5 lg:gap-3">
           {cats.map((c) => (
