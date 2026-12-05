@@ -5,7 +5,7 @@ import { access, NoAccess } from '../_access';
 
 type A = { id: string; action: string; targetType: string; targetId: string; meta: Record<string, unknown> | null; createdAt: string; actor: { id: string; name: string; email: string; role: Role } };
 const ACTIONS: Record<string, string> = {
-  'listing.approve': 'Schválení inzerátu', 'listing.reject': 'Zamítnutí inzerátu', 'listing.delete': 'Smazání inzerátu', 'listing.staff_edit': 'Úprava cizího inzerátu', 'listing.promote': 'Přidělení propagace', 'listing.reinstate': 'Obnovení inzerátu po námitce',
+  'listing.approve': 'Schválení inzerátu', 'listing.reject': 'Zamítnutí inzerátu', 'listing.delete': 'Smazání inzerátu', 'listing.staff_edit': 'Úprava cizího inzerátu', 'listing.category_change': 'Změna kategorie inzerátu', 'listing.promote': 'Přidělení propagace', 'listing.reinstate': 'Obnovení inzerátu po námitce',
   'report.resolved': 'Vyřízení nahlášení', 'report.dismissed': 'Zamítnutí nahlášení', 'report.view_conversation': 'Zobrazení nahlášené konverzace', 'user.role': 'Změna role', 'user.block': 'Zablokování účtu', 'user.unblock': 'Odblokování účtu',
   'user.restrict': 'Omezení účtu', 'user.lift_restriction': 'Zrušení omezení', 'user.resend_verification': 'Nový ověřovací e-mail', 'business.update': 'Úprava firmy', 'business.verify': 'Ruční ověření firmy', 'business.unverify': 'Zrušení ověření firmy', 'business.verify_ares': 'Ověření firmy v ARES',
   'category.create': 'Nová kategorie', 'category.update': 'Úprava kategorie', 'category.move': 'Přesun kategorie', 'category.reorder': 'Pořadí kategorie', 'category.delete': 'Smazání kategorie', 'category.intro': 'Úvodní text kategorie',

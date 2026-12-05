@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { cleanParams, effectiveFilters, type FilterDef } from '@dej/shared';
+import { cleanParams, effectiveFilters, moveParams, type FilterDef } from '@dej/shared';
 
 const defs: FilterDef[] = [
   { key: 'brand', label: 'Značka', type: 'select', options: ['Škoda', 'BMW'] },
@@ -42,5 +42,27 @@ describe('effectiveFilters', () => {
   });
   it('ignoruje poškozené definice z databáze', () => {
     assert.deepEqual(effectiveFilters('x', 'nesmysl', 'y', [{ key: 'a' }, null, { key: 'b', label: 'B', type: 'boolean' }]).map((x) => x.key), ['b']);
+  });
+});
+
+describe('moveParams (změna kategorie v administraci)', () => {
+  const phones: FilterDef[] = [
+    { key: 'brand', label: 'Značka', type: 'select', options: ['Apple', 'Samsung', 'Jiná'] },
+    { key: 'storage', label: 'Úložiště', type: 'select', options: ['64 GB', '128 GB'] },
+  ];
+  it('ponechá parametry, které nová kategorie zná a hodnota v ní platí', () => {
+    const r = moveParams(defs, [...defs.slice(0, 2)], { brand: 'Škoda', year: 2018, warranty: true });
+    assert.deepEqual(r.values, { brand: 'Škoda', year: 2018 });
+    assert.deepEqual(r.dropped, [{ key: 'warranty', label: 'Záruka', value: true }]);
+  });
+  it('zahodí hodnotu mimo nabídku nové kategorie a pojmenuje ji popiskem ze staré', () => {
+    const r = moveParams(defs, phones, { brand: 'Škoda', year: 2018 });
+    assert.deepEqual(r.values, {});
+    assert.deepEqual(r.dropped.map((d) => d.label), ['Značka', 'Rok výroby']);
+  });
+  it('převezme platnou hodnotu se stejným klíčem a nevadí mu prázdné nebo chybné parametry', () => {
+    assert.deepEqual(moveParams(defs, phones, { brand: 'Jiná', size: [] }), { values: { brand: 'Jiná' }, dropped: [] });
+    assert.deepEqual(moveParams(defs, phones, null), { values: {}, dropped: [] });
+    assert.deepEqual(moveParams(defs, phones, ['x']), { values: {}, dropped: [] });
   });
 });

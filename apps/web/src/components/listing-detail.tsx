@@ -14,6 +14,7 @@ import { ShareButton } from '@/components/share-button';
 import { can, DESC_FILLERS, fitDescription, fitTitle, listingPath, parseVideoUrl } from '@dej/shared';
 import { TeamMessageButton } from '@/components/admin/team-message';
 import { PromoteSwitches } from '@/components/admin/promote-switches';
+import { ChangeCategoryButton } from '@/components/admin/change-category';
 import { TrackView } from '@/components/track-view';
 import { api, ApiError, getMe } from '@/lib/api';
 import { getFavoriteIds } from '@/lib/favorites';
@@ -25,7 +26,7 @@ import { BackButton } from '@/components/back-button';
 
 interface Detail {
   /** number = číslo inzerátu na konci adresy (docs/ADRESY-INZERATU.md) */
-  id: string; number: number; slug: string; title: string; description: string; price: number | null; priceNegotiable: boolean; currency: string;
+  id: string; number: number; slug: string; title: string; description: string; categoryId: string; price: number | null; priceNegotiable: boolean; currency: string;
   condition: string | null; offerType: string; status: string; city: string; region: string; zip: string | null; attributes: Record<string, unknown>;
   videoUrl: string | null; views: number; publishedAt: string | null; createdAt: string; expiresAt: string;
   images: { url: string; thumbUrl: string; width?: number | null }[]; category: { slug: string; name: string; parent: { slug: string; name: string } | null };
@@ -87,6 +88,8 @@ export async function ListingDetail({ refId, path, search = '' }: { refId: strin
     can(me?.role, 'listings.promote') ? api<Promotion>(`/admin/listings/${l.id}/promote`).catch(() => null) : Promise.resolve(null),
   ]);
   const canMessage = can(me?.role, 'support.handle') && !l.isOwner;
+  // Změna kategorie přímo u inzerátu (docs/ZMENA-KATEGORIE.md) – kdo smí upravovat cizí inzeráty
+  const canMove = can(me?.role, 'listings.edit');
   const parent = l.category.parent ?? l.category;
   const params2 = l.filters.map((f) => ({ f, v: l.attributes[f.key] })).filter((x) => x.v !== undefined && x.v !== '');
   const fmt = (f: FilterDef, v: unknown) => f.type === 'boolean' ? 'Ano' : f.type === 'range' ? `${new Intl.NumberFormat('cs-CZ').format(Number(v))}${f.unit ? ` ${f.unit}` : ''}` : Array.isArray(v) ? v.join(', ') : String(v);
@@ -113,12 +116,13 @@ export async function ListingDetail({ refId, path, search = '' }: { refId: strin
         </div>
       )}
 
-      {(promo || canMessage) && (
+      {(promo || canMessage || canMove) && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3 pl-4" aria-label="Administrace inzerátu">
           <span className="inline-flex items-center gap-1.5 text-sm"><ShieldCheck className="size-4 text-brand" /><b>Administrace</b>{promo && <> · stav: {STATUS_LABEL[promo.status]}</>}</span>
           <div className="flex flex-wrap items-center gap-2">
             {promo && <PromoteSwitches id={promo.id} topUntil={promo.topUntil} highlightedUntil={promo.highlightedUntil} />}
             {/* Zpráva prodejci od týmu (docs/ZPRAVY-OD-ADMINISTRACE.md) */}
+            {canMove && <ChangeCategoryButton listing={{ id: l.id, title: l.title, categoryId: l.categoryId }} navigate />}
             {canMessage && <TeamMessageButton user={{ id: l.seller.id, name: l.seller.name }} listing={{ id: l.id, title: l.title }} label="Napsat prodejci" />}
             {promo && <Link href={`/admin/inzeraty?status=ALL&q=${promo.id}`} className="btn btn-ghost btn-sm">V administraci</Link>}
           </div>
