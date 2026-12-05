@@ -43,7 +43,8 @@ export async function PartnerPromoStrip({ kind }: { kind: PartnerKind }) {
 /** Tlačítko „Přidat autobazar“ / „Přidat realitní kancelář“ v záhlaví kategorie. */
 export function PartnerCtaButton({ kind }: { kind: PartnerKind }) {
   const k = PARTNER_KINDS[kind];
-  return <Link href={k.applyPath} className="btn btn-outline btn-sm"><Store className="size-4 text-brand" />{k.cta}</Link>;
+  // Na telefonu se text zalomí do dvou řádků, aby se tlačítko vešlo vedle nadpisu kategorie
+  return <Link href={k.applyPath} className="btn btn-outline btn-sm h-auto min-h-11 max-w-[9.5rem] whitespace-normal py-1 text-left leading-tight sm:min-h-9 sm:max-w-none sm:whitespace-nowrap"><Store className="size-4 shrink-0 text-brand" />{k.cta}</Link>;
 }
 
 /** Pruh pod výpisem kategorie: pozvánka pro firmy + odkaz na seznam firem. */

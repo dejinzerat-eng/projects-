@@ -1,5 +1,5 @@
 'use client';
-import { BellPlus, BellRing } from 'lucide-react';
+import { BellPlus, BellRing, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { SearchParams } from '@dej/shared';
@@ -27,9 +27,12 @@ export function SaveSearch({ params, label, savedId = null }: { params: SearchPa
       else toast((e as Error).message, 'error');
     } finally { setBusy(false); }
   }
+  // Jen ikona zvonku (Kos 2026-12-05) – popis má v aria-label a title; 44 px na telefonu, při čekání se točí kolečko
+  const text = id ? 'Hlídáte – kliknutím hlídání zrušíte' : 'Hlídat nové inzeráty';
   return (
-    <button onClick={toggle} disabled={busy} aria-pressed={!!id} title={id ? 'Zrušit hlídání' : undefined} className="btn btn-outline btn-sm">
-      {id ? <BellRing className="size-4 text-brand" /> : <BellPlus className="size-4" />}{id ? 'Hlídáte' : 'Hlídat nové inzeráty'}
+    <button onClick={toggle} disabled={busy} aria-busy={busy} aria-pressed={!!id} aria-label="Hlídat nové inzeráty" title={text}
+      className={`btn btn-sm w-11 shrink-0 px-0 sm:w-9 ${id ? 'border border-brand bg-brand-soft text-brand-ink' : 'btn-outline'}`}>
+      {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : id ? <BellRing className="size-4 text-brand" aria-hidden /> : <BellPlus className="size-4" aria-hidden />}
     </button>
   );
 }
