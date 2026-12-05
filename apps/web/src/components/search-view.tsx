@@ -69,12 +69,13 @@ export async function SearchView({ searchParams, category, sub, basePath, headin
           {subCat && <><span>/</span><Link href={`/kategorie/${cat!.slug}/${subCat.slug}`} className="hover:text-ink">{subCat.name}</Link></>}
         </>}
       </nav>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="h-display text-2xl font-bold sm:text-3xl">{title}</h1>
+      {/* Tlačítka vpravo vedle nadpisu (i na telefonu) – „Přidat autobazar / realitní kancelář“ + zvonek hlídání, ať nezabírají místo pod nadpisem */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="h-display text-2xl font-bold [overflow-wrap:anywhere] sm:text-3xl">{title}</h1>
           <p className="mt-0.5 text-sm text-muted">{plural(res.total, 'inzerát', 'inzeráty', 'inzerátů')}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {partnerKind && <PartnerCtaButton kind={partnerKind} />}
           <SaveSearch key={savedSearchKey(p)} params={p} savedId={saved.get(savedSearchKey(p)) ?? null} label={[p.q, subCat?.name ?? cat?.name, p.city ?? (p.lat != null ? 'v okolí mé polohy' : p.region ? regionName(p.region) : ''), p.priceMax ? `do ${p.priceMax} Kč` : ''].filter(Boolean).join(', ') || 'Všechny inzeráty'} />
         </div>
