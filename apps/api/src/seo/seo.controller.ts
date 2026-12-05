@@ -8,9 +8,9 @@ import { Can } from '../common/permissions';
 import { PrismaService } from '../common/prisma.service';
 import { RedisService } from '../common/redis.service';
 import { ZodPipe } from '../common/zod';
-import { isGone, normalizePath, PageMetaDto, redirectCandidates, RedirectDto, regionCounts, SITEMAP_CHUNK, toDate } from './seo.logic';
+import { isGone, normalizePath, sitemapLocations, PageMetaDto, redirectCandidates, RedirectDto, regionCounts, SITEMAP_CHUNK, toDate } from './seo.logic';
 
-const CZ_CITIES = new Set(CITIES.filter((c) => c.region.length === 3).map((c) => c.name));
+const CITY_REGION = new Map(CITIES.filter((c) => c.region.length === 3).map((c) => [c.name, c.region]));
 const PUBLIC_STATUSES = ['ACTIVE', 'RESERVED'] as const;
 /** Aktivní inzeráty v hlavní kategorii, případně v její podkategorii. */
 const activeIn = (cat?: string, sub?: string) => ({ status: 'ACTIVE' as const, ...(cat ? { category: sub ? { slug: sub, parent: { slug: cat } } : { parent: { slug: cat } } } : {}) });
@@ -29,10 +29,10 @@ export class SeoController {
       this.prisma.category.findMany({ where: { active: true }, select: { id: true, slug: true, parentId: true }, orderBy: { position: 'asc' } }),
       this.prisma.listing.groupBy({ by: ['categoryId'], where: { status: 'ACTIVE' }, _max: { updatedAt: true } }),
       this.prisma.page.findMany({ select: { slug: true, title: true, updatedAt: true }, orderBy: { slug: 'asc' } }),
-      this.prisma.$queryRaw<{ cat: string; city: string; n: bigint }[]>`
-        SELECT p.slug AS cat, l.city, COUNT(*)::bigint AS n FROM "Listing" l
+      this.prisma.$queryRaw<{ cat: string; city: string; region: string; n: bigint }[]>`
+        SELECT p.slug AS cat, l.city, l.region, COUNT(*)::bigint AS n FROM "Listing" l
         JOIN "Category" c ON c.id = l."categoryId" JOIN "Category" p ON p.id = c."parentId"
-        WHERE l.status = 'ACTIVE' AND p.active AND c.active GROUP BY p.slug, l.city`,
+        WHERE l.status = 'ACTIVE' AND p.active AND c.active GROUP BY p.slug, l.city, l.region`,
     ]);
     const last = new Map(lastByCat.map((r) => [r.categoryId, r._max.updatedAt]));
     const parents = cats.filter((c) => !c.parentId);
@@ -42,7 +42,7 @@ export class SeoController {
       const max = dates.length ? new Date(Math.max(...dates.map((d) => d.getTime()))) : null;
       return [{ path: `/kategorie/${p.slug}`, lastModified: max }, ...subs.map((s) => ({ path: `/kategorie/${p.slug}/${s.slug}`, lastModified: last.get(s.id) ?? null }))];
     });
-    const loc = locations.filter((l) => CZ_CITIES.has(l.city)).map((l) => ({ category: l.cat, city: l.city, count: Number(l.n) }));
+    const loc = sitemapLocations(locations, CITY_REGION);
     const byCity = new Map<string, number>();
     for (const l of loc) byCity.set(l.city, (byCity.get(l.city) ?? 0) + l.count);
     return {
@@ -123,8 +123,9 @@ export class SeoController {
   /** Počty aktivních inzerátů podle měst (pro odkazy na lokality). */
   @Get('cities')
   async cities(@Query('kategorie') cat?: string, @Query('pod') sub?: string) {
-    const rows = await this.prisma.listing.groupBy({ by: ['city'], where: activeIn(cat, sub), _count: true });
-    return rows.filter((r) => CZ_CITIES.has(r.city)).map((r) => ({ city: r.city, count: r._count })).sort((a, b) => b.count - a.count);
+    // Stejně jako stránka lokality: obec podle názvu i kraje (jinak odkaz na prázdnou stránku)
+    const rows = await this.prisma.listing.groupBy({ by: ['city', 'region'], where: activeIn(cat, sub), _count: true });
+    return sitemapLocations(rows.map((r) => ({ cat: '', city: r.city, region: r.region, n: r._count })), CITY_REGION).map((r) => ({ city: r.city, count: r.count })).sort((a, b) => b.count - a.count);
   }
 
   /** Počty aktivních inzerátů podle krajů ČR (klikací mapa krajů v kategorii Reality). */

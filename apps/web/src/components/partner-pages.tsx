@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BadgeCheck, Building2, Car, ExternalLink, Gift, House, MapPin, MessageSquare, RefreshCw, Store, Wallet } from 'lucide-react';
-import { PARTNER_KINDS, PARTNER_PROMO, promoSpotsLeft, type PartnerKind } from '@dej/shared';
+import { fitDescription, fitTitle, PARTNER_KINDS, PARTNER_PROMO, promoSpotsLeft, type PartnerKind } from '@dej/shared';
 import { api, getMe } from '@/lib/api';
 import { plural } from '@/lib/format';
 import { social } from '@/lib/seo';
@@ -70,8 +70,8 @@ export async function PartnerCtaCard({ kind }: { kind: PartnerKind }) {
 
 export function applyMetadata(kind: PartnerKind): Metadata {
   const k = PARTNER_KINDS[kind];
-  const title = `${k.cta} zdarma – import nabídky z XML feedu | DEJINZERAT.cz`;
-  const description = `${k.label} na DEJINZERAT.cz: celou nabídku (${k.stock}) zveřejníme zdarma z vašeho XML feedu. Automatická aktualizace každý den, vlastní firemní profil a zprávy od zájemců.`;
+  const title = fitTitle([`${k.cta} zdarma – import nabídky z XML feedu | DEJINZERAT.cz`, `${k.cta} zdarma – import z XML feedu | DEJINZERAT.cz`, `${k.cta} zdarma – XML feed | DEJINZERAT.cz`]);
+  const description = fitDescription(`${k.label} na DEJINZERAT.cz: celou nabídku (${k.stock}) zveřejníme zdarma z vašeho XML feedu, s denní aktualizací a vlastním firemním profilem.`);
   return { title: { absolute: title }, description, alternates: { canonical: k.applyPath }, ...social({ title, description, path: k.applyPath }) };
 }
 
@@ -139,8 +139,8 @@ interface Partner { id: string; name: string; city: string | null; avatarUrl: st
 
 export function directoryMetadata(kind: PartnerKind): Metadata {
   const k = PARTNER_KINDS[kind];
-  const title = `${k.plural} – seznam firem a jejich nabídky | DEJINZERAT.cz`;
-  const description = `${k.plural} na DEJINZERAT.cz: přehled firem a všech jejich aktuálních nabídek (${k.stock}) na jednom místě.`;
+  const title = fitTitle([`${k.plural} – seznam firem a jejich nabídky | DEJINZERAT.cz`, `${k.plural} – seznam firem a nabídek | DEJINZERAT.cz`, `${k.plural} – seznam firem | DEJINZERAT.cz`]);
+  const description = fitDescription(`${k.plural} na DEJINZERAT.cz: přehled firem a všech jejich aktuálních nabídek (${k.stock}) na jednom místě.`, ['Kontakt, odkaz na web a zprávy prodejci zdarma.', 'Inzerce zdarma z celé České republiky.']);
   return { title: { absolute: title }, description, alternates: { canonical: k.listPath }, ...social({ title, description, path: k.listPath }) };
 }
 

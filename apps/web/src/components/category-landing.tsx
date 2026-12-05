@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Info } from 'lucide-react';
-import { partnerKindForCategory, type City } from '@dej/shared';
+import { DESC_FILLERS, fitDescription, fitTitle, partnerKindForCategory, type City } from '@dej/shared';
 import { api } from '@/lib/api';
 import { plural } from '@/lib/format';
 import { breadcrumbs, itemList } from '@/lib/jsonld';
@@ -54,21 +54,33 @@ export async function landingMetadata(l: Landing, sp: SP): Promise<Metadata> {
   const n = pageNo(sp);
   const res = city || n > 1 ? await search(l, sp) : null;
   const count = res?.total ?? sub?.count ?? cat?.count ?? 0;
-  let title: string, description: string;
+  const B = ' | DEJINZERAT.cz';
+  // Strana N patří do titulku vždy (jinak duplicitní titulky); varianty od nejdelší, vybere se první do 60 znaků
+  const pg = n > 1 ? ` – strana ${n}` : '';
+  let titles: string[], head: string, description: string;
   if (city && name) {
-    title = `${name} ${city.name} – inzeráty a bazar | DEJINZERAT.cz`;
+    head = `${name} ${city.name}`;
+    titles = [`${head} – inzeráty a bazar${pg}${B}`, `${head} – inzeráty${pg}${B}`, `${head}${pg}${B}`];
     description = `${name} v lokalitě ${city.name}: ${plural(count, 'aktuální nabídka', 'aktuální nabídky', 'aktuálních nabídek')} od soukromých inzerentů i firem. Inzerujte zdarma na DEJINZERAT.cz.`;
   } else if (city) {
-    title = `Inzeráty ${city.name} – bazar a inzerce zdarma | DEJINZERAT.cz`;
+    head = `Inzeráty ${city.name}`;
+    titles = [`${head} – bazar a inzerce zdarma${pg}${B}`, `${head} – bazar zdarma${pg}${B}`, `${head}${pg}${B}`];
     description = `Aktuální inzeráty z lokality ${city.name}: ${plural(count, 'nabídka', 'nabídky', 'nabídek')} – auta, reality, elektronika, nábytek, práce a služby. Inzerce zdarma.`;
   } else {
     const s = sub ?? cat!;
-    title = s.seoTitle ?? (sub ? `${sub.name} – ${cat!.name} | DEJINZERAT.cz` : `${cat!.name} – inzeráty z celé ČR | DEJINZERAT.cz`);
+    head = s.seoTitle ? s.seoTitle.replace(/ \| DEJINZERAT\.cz$/i, '') : s.name;
+    titles = s.seoTitle
+      ? [`${head}${pg}${B}`, `${head}${pg}`]
+      : sub ? [`${sub.name} – ${cat!.name}${pg}${B}`, `${sub.name}${pg}${B}`] : [`${cat!.name} – inzeráty z celé ČR${pg}${B}`, `${cat!.name} – inzeráty${pg}${B}`, `${cat!.name}${pg}${B}`];
     description = s.seoDescription ?? `Inzeráty v kategorii ${name} z celé ČR – ${plural(count, 'nabídka', 'nabídky', 'nabídek')} od soukromých inzerentů i firem. Rychlé hledání, bezpečná komunikace a inzerce zdarma.`;
   }
-  // Vlastní SEO titulek z administrace nemusí končit značkou – číslo strany doplníme vždy (jinak duplicitní titulky)
-  if (n > 1) title = / \| DEJINZERAT\.cz$/i.test(title) ? title.replace(/ \| DEJINZERAT\.cz$/i, ` – strana ${n} | DEJINZERAT.cz`) : `${title} – strana ${n}`;
+  const title = fitTitle(titles, { head, tail: `${pg}${B}` });
   if (n > 1) description = `Strana ${n}. ${description}`;
+  // Popis 110–160 znaků (docs/SEO-DELKY.md): krátký doplníme, dlouhý zkrátíme
+  description = fitDescription(description, [
+    name ? `Nové i použité zboží v kategorii ${name} od soukromých inzerentů i firem.` : 'Nabídky od soukromých inzerentů i firem.',
+    ...DESC_FILLERS,
+  ]);
   const canonical = listCanonical(l.path, sp.strana);
   // Kombinace filtrů a prázdné lokality neindexujeme (odkazy ale sledujeme)
   const noindex = hasFilters(sp, city ? ['odstraneno', 'mesto'] : ['odstraneno']) || (city && count === 0) || (res && n > 1 && n > res.pages);

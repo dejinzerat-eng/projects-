@@ -3,7 +3,7 @@ import { api } from '@/lib/api';
 import { price } from '@/lib/format';
 import { social } from '@/lib/seo';
 import { BackButton } from '@/components/back-button';
-const description = 'Základní inzerát je na DEJINZERAT.cz vždy zdarma. Přehled cen topování a zvýhodnění inzerátů.';
+const description = 'Základní inzerát je na DEJINZERAT.cz vždy zdarma. Přehled cen topování, zvýraznění a dalších služeb, které váš inzerát posunou výš.';
 export const metadata = { title: 'Ceník a zvýhodnění inzerátů', description, alternates: { canonical: '/cenik' }, ...social({ title: 'Ceník a zvýhodnění inzerátů', description, path: '/cenik' }) };
 type Item = { code: string; name: string; description: string | null; priceCzk: number; durationDays: number | null };
 export default async function Page() {
