@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { canRotate, DEFAULT_BANNER_SECONDS, DEFAULT_FEED_BANNER_EVERY, FEED_BANNER_CHOICES, type FeedEntry, feedBannerCount, gridFillCount, HOME_FEATURED, HOME_LATEST, homeAdSlots, homeLatestCount, mixFeed, nextFreeBanner, type RotationState, slotDelay, startRotation, stepRotation } from '@dej/shared';
+import { canRotate, DEFAULT_BANNER_SECONDS, DEFAULT_FEED_BANNER_EVERY, FEED_BANNER_CHOICES, type FeedEntry, feedBannerCount, gridFillCount, HOME_FEATURED, listPageSize, HOME_LATEST, homeAdSlots, homeLatestCount, mixFeed, nextFreeBanner, type RotationState, slotDelay, startRotation, stepRotation } from '@dej/shared';
 import { BannerFields, moveInList, validBannerLink, variantsOf } from './banners.logic';
 
 describe('validBannerLink', () => {
@@ -222,6 +222,35 @@ describe('úvodní stránka na počítači: plné řady bez děr (gridFillCount)
   });
   it('bez banneru se nic nedoplňuje navíc oproti běžné mřížce', () => {
     assert.equal(gridFillCount(mixFeed(items(8), 0, 0), 4), 0);
+  });
+});
+
+describe('výpis kategorie / hledání: plné řady na stránce (listPageSize)', () => {
+  /** Rozmístění jako CSS `grid-auto-flow: row dense` – vrátí obsazenost buněk po řadách. */
+  const place = (spans: number[], cols: number) => {
+    const rows: boolean[][] = [];
+    for (const span of spans) {
+      for (let r = 0; ; r++) {
+        rows[r] ??= Array(cols).fill(false);
+        const c = rows[r].findIndex((_, i) => i + span <= cols && rows[r].slice(i, i + span).every((x) => !x));
+        if (c >= 0) { for (let k = 0; k < span; k++) rows[r][c + k] = true; break; }
+      }
+    }
+    return rows;
+  };
+  const items = (n: number) => Array.from({ length: n }, (_, i) => `L${i + 1}`);
+  for (const every of FEED_BANNER_CHOICES) {
+    it(`banner po ${every || 'nikdy'}: plná stránka má plné řady při 2, 3 i 4 sloupcích`, () => {
+      const { limit, trailing } = listPageSize(every, 4);
+      assert.ok(limit >= 24 && limit <= 48 && limit % 2 === 0);
+      const spans = mixFeed(items(limit), every, 4, 0, { trailing }).map((e) => (e.kind === 'banner' ? 2 : 1));
+      for (const cols of [2, 3, 4]) assert.ok(place(spans, cols).every((r) => r.every(Boolean)), `${cols} sloupce`);
+    });
+  }
+  it('výchozí banner po 6 → 28 inzerátů (25 aut se vejde na 1 stránku); bez bannerů 24', () => {
+    assert.deepEqual(listPageSize(6, 4), { limit: 28, trailing: false });
+    assert.deepEqual(listPageSize(6, 0), { limit: 24, trailing: false });
+    assert.deepEqual(listPageSize(0, 4), { limit: 24, trailing: false });
   });
 });
 
