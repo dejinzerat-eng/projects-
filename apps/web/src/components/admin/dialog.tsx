@@ -21,6 +21,8 @@ interface Ask {
   presets?: readonly Preset[];
   /** Předvybraný hotový důvod (id); má přednost před `initial`. */
   initialPreset?: string;
+  /** Jen potvrzení bez textového pole (např. hromadné schválení). */
+  noText?: boolean;
 }
 
 /**
@@ -68,10 +70,12 @@ export function useReasonDialog() {
             </div>
           </div>
         )}
+        {!state.noText && (
         <div>
           <label className="label" htmlFor="reason-v">{state.presets ? `${state.label ?? 'Důvod'} (můžete upravit)` : `${state.label ?? 'Důvod'}${state.required ? '' : ' (nepovinné)'}`}</label>
           <textarea id="reason-v" autoFocus={!state.presets} rows={3} className="input" placeholder={state.placeholder ?? (state.presets ? 'Vyberte důvod nahoře, nebo sem napište vlastní.' : undefined)} value={state.value} onChange={(e) => setState({ ...state, value: e.target.value })} maxLength={500} />
         </div>
+        )}
         <div className="sticky bottom-0 -mx-6 flex justify-end gap-2 border-t border-line bg-surface px-6 py-4">
           <button type="button" onClick={() => close(null)} className="btn btn-ghost">Zrušit</button>
           <button disabled={tooShort} className={`btn ${state.danger ? 'btn-danger' : 'btn-dark'} disabled:opacity-50`}>{state.confirm ?? 'Potvrdit'}</button>
