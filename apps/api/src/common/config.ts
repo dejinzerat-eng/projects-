@@ -37,6 +37,8 @@ export const config = {
   /** Kam poslat upozornění na nový dotaz na podporu (čárkami oddělené). Výchozí: e-mail provozovatele (OPERATOR_EMAIL). docs/PODPORA.md */
   supportNotifyEmail: process.env.SUPPORT_NOTIFY_EMAIL?.trim() || undefined,
   mailFrom: process.env.MAIL_FROM ?? 'DEJINZERAT.cz <noreply@dejinzerat.cz>',
+  /** Reply-To všech e-mailů: skutečná schránka, kam odpověď dojde (noreply@ bez Reply-To spamové filtry hodnotí hůř). Výchozí: OPERATOR_EMAIL. */
+  mailReplyTo: process.env.MAIL_REPLY_TO?.trim() || process.env.OPERATOR_EMAIL?.trim() || undefined,
   /** Pauza mezi e-maily při hromadném rozesílání (ms) – Resend povoluje jen několik požadavků za sekundu. */
   mailIntervalMs: Number(process.env.MAIL_INTERVAL_MS ?? 600),
   s3: {

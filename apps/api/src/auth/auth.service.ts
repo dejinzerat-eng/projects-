@@ -174,7 +174,10 @@ export class AuthService {
     const token = await this.issueToken(user.id, 'EMAIL_VERIFY', 60 * 48, { keepOthers: true });
     const link = `${config.webOrigin}/overeni-emailu?token=${token}`;
     await this.send(user.email, 'Potvrďte svůj e-mail',
-      `<p>Dobrý den, ${escapeHtml(user.name)},</p><p>potvrďte prosím svůj e-mail kliknutím na odkaz:</p><p><a href="${link}">${link}</a></p>`);
+      `<p>Dobrý den, ${escapeHtml(user.name)},</p><p>děkujeme za registraci na DEJINZERAT.cz. Potvrďte prosím, že tato e-mailová adresa patří vám:</p>` +
+      `<p><a href="${link}" style="display:inline-block;background:#059669;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600">Potvrdit e-mail</a></p>` +
+      `<p style="color:#667085;font-size:13px">Pokud tlačítko nefunguje, otevřete odkaz: <a href="${link}">${link}</a><br>Odkaz platí 48 hodin.</p>` +
+      `<p>Pokud jste se na DEJINZERAT.cz neregistrovali, e-mail ignorujte.</p>`);
   }
 
   /**
@@ -386,7 +389,11 @@ export class AuthService {
     if (!user || user.status === 'BLOCKED') return; // neprozrazujeme existenci účtu
     const token = await this.issueToken(user.id, 'PASSWORD_RESET', 60);
     const link = `${config.webOrigin}/obnova-hesla?token=${token}`;
-    await this.send(user.email, 'Obnova hesla', `<p>Nové heslo si nastavíte zde (platí 1 hodinu):</p><p><a href="${link}">${link}</a></p><p>Pokud jste o obnovu nežádali, e-mail ignorujte.</p>`);
+    await this.send(user.email, 'Obnova hesla',
+      `<p>Dobrý den, ${escapeHtml(user.name)},</p><p>někdo (nejspíš vy) požádal o nastavení nového hesla k vašemu účtu na DEJINZERAT.cz.</p>` +
+      `<p><a href="${link}" style="display:inline-block;background:#059669;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600">Nastavit nové heslo</a></p>` +
+      `<p style="color:#667085;font-size:13px">Pokud tlačítko nefunguje, otevřete odkaz: <a href="${link}">${link}</a><br>Odkaz platí 1 hodinu a lze ho použít jen jednou.</p>` +
+      `<p>Pokud jste o obnovu nežádali, e-mail ignorujte – heslo zůstane beze změny.</p>`);
   }
 
   async resetPassword(token: string, password: string, client: ClientInfo = {}) {
