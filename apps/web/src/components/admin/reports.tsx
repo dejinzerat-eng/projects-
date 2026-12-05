@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import type { Permission } from '@dej/shared';
+import { moderationReasonsFor, reasonFromHints, type Permission } from '@dej/shared';
 import { call } from '@/lib/client';
 import { ago, listingUrl, STATUS_LABEL } from '@/lib/format';
 import { useAct, useReasonDialog } from './dialog';
@@ -51,7 +51,10 @@ export function Reports({ data, perms }: { data: { status: string; groups: Group
     if (note !== null) await act(() => resolve(g.reports[0].id, status, note || undefined), 'Vyřízeno');
   }
   async function takeDown(g: Group) {
-    const reason = await ask({ title: 'Stáhnout inzerát', label: 'Důvod pro autora a oznamovatele', initial: g.reports[0].reason, confirm: 'Stáhnout', danger: true });
+    const reason = await ask({
+      title: 'Stáhnout inzerát', label: 'Důvod pro autora a oznamovatele', confirm: 'Stáhnout', danger: true,
+      presets: moderationReasonsFor('reject'), initialPreset: reasonFromHints(g.reports.map((x) => x.reason))?.id, initial: g.reports[0].reason,
+    });
     if (reason !== null) await act(() => call(`/admin/listings/${g.listing!.id}/moderate`, 'POST', { action: 'reject', reason: reason || undefined }).then(() => resolve(g.reports[0].id, 'RESOLVED', reason ? `Inzerát byl stažen: ${reason}` : 'Inzerát byl stažen.')), 'Inzerát stažen');
   }
   async function setUser(g: Group, status: 'BLOCKED' | 'RESTRICTED') {

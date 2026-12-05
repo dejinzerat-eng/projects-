@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import type { Permission } from '@dej/shared';
+import { moderationReasonsFor, reasonFromHints, type Permission } from '@dej/shared';
 import { call } from '@/lib/client';
 import { ago, listingUrl, price, STATUS_LABEL } from '@/lib/format';
 import { useAct, useReasonDialog } from './dialog';
@@ -38,7 +38,13 @@ export function ModerationList({ rows, perms, counts }: { rows: Row[]; perms: Pe
   async function moderate(r: Row, action: 'approve' | 'reject' | 'delete') {
     let reason: string | undefined;
     if (action !== 'approve') {
-      const v = await ask({ title: action === 'reject' ? 'Zamítnout inzerát' : 'Smazat inzerát', label: 'Důvod pro autora', hint: 'Když důvod nevyplníte, autor uvidí obecný text „nesplňuje pravidla portálu“.', confirm: action === 'reject' ? 'Zamítnout' : 'Smazat', danger: true, initial: r.riskReasons[0] ?? '' });
+      // Hotové důvody k výběru; podle značek automatické kontroly se vhodný důvod rovnou předvybere.
+      const v = await ask({
+        title: action === 'reject' ? 'Zamítnout inzerát' : 'Smazat inzerát', label: 'Důvod pro autora',
+        hint: 'Klepnutím vyberte jeden důvod ze seznamu, nebo napište vlastní text do pole dole. Když nevyberete nic, autor uvidí obecný text „nesplňuje pravidla portálu“.',
+        confirm: action === 'reject' ? 'Zamítnout' : 'Smazat', danger: true,
+        presets: moderationReasonsFor(action), initialPreset: reasonFromHints(r.riskReasons, action)?.id, initial: r.riskReasons[0] ?? '',
+      });
       if (v === null) return;
       reason = v;
     }
