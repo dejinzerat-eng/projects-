@@ -28,7 +28,8 @@ export function ListingCard({ l, priority, favorite }: { l: L; priority?: boolea
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3">
         <div className="text-[16px] font-bold tracking-tight">{price(l.price, l.priceNegotiable, l.currency, l.offerType)}</div>
-        <h3 className="line-clamp-2 text-[14.5px] leading-snug text-ink-2">{l.title}</h3>
+        {/* Nadpis zvýrazněný (Kos 5. 12. 2026): tučný, tmavý, větší; při najetí smaragdový. docs/NADPISY-INZERATU.md */}
+        <h3 className="line-clamp-2 text-[15.5px] font-semibold leading-snug text-ink transition-colors group-hover:text-brand-ink sm:text-[16px]">{l.title}</h3>
         <div className="mt-auto flex items-center gap-1.5 pt-2 text-[12.5px] text-muted">
           <MapPin className="size-3.5 shrink-0" />
           <span className="truncate">{l.city}{l.distanceKm != null ? ` · ${l.distanceKm} km` : ''}</span>
