@@ -1,4 +1,4 @@
-import { HOME_BANNER_EVERY, homeAdSlots } from '@dej/shared';
+import { HOME_BANNER_EVERY, homeAdSlots, listPageSize } from '@dej/shared';
 import type { Banner } from '@/components/home-banners';
 import { api } from './api';
 
@@ -49,3 +49,9 @@ export function planHomeAds(feed: FeedBanners, counts: number[]): (GridAds | nul
     ? { ...ads, every: HOME_BANNER_EVERY, start: ads.start + s.first, offset: s.offset, limit: s.limit, trailing: true }
     : null));
 }
+
+/**
+ * Výpis kategorie / hledání: kolik inzerátů na stránku, aby řady byly plné při 2, 3 i 4 sloupcích i s bannery
+ * (listPageSize v @dej/shared, docs/PLNE-RADY-INZERATU.md). `trailing` = banner smí být i za posledním inzerátem.
+ */
+export const listPage = (feed: FeedBanners) => listPageSize(feed.every, feed.banners.length);

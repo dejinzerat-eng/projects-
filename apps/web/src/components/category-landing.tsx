@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { Info } from 'lucide-react';
 import { DESC_FILLERS, fitDescription, fitTitle, partnerKindForCategory, type City } from '@dej/shared';
 import { api } from '@/lib/api';
+import { getFeedBanners, listPage } from '@/lib/feed-banners';
 import { plural } from '@/lib/format';
 import { breadcrumbs, itemList } from '@/lib/jsonld';
 import { redirectOrNotFound } from '@/lib/redirects';
@@ -38,11 +39,13 @@ function listingParams(l: Landing, sp: SP): SP {
   const { odstraneno: _o, ...rest } = sp;
   return l.city ? { ...rest, mesto: l.city.name } : rest;
 }
-function search(l: Landing, sp: SP) {
+async function search(l: Landing, sp: SP) {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(listingParams(l, sp))) if (typeof v === 'string') qs.set(k, v);
   if (l.cat) qs.set('kategorie', l.cat.slug);
   if (l.sub) qs.set('pod', l.sub.slug);
+  // Stejný počet na stránku jako SearchView (a stejné pořadí parametrů, aby se požadavek sdílel)
+  qs.set('limit', String(listPage(await getFeedBanners()).limit));
   return api<SearchResult>(`/search?${qs}`, { auth: false }).catch(() => null);
 }
 
@@ -93,10 +96,11 @@ export async function landingMetadata(l: Landing, sp: SP): Promise<Metadata> {
 
 export async function LandingPage({ landing: l, searchParams: sp }: { landing: Landing; searchParams: SP }) {
   const { cat, sub, city } = l;
-  const [res, intro, cities] = await Promise.all([
+  const [res, intro, cities, feed] = await Promise.all([
     search(l, sp),
     cat && !city && pageNo(sp) === 1 ? api<{ intro: string | null }>(`/seo/category?slug=${cat.slug}${sub ? `&sub=${sub.slug}` : ''}`, { revalidate: 60, auth: false }).then((r) => r.intro).catch(() => null) : Promise.resolve(null),
     api<{ city: string; count: number }[]>(`/seo/cities${cat ? `?kategorie=${cat.slug}${sub ? `&pod=${sub.slug}` : ''}` : ''}`, { revalidate: 300, auth: false }).catch(() => []),
+    getFeedBanners(),
   ]);
   // Jiné město ve filtru na stránce lokality → obecné hledání se stejnými filtry
   const asked = typeof sp.mesto === 'string' ? sp.mesto : undefined;
@@ -119,7 +123,7 @@ export async function LandingPage({ landing: l, searchParams: sp }: { landing: L
 
   return (
     <>
-      <JsonLd data={[breadcrumbs(crumbs), ...(res?.hits.length ? [itemList(res.hits, (n - 1) * 24 + 1)] : [])]} />
+      <JsonLd data={[breadcrumbs(crumbs), ...(res?.hits.length ? [itemList(res.hits, (n - 1) * listPage(feed).limit + 1)] : [])]} />
       {sp.odstraneno && (
         <div className="container-x pt-6">
           <p className="flex items-start gap-2 rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-ink-2" role="status"><Info className="mt-0.5 size-4 shrink-0 text-muted" />Inzerát, který jste hledali, už není dostupný. Podívejte se na podobné nabídky v této kategorii.</p>
