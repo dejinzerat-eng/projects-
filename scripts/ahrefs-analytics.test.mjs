@@ -16,14 +16,14 @@ test('administrace, účet, zprávy a stránky s tajným odkazem se neměří', 
 });
 
 test('měří se jen na ostré doméně', () => {
-  const site = 'https://www.dejinzerat.cz';
-  assert.equal(isProductionHost('www.dejinzerat.cz', site), true);
-  assert.equal(isProductionHost('dejinzerat.cz', site), true);
-  assert.equal(isProductionHost('dejinzerat.vercel.app', site), false);
-  assert.equal(isProductionHost('dejinzerat-git-x-dejinzerat-5803.vercel.app', site), false);
-  assert.equal(isProductionHost('localhost', 'http://localhost:3000'), false);
-  assert.equal(isProductionHost('dejinzerat.vercel.app', 'https://dejinzerat.vercel.app'), false);
-  assert.equal(isProductionHost('www.dejinzerat.cz', 'není adresa'), false);
+  assert.equal(isProductionHost('www.dejinzerat.cz'), true);
+  assert.equal(isProductionHost('dejinzerat.cz'), true);
+  assert.equal(isProductionHost('WWW.DEJINZERAT.CZ'), true);
+  assert.equal(isProductionHost('dejinzerat.vercel.app'), false);
+  assert.equal(isProductionHost('dejinzerat-git-x-dejinzerat-5803.vercel.app'), false);
+  assert.equal(isProductionHost('localhost'), false);
+  assert.equal(isProductionHost('staging.dejinzerat.cz'), false);
+  assert.equal(isProductionHost('jiny.cz', ['jiny.cz']), true);
 });
 
 test('z adresy zůstanou jen utm_* a ref', () => {

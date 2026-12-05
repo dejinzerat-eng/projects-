@@ -1,5 +1,5 @@
 // Kontrola měření Ahrefs Web Analytics v prohlížeči (docs/AHREFS-ANALYTICS.md).
-// Spuštění: web sestavený s NEXT_PUBLIC_SITE_URL=https://www.dejinzerat.cz běží na :3000 (+ API), pak
+// Spuštění: produkční build webu (bez NEXT_PUBLIC_SITE_URL, jako na Vercelu) běží na :3000 (+ API), pak
 //   node scripts/ahrefs-analytics.mjs [port]
 // Prohlížeč přesměruje www.dejinzerat.cz i dejinzerat.vercel.app na místní web (nic neodchází na ostrý web).
 // Odeslané události do Ahrefsu zachytí a ověří:
