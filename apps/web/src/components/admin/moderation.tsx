@@ -41,7 +41,7 @@ export function ModerationList({ rows, perms, counts }: { rows: Row[]; perms: Pe
       // Hotové důvody k výběru; podle značek automatické kontroly se vhodný důvod rovnou předvybere.
       const v = await ask({
         title: action === 'reject' ? 'Zamítnout inzerát' : 'Smazat inzerát', label: 'Důvod pro autora',
-        hint: 'Vyberte důvod z nabídky, nebo napište vlastní. Když nevyberete nic, autor uvidí obecný text „nesplňuje pravidla portálu“.',
+        hint: 'Klepnutím vyberte jeden důvod ze seznamu, nebo napište vlastní text do pole dole. Když nevyberete nic, autor uvidí obecný text „nesplňuje pravidla portálu“.',
         confirm: action === 'reject' ? 'Zamítnout' : 'Smazat', danger: true,
         presets: moderationReasonsFor(action), initialPreset: reasonFromHints(r.riskReasons, action)?.id, initial: r.riskReasons[0] ?? '',
       });

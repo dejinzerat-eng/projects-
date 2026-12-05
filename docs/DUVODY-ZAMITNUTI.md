@@ -1,8 +1,8 @@
 # Hotové důvody při zamítnutí a smazání inzerátu
 
 Od 4. 12. 2026 okno **Zamítnout inzerát** a **Smazat inzerát** v administraci nabízí **seznam hotových důvodů**.
-Stačí jeden vybrat – jeho text se hned vloží do pole „Důvod pro autora“. Text jde ještě upravit nebo doplnit.
-Pořád jde také napsat **vlastní text**, nebo důvod nevyplnit vůbec.
+Seznam je v okně rovnou vidět, jeden důvod vyberete klepnutím – jeho text se hned vloží do pole „Důvod pro autora“.
+Text jde ještě upravit. Vlastní text napíšete přímo do tohoto pole, nebo důvod nevyplníte vůbec.
 
 ## Kde to je
 
@@ -15,14 +15,13 @@ Pořád jde také napsat **vlastní text**, nebo důvod nevyplnit vůbec.
 ## Jak to funguje (klikání)
 
 1. Klikněte na **Zamítnout** (nebo **Smazat**).
-2. V okně otevřete pole **Vyberte důvod** a klepněte na důvod (na Androidu se otevře velký seznam přes celou obrazovku).
-3. Pod ním se objeví text, který dostane autor. Můžete ho upravit.
-4. Chcete-li psát úplně sami, vyberte poslední položku **✏️ Vlastní text…** – pole se vyprázdní a kurzor skočí do něj.
-5. Potvrďte tlačítkem **Zamítnout** / **Smazat**. Tlačítko u inzerátu hned ukáže točící se kolečko („Zamítám…“, „Mažu…“) a pak hlášku „Zamítnuto“ / „Smazáno“.
+2. V okně je pod nadpisem **Vyberte důvod** rovnou vidět seznam důvodů (velká tlačítka, dá se v něm posouvat prstem).
+3. Klepněte na jeden důvod – hned se zeleně označí fajfkou a jeho text se vloží do pole **Důvod pro autora** pod seznamem. Vybraný je vždy jen jeden; klepnutí na jiný důvod ten první nahradí, druhé klepnutí na vybraný důvod výběr zruší.
+4. Text v poli můžete upravit. Vlastní text napíšete přímo do tohoto pole (bez výběru ze seznamu).
+5. Potvrďte tlačítkem **Zamítnout** / **Smazat** (je vždy vidět dole v okně). Tlačítko u inzerátu hned ukáže točící se kolečko („Zamítám…“, „Mažu…“) a pak hlášku „Zamítnuto“ / „Smazáno“.
 
 - **Nic nevyberete a pole necháte prázdné** → autor dostane obecný text jako dřív
   („Inzerát nesplňuje pravidla portálu.“ / „Inzerát byl odstraněn, protože nesplňuje pravidla portálu.“) – viz [ADMIN-DUVODY.md](ADMIN-DUVODY.md).
-- **Vyberete jiný důvod** → text v poli se nahradí textem nového důvodu.
 - Text (vybraný i vlastní) dostane autor v upozornění v Můj účet a uloží se k inzerátu, stejně jako dřív.
 
 ## Předvybraný důvod
@@ -68,8 +67,9 @@ Předvýběr podle automatické kontroly a nahlášení je v `REASON_HINTS` ve s
 
 ## Technicky
 
-- Web: `apps/web/src/components/admin/dialog.tsx` – `useReasonDialog().ask({ presets, initialPreset, … })` ukáže nad polem výběr
-  (nativní `<select>`, na mobilu 48 px vysoký, písmo 16 px). Použito v `moderation.tsx` (Zamítnout/Smazat) a `reports.tsx` (Stáhnout inzerát).
+- Web: `apps/web/src/components/admin/dialog.tsx` – `useReasonDialog().ask({ presets, initialPreset, … })` ukáže nad polem viditelný
+  seznam důvodů (`role="radiogroup"`, každý důvod tlačítko min. 48 px, písmo 15–17 px, posuvný box max. 38 % výšky obrazovky;
+  tlačítka Zrušit/Potvrdit jsou v okně přilepená dole). Použito v `moderation.tsx` (Zamítnout/Smazat) a `reports.tsx` (Stáhnout inzerát).
 - API ani databáze se nemění – posílá se jen text v poli `reason` jako dřív (`POST /admin/listings/:id/moderate`). Žádná migrace.
 - Testy:
   - `apps/api/src/admin/moderation-reasons.spec.ts` (v `pnpm test`): unikátní id, délka textů, projdou API beze změny,

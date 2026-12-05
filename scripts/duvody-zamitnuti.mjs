@@ -18,7 +18,11 @@ const BASE = process.argv[2] ?? 'http://localhost:3000';
 const SHOTS = process.argv[3] ?? null;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const DEFAULT_REJECT = 'Inzerát nesplňuje pravidla portálu.';
-const text = (id) => MODERATION_REASONS.find((r) => r.id === id).text;
+const reason = (id) => MODERATION_REASONS.find((r) => r.id === id);
+const text = (id) => reason(id).text;
+/** Důvod v okně (viditelný seznam, jeden se vybírá klepnutím). */
+const radio = (dlg, id) => dlg.getByRole('radio', { name: reason(id).label, exact: true });
+const checkedIds = async (dlg) => (await dlg.getByRole('radio', { checked: true }).allTextContents()).map((t) => MODERATION_REASONS.find((r) => r.label === t.trim())?.id);
 
 let failed = 0;
 const check = (ok, msg) => { console.log(`${ok ? '✓' : '✗'} ${msg}`); if (!ok) failed++; };
@@ -62,16 +66,19 @@ async function confirm(page, dlg, button, toast) {
 {
   const { page } = admin; const row = rows[0];
   const dlg = await openDialog(page, row, 'Zamítnout');
-  const select = dlg.getByLabel('Vyberte důvod');
-  check(await select.isVisible(), 'okno zamítnutí nabízí výběr důvodu');
-  const options = await select.locator('option').allTextContents();
-  check(options.length >= 18 && options.some((o) => o.includes('Vlastní text')), `nabídka má ${options.length} položek včetně „Vlastní text“`);
+  const options = (await dlg.getByRole('radio').allTextContents()).map((t) => t.trim());
+  check(options.length >= 18, `okno zamítnutí ukazuje seznam ${options.length} hotových důvodů`);
+  check(!options.some((o) => /Vlastní text/.test(o)), 'v seznamu není zbytečná položka „Vlastní text“');
   check(!options.includes('Na žádost autora'), 'u zamítnutí chybí důvody jen pro smazání');
   if (SHOTS) await page.screenshot({ path: join(SHOTS, '1-mobil-okno.png') });
-  const box = await select.boundingBox();
-  check(box && box.height >= 44, `výběr je dost velký na prst (${Math.round(box?.height ?? 0)} px)`);
-  await select.selectOption('duplicate');
+  const box = await radio(dlg, 'spam').boundingBox();
+  check(box && box.height >= 44, `důvod je dost velký na prst (${Math.round(box?.height ?? 0)} px)`);
+  await radio(dlg, 'duplicate').click();
+  check(await radio(dlg, 'duplicate').getAttribute('aria-checked') === 'true', 'vybraný důvod se hned označí');
   check(await dlg.locator('textarea').inputValue() === text('duplicate'), 'výběr hned vloží text důvodu do pole');
+  await radio(dlg, 'category').click();
+  check((await checkedIds(dlg)).join() === 'category' && await dlg.locator('textarea').inputValue() === text('category'), 'jiný důvod nahradí předchozí (vybraný je vždy jen jeden)');
+  await radio(dlg, 'duplicate').click();
   if (SHOTS) await page.screenshot({ path: join(SHOTS, '2-mobil-vybrany-duvod.png') });
   await confirm(page, dlg, 'Zamítnout', 'Zamítnuto');
   const n = await lastNotification(row.userEmail);
@@ -82,11 +89,11 @@ async function confirm(page, dlg, button, toast) {
 {
   const { page } = admin; const row = rows[1];
   const dlg = await openDialog(page, row, 'Smazat');
-  const options = await dlg.getByLabel('Vyberte důvod').locator('option').allTextContents();
-  check(options.includes('Na žádost autora'), 'u smazání je i „Na žádost autora“');
-  await dlg.getByLabel('Vyberte důvod').selectOption('custom');
+  check(await radio(dlg, 'owner-request').isVisible(), 'u smazání je i „Na žádost autora“');
+  await radio(dlg, 'spam').click();
+  await radio(dlg, 'spam').click();
   const ta = dlg.locator('textarea');
-  check(await ta.inputValue() === '' && await ta.evaluate((el) => el === document.activeElement), '„Vlastní text“ vyprázdní pole a dá do něj kurzor');
+  check(await ta.inputValue() === '' && (await checkedIds(dlg)).length === 0, 'druhé klepnutí na vybraný důvod výběr zruší');
   const own = 'Vlastní důvod z testu: fotky z jiného inzerátu.';
   await ta.fill(own);
   if (SHOTS) await page.screenshot({ path: join(SHOTS, '3-mobil-vlastni-text.png') });
@@ -99,7 +106,7 @@ async function confirm(page, dlg, button, toast) {
 {
   const { page } = admin; const row = rows[2];
   const dlg = await openDialog(page, row, 'Zamítnout');
-  await dlg.getByLabel('Vyberte důvod').selectOption('');
+  for (const id of await checkedIds(dlg)) await radio(dlg, id).click();
   await dlg.locator('textarea').fill('');
   await confirm(page, dlg, 'Zamítnout', 'Zamítnuto');
   const n = await lastNotification(row.userEmail);
@@ -117,7 +124,7 @@ async function confirm(page, dlg, button, toast) {
   const item = page.locator('li', { hasText: row.title }).filter({ has: page.getByRole('button', { name: 'Stáhnout inzerát' }) }).first();
   await item.getByRole('button', { name: 'Stáhnout inzerát' }).click();
   const dlg = page.getByRole('dialog'); await dlg.waitFor();
-  check(await dlg.getByLabel('Vyberte důvod').inputValue() === 'duplicate', 'důvod nahlášení „Duplicitní inzerát“ je předvybraný');
+  check((await checkedIds(dlg)).join() === 'duplicate', 'důvod nahlášení „Duplicitní inzerát“ je předvybraný');
   check(await dlg.locator('textarea').inputValue() === text('duplicate'), 'a jeho text je v poli');
   await confirm(page, dlg, 'Stáhnout', 'Inzerát stažen');
   const n = await lastNotification(row.userEmail);
@@ -128,7 +135,7 @@ async function confirm(page, dlg, button, toast) {
 if (SHOTS) {
   const desk = await session('admin@dejinzerat.cz', 'Admin12345', { viewport: { width: 1280, height: 860 } });
   const dlg = await openDialog(desk.page, rows[4] ?? rows[0], 'Zamítnout');
-  await dlg.getByLabel('Vyberte důvod').selectOption('photos');
+  await radio(dlg, 'photos').click();
   await desk.page.screenshot({ path: join(SHOTS, '4-pocitac-okno.png') });
 }
 
