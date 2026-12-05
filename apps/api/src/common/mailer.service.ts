@@ -15,8 +15,35 @@ export function emailLayout(content: string, origin = config.webOrigin) {
     + `<tr><td style="padding:24px 28px 16px;border-bottom:3px solid #0e9f6e"><a href="${origin}" style="text-decoration:none"><img src="${origin}/email/logo.png" width="200" height="28" alt="DEJINZERAT.CZ" style="display:block;border:0;width:200px;height:auto"></a></td></tr>`
     + `<tr><td style="padding:24px 28px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1b1f24">${content}</td></tr>`
     + `</table>`
-    + `<p style="margin:16px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#667085">DEJINZERAT.cz · <a href="${origin}" style="color:#667085">${site}</a></p>`
+    + `<p style="margin:16px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#667085">DEJINZERAT.cz · <a href="${origin}" style="color:#667085">${site}</a> · inzertní portál</p>`
     + `</td></tr></table></body></html>`;
+}
+
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'" };
+
+/**
+ * Textová verze e-mailu (část text/plain) z obsahu bez rámečku. Bez ní si ji Resend vyrobí sám a začne
+ * adresou z loga, což spamové filtry hodnotí hůř. Odkaz s popiskem → „popisek: adresa“, holý odkaz → adresa.
+ * docs/EMAILY-DORUCITELNOST.md
+ */
+export function emailText(content: string, origin = config.webOrigin) {
+  const site = origin.replace(/^https?:\/\//, '');
+  const text = content
+    .replace(/<(style|script|head|title)\b[\s\S]*?<\/\1>/gi, '')
+    .replace(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href: string, label: string) => {
+      const l = label.replace(/<[^>]+>/g, '').trim();
+      return !l || l === href ? href : `${l}: ${href}`;
+    })
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<li\b[^>]*>/gi, '\n- ')
+    .replace(/<\/(p|div|ul|ol|h[1-6]|tr|table)>/gi, '\n\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&(#39|[a-z]+);/gi, (m, e: string) => ENTITIES[e.toLowerCase()] ?? m)
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n[ \t]+/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  return `${text}\n\n--\nDEJINZERAT.cz · ${site} · inzertní portál\n`;
 }
 
 /** Jeden e-mail hromadného rozesílání (obsah bez rámečku – rámeček s logem se přidá při odeslání). */
@@ -49,11 +76,13 @@ export class MailerService {
   /**
    * Odešle e-mail. Při překročení limitu Resendu (429) to po chvíli zkusí znovu.
    * Běžně chybu jen zapíše do logu; se `strict: true` ji vyhodí (hromadné rozesílání ji musí poznat).
-   * `replyTo` = kam půjde odpověď (jinak na adresu odesílatele noreply@).
+   * `replyTo` = kam půjde odpověď (jinak MAIL_REPLY_TO / OPERATOR_EMAIL, a když není ani to, na noreply@).
+   * Vždy posílá HTML i textovou verzi (docs/EMAILY-DORUCITELNOST.md).
    */
   async send(to: string, subject: string, html: string, opts: { strict?: boolean; replyTo?: string; headers?: Record<string, string> } = {}) {
     if (!config.resendKey) { this.log.log(`[DEV e-mail] ${to} | ${subject}\n${html.replace(/<[^>]+>/g, ' ')}`); return; }
-    const r = await this.post('/emails', { from: config.mailFrom, to, subject, html: emailLayout(html), ...(opts.replyTo ? { reply_to: opts.replyTo } : {}), ...(opts.headers ? { headers: opts.headers } : {}) });
+    const replyTo = opts.replyTo ?? config.mailReplyTo;
+    const r = await this.post('/emails', { from: config.mailFrom, to, subject, html: emailLayout(html), text: emailText(html), ...(replyTo ? { reply_to: replyTo } : {}), ...(opts.headers ? { headers: opts.headers } : {}) });
     if (r.ok) return;
     this.log.error(`E-mail se nepodařilo odeslat: ${r.status} ${r.text}`);
     if (opts.strict) throw new Error(`Resend odmítl e-mail pro ${to} (${r.status}): ${r.text.slice(0, 300)}`);
@@ -70,7 +99,7 @@ export class MailerService {
       for (const i of items) this.log.log(`[DEV hromadný e-mail] ${i.to} | ${i.subject}`);
       return items.map(() => ({ ok: true }));
     }
-    const payload = (i: BatchItem) => ({ from: config.mailFrom, to: [i.to], subject: i.subject, html: emailLayout(i.html), ...(i.headers ? { headers: i.headers } : {}) });
+    const payload = (i: BatchItem) => ({ from: config.mailFrom, to: [i.to], subject: i.subject, html: emailLayout(i.html), text: emailText(i.html), ...(config.mailReplyTo ? { reply_to: config.mailReplyTo } : {}), ...(i.headers ? { headers: i.headers } : {}) });
     const r = await this.post('/emails/batch', items.map(payload));
     if (r.ok) return items.map(() => ({ ok: true }));
     if (r.status !== 400 && r.status !== 422) throw new Error(`Resend odmítl rozesílání (${r.status}): ${r.text.slice(0, 300)}`);
