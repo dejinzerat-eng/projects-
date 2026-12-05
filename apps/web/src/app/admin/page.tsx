@@ -10,6 +10,7 @@ interface Stats {
   listings: number; active: number; pending: number; byStatus: Record<string, number>; listings24: number; listings7: number; listings30: number;
   reports: number; reportTargets: number; messages7: number; businessesActive: number; businessesTotal: number; businessesVerified: number; restricted: number; revenue30: number;
   byCategory: { name: string; count: number }[]; daily: { date: string; listings: number; users: number }[]; searchEngine: string;
+  traffic?: { visits7: number; views7: number };
   composeTime?: { count: number; median: number | null; p90: number | null; under60Share: number | null };
 }
 
@@ -27,6 +28,7 @@ export default async function Page() {
   const link = (perm: Permission, href: string) => (perms.includes(perm) ? href : undefined);
   // Každá klikací dlaždice otevře seznam se stejným filtrem, ze kterého je spočítané číslo na ní (docs/PREHLED-DLAZDICE.md)
   const tiles: { label: string; value: string; sub: string; href?: string; alert?: boolean }[] = [
+    { label: 'Návštěvnost webu', value: s.traffic ? n(s.traffic.visits7) : '–', sub: s.traffic ? `návštěv za 7 dní · ${n(s.traffic.views7)} zobrazení stránek` : 'odkud lidé přišli, co si prohlížejí', href: '/admin/navstevnost' },
     { label: 'Aktivní uživatelé', value: n(s.mau), sub: `za 30 dní · ${n(s.dau)} dnes · ${n(s.wau)} za 7 dní`, href: link('users.read', '/admin/uzivatele?stav=AKTIVNI&razeni=aktivita') },
     { label: 'Uživatelé celkem', value: n(s.users), sub: `${n(s.users7)} registrací za 7 dní · ${n(s.users30)} za 30 dní`, href: link('users.read', '/admin/uzivatele') },
     { label: 'Všechny inzeráty', value: n(s.listings), sub: `${n(s.active)} aktivních` },
@@ -74,7 +76,7 @@ export default async function Page() {
         <h2 className="mb-4 font-bold">Aktivní inzeráty podle kategorií</h2>
         <ul className="space-y-2">{s.byCategory.map((c) => <li key={c.name} className="grid grid-cols-[110px_1fr_40px] items-center gap-3 text-sm sm:grid-cols-[160px_1fr_40px]"><span className="truncate">{c.name}</span><span className="h-2.5 rounded-full bg-surface-2"><span className="block h-full rounded-full bg-ink" style={{ width: `${(c.count / catMax) * 100}%` }} /></span><span className="text-right tabular-nums">{c.count}</span></li>)}</ul>
       </div>
-      <p className="text-xs text-muted">Aktivní uživatel = přihlášený uživatel, který web použil v daném období. Vyhledávání: {s.searchEngine}. Návštěvnost se bude měřit přes Google Analytics 4 / Plausible po nasazení na doménu.</p>
+      <p className="text-xs text-muted">Aktivní uživatel = přihlášený uživatel, který web použil v daném období. Vyhledávání: {s.searchEngine}. Návštěvnost webu a odkud lidé přišli najdete v sekci <Link href="/admin/navstevnost" className="underline">Návštěvnost</Link>.</p>
     </div>
   );
 }

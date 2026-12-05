@@ -13,6 +13,9 @@ export interface SeedPage { slug: string; title: string; description: string; co
 /** Odstavec o měření Ahrefs ve stránce Cookies; stejný text vkládá migrace 20261205010000_ahrefs_analytics_pages. */
 export const AHREFS_COOKIES_SECTION = '## Měření návštěvnosti bez cookies\n\nNa veřejných stránkách měříme návštěvnost také nástrojem Ahrefs Web Analytics (Ahrefs Pte. Ltd.). Nepoužívá cookies ani jiné úložiště v prohlížeči, IP adresu neukládá a návštěvníky nesleduje napříč dny, proto ho nemusíte povolovat v liště cookies. Zjistí jen, kterou stránku jste otevřeli (bez hledaných výrazů a dalších parametrů adresy), odkud jste přišli, jazyk prohlížeče a velikost obrazovky. V administraci, ve vašem účtu, ve zprávách ani na stránkách otevřených odkazem z e-mailu neměříme. Právní základ: náš oprávněný zájem na zlepšování webu (čl. 6 odst. 1 písm. f GDPR).';
 
+/** Vlastní počítadlo návštěvnosti (docs/NAVSTEVNOST.md) – odstavec v Zásadách cookies hned za Ahrefsem. */
+export const OWN_TRAFFIC_PARAGRAPH = 'Kromě toho počítáme návštěvnost vlastním počítadlem DEJINZERAT.cz. Také nepoužívá cookies ani jiné úložiště v prohlížeči a neukládá IP adresy ani nic, podle čeho by šlo poznat konkrétního člověka – ukládají se jen denní součty: kterou stránku lidé otevřeli (bez parametrů adresy), z jaké domény přišli (např. google.com), druh zařízení, systém a prohlížeč a přibližný kraj podle internetového připojení. Neměříme ani zde administraci, účet, zprávy a stránky otevřené odkazem z e-mailu. Právní základ: náš oprávněný zájem na zlepšování webu (čl. 6 odst. 1 písm. f GDPR).';
+
 export const DRAFT_NOTE = '> **Návrh – před spuštěním zkontroluje právník.** Text zatím není závazný. Údaje v hranatých závorkách doplní provozovatel v administraci.';
 
 /** Původní zástupné texty z prvních verzí seedu – jen ty smí seed přepsat novým zněním. */
@@ -158,6 +161,7 @@ export const SEED_PAGES: SeedPage[] = [
     '- **_ga** – rozlišení návštěvníků, platí 2 roky.\n- **_ga_<ID>** – udržení relace, platí 2 roky.',
     'IP adresu Google pro účely Analytics neukládá. Údaje nepoužíváme k reklamě a reklamní cookies nepoužíváme. Souhlas můžete kdykoli změnit nebo odvolat odkazem **Nastavení cookies** v patičce webu; po odvolání cookies Google Analytics smažeme.',
     AHREFS_COOKIES_SECTION,
+    OWN_TRAFFIC_PARAGRAPH,
     '## Jak cookies spravovat',
     'Cookies můžete smazat nebo zablokovat v nastavení prohlížeče. Bez nezbytné cookie dej_session se ale nepřihlásíte. Právní základ: nezbytné cookies a úložiště používáme bez souhlasu podle § 89 odst. 3 zákona č. 127/2005 Sb., o elektronických komunikacích, protože bez nich služba nefunguje. Analytické cookies jen na základě vašeho souhlasu (čl. 6 odst. 1 písm. a GDPR).',
     'Více o zpracování údajů v [Zásadách zpracování osobních údajů](/stranka/ochrana-udaju).',

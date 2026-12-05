@@ -904,3 +904,18 @@ model ListingStatDay {
   @@id([listingId, day])
   @@index([day])
 }
+
+/// Návštěvnost webu po dnech (docs/NAVSTEVNOST.md) – jen součty, žádné údaje o jednotlivých návštěvnících.
+/// dim = druh čísla (all, channel, source, referrer, campaign, landing, page, section, device, os, browser, region), key = hodnota (např. „Google“, „/hledat“).
+model TrafficDay {
+  day    DateTime @db.Date
+  dim    String
+  key    String
+  /// Zobrazení stránek
+  views  Int      @default(0)
+  /// Návštěvy = příchody na web zvenku (nový vstup z Googlu, odkazu, záložky…)
+  visits Int      @default(0)
+
+  @@id([day, dim, key])
+  @@index([dim, day])
+}

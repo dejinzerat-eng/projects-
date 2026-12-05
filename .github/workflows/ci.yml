@@ -109,6 +109,9 @@ jobs:
       - name: Změna kategorie inzerátu v administraci (adresa, parametry, upozornění, audit)
         run: pnpm --filter @dej/api category:e2e
 
+      - name: Návštěvnost v administraci (příjem zobrazení, zdroje, oprávnění)
+        run: pnpm --filter @dej/api traffic:e2e
+
       - name: Zabalení API pro Vercel
         working-directory: apps/api
         run: node scripts/bundle.mjs

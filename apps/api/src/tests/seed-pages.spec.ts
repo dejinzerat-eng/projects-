@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { AHREFS_COOKIES_SECTION, DRAFT_NOTE, hashContent, OLD_PLACEHOLDERS, pagePlan, rebrandPage, SEED_PAGES } from '../seed-pages';
+import { AHREFS_COOKIES_SECTION, DRAFT_NOTE, OWN_TRAFFIC_PARAGRAPH, hashContent, OLD_PLACEHOLDERS, pagePlan, rebrandPage, SEED_PAGES } from '../seed-pages';
 
 const def = (slug: string) => SEED_PAGES.find((p) => p.slug === slug)!;
 
@@ -80,12 +80,20 @@ describe('rebrandPage', () => {
 describe('Ahrefs Web Analytics v právních stránkách', () => {
   const sql = readFileSync(join(__dirname, '../../prisma/migrations/20261205010000_ahrefs_analytics_pages/migration.sql'), 'utf8').replace(/''/g, "'");
   it('Zásady cookies a ochrany údajů Ahrefs zmiňují', () => {
-    assert.ok(def('cookies').content.includes(`${AHREFS_COOKIES_SECTION}\n\n## Jak cookies spravovat`));
+    assert.ok(def('cookies').content.includes(`${AHREFS_COOKIES_SECTION}\n\n`));
     assert.ok(def('ochrana-udaju').content.includes('- Ahrefs Pte. Ltd. (Singapur) – měření návštěvnosti bez cookies'));
   });
   it('migrace vkládá stejné texty jako seed', () => {
     assert.ok(sql.includes(AHREFS_COOKIES_SECTION));
     const line = def('ochrana-udaju').content.split('\n').find((l) => l.startsWith('- Ahrefs'))!;
     assert.ok(sql.includes(line));
+  });
+});
+
+describe('Vlastní počítadlo návštěvnosti v Zásadách cookies', () => {
+  const sql = readFileSync(join(__dirname, '../../prisma/migrations/20261205221000_traffic_stats_cookies_page/migration.sql'), 'utf8').replace(/''/g, "'");
+  it('odstavec je za Ahrefsem a migrace vkládá stejný text jako seed', () => {
+    assert.ok(def('cookies').content.includes(`${AHREFS_COOKIES_SECTION}\n\n${OWN_TRAFFIC_PARAGRAPH}\n\n## Jak cookies spravovat`));
+    assert.ok(sql.includes(OWN_TRAFFIC_PARAGRAPH));
   });
 });
