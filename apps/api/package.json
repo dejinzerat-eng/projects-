@@ -26,7 +26,8 @@
     "support:e2e": "node --env-file-if-exists=.env scripts/support-e2e.mjs",
     "admin-messages:e2e": "node --env-file-if-exists=.env scripts/admin-messages-e2e.mjs",
     "risk:e2e": "node --env-file-if-exists=.env scripts/risk-e2e.mjs",
-    "seller-stats:e2e": "node --env-file-if-exists=.env scripts/seller-stats-e2e.mjs"
+    "seller-stats:e2e": "node --env-file-if-exists=.env scripts/seller-stats-e2e.mjs",
+    "bulk:e2e": "node --env-file-if-exists=.env scripts/bulk-e2e.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1177.0",

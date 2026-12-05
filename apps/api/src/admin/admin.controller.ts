@@ -10,7 +10,7 @@ import { ZodPipe } from '../common/zod';
 import { assessListingDetailed } from '../listings/moderation';
 import { priceInCzk } from '../listings/price';
 import { LISTING_INCLUDE, SearchService } from '../search/search.service';
-import { ModerateDto, moderationReason, PromoteDto, PurgeDto, StaffEditDto } from './admin-dto';
+import { BulkModerateDto, ModerateDto, moderationReason, PromoteDto, PurgeDto, StaffEditDto } from './admin-dto';
 import { audit, diff } from './audit';
 import { adminListingList, LISTING_STATUSES, LISTINGS_PAGE_SIZE, ListingsQuery } from './listing-list';
 import { adminMessageList, CONVERSATIONS_PAGE_SIZE, MessagesQuery } from './message-list';
@@ -164,7 +164,30 @@ export class AdminController {
 
   @Can('listings.moderate')
   @Post('listings/:id/moderate')
-  async moderate(@Param('id') id: string, @CurrentUser() u: AuthUser, @Body(new ZodPipe(ModerateDto)) dto: z.infer<typeof ModerateDto>) {
+  moderate(@Param('id') id: string, @CurrentUser() u: AuthUser, @Body(new ZodPipe(ModerateDto)) dto: z.infer<typeof ModerateDto>) {
+    return this.moderateOne(id, u, dto);
+  }
+
+  /**
+   * Hromadná akce nad zaškrtnutými inzeráty. Každý se zpracuje zvlášť stejně jako jednotlivé tlačítko
+   * (upozornění autorovi, audit, index); když jeden selže (např. trvalé smazání při otevřené námitce), ostatní pokračují.
+   */
+  @Can('listings.moderate')
+  @Post('listings/bulk')
+  async bulk(@CurrentUser() u: AuthUser, @Body(new ZodPipe(BulkModerateDto)) dto: z.infer<typeof BulkModerateDto>) {
+    const failed: { id: string; error: string }[] = [];
+    let done = 0;
+    for (const id of dto.ids) {
+      try {
+        if (dto.action === 'purge') await this.purgeOne(id, u, dto.reason);
+        else await this.moderateOne(id, u, { action: dto.action, reason: dto.reason });
+        done++;
+      } catch (e) { failed.push({ id, error: (e as Error).message }); }
+    }
+    return { ok: failed.length === 0, done, failed };
+  }
+
+  private async moderateOne(id: string, u: AuthUser, dto: z.infer<typeof ModerateDto>) {
     const l = await this.prisma.listing.findUnique({ where: { id } });
     if (!l) throw new NotFoundException('Inzerát neexistuje.');
     const status: ListingStatus = dto.action === 'approve' ? 'ACTIVE' : dto.action === 'reject' ? 'REJECTED' : 'DELETED';
@@ -187,7 +210,11 @@ export class AdminController {
    */
   @Can('listings.moderate')
   @Delete('listings/:id')
-  async purge(@Param('id') id: string, @CurrentUser() u: AuthUser, @Body(new ZodPipe(PurgeDto)) dto: z.infer<typeof PurgeDto>) {
+  purge(@Param('id') id: string, @CurrentUser() u: AuthUser, @Body(new ZodPipe(PurgeDto)) dto: z.infer<typeof PurgeDto>) {
+    return this.purgeOne(id, u, dto?.reason);
+  }
+
+  private async purgeOne(id: string, u: AuthUser, reason: string | undefined) {
     const l = await this.prisma.listing.findUnique({ where: { id }, include: { images: true, _count: { select: { conversations: true, favorites: true } } } });
     if (!l) throw new NotFoundException('Inzerát už neexistuje – nejspíš byl smazán natrvalo.');
     const openAppeals = await this.prisma.moderationAppeal.count({ where: { listingId: id, status: 'OPEN' } });
@@ -205,7 +232,7 @@ export class AdminController {
     const used = new Set(stillUsed.flatMap((i) => [i.url, i.thumbUrl]));
     const files = await this.storage.deleteMany(urls.filter((x) => !used.has(x))).catch((e) => { this.log.warn(`Soubory inzerátu ${id}: ${(e as Error).message}`); return 0; });
     await audit(this.prisma, u, 'listing.purge', 'listing', id, {
-      reason: dto?.reason ?? null, owner: l.userId, status: l.status, title: l.title, spamScore: l.spamScore, createdAt: l.createdAt,
+      reason: reason ?? null, owner: l.userId, status: l.status, title: l.title, spamScore: l.spamScore, createdAt: l.createdAt,
       images: l.images.length, files, conversations: l._count.conversations, favorites: l._count.favorites,
     });
     await this.search.index(id);
