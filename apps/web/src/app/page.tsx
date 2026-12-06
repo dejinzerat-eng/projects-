@@ -15,6 +15,7 @@ import { JsonLd } from '@/components/json-ld';
 import { organization, website } from '@/lib/jsonld';
 import { getOperator } from '@/lib/operator';
 import { getSeason } from '@/lib/season';
+import { sellPromoImg } from '@/lib/img';
 import { HomeHero, SeasonIcon } from '@/components/season/season-hero';
 import { HOME_DESCRIPTION, HOME_TITLE, social } from '@/lib/seo';
 
@@ -117,15 +118,25 @@ export default async function Home() {
         </Section>
       )}
 
+      {/* Pole „Máte něco na prodej?“ s ilustrací (docs/POLE-PRIDAT-INZERAT.md): mobil obrázek nahoře, od 1024 px vpravo. */}
       <section className="container-x pt-16">
-        <div className="card flex flex-col items-start gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-10">
-          <div>
-            <h2 className="text-xl font-bold tracking-tight sm:text-2xl">Máte něco na prodej?</h2>
-            <p className="mt-1 text-muted">Inzerát vložíte do minuty. {me ? '' : 'Stačí se zaregistrovat e-mailem nebo přes Google.'}</p>
+        <div className="card grid overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-stretch">
+          <div className="relative aspect-[2/1] sm:aspect-[5/2] lg:order-2 lg:aspect-auto lg:min-h-[300px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img {...sellPromoImg('/img/uvod/mate-neco-na-prodej.webp')} alt="Auto, dům, elektronika, zvířata, oblečení, hračky a další věci, které můžete prodat"
+              width={1200} height={600} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover object-center" />
+            {/* jemný přechod do karty, aby obrázek splynul s textem */}
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-surface to-transparent lg:inset-y-0 lg:left-0 lg:right-auto lg:h-auto lg:w-24 lg:bg-gradient-to-r" />
           </div>
-          <div className="flex gap-2">
-            {!me && <Link href="/registrace" className="btn btn-outline">Registrovat</Link>}
-            <Link href="/pridat" className="btn btn-primary"><Plus className="size-4" strokeWidth={2.5} />Přidat inzerát</Link>
+          <div className="flex flex-col items-start justify-center gap-5 p-5 pt-3 sm:p-8 lg:order-1 lg:p-10">
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Máte něco na prodej?</h2>
+              <p className="mt-1.5 text-base text-muted sm:text-lg">Inzerát vložíte do minuty. {me ? '' : 'Stačí se zaregistrovat e-mailem nebo přes Google.'}</p>
+            </div>
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
+              <Link href="/pridat" className="btn btn-primary btn-lg w-full sm:w-auto"><Plus className="size-5" strokeWidth={2.5} />Přidat inzerát</Link>
+              {!me && <Link href="/registrace" className="btn btn-outline btn-lg w-full sm:order-first sm:w-auto">Registrovat</Link>}
+            </div>
           </div>
         </div>
       </section>

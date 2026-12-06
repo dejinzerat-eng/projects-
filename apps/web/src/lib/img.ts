@@ -34,3 +34,7 @@ export const homeBannerImg = (url: string) =>
 
 /** Fotka ve zprávě (originál až 1400 px, na stránce nejvýš 256 px vysoká) – plná velikost se otevře po klepnutí. */
 export const messageImg = (url: string) => img(url, [384, 640], '340px', 1400);
+
+/** Ilustrace v poli „Máte něco na prodej?“ na úvodní stránce (originál 1200×600): mobil přes celou šířku, od 1024 px pravá polovina karty. */
+export const sellPromoImg = (url: string) =>
+  img(url, [384, 640, 828, 1080, 1200], '(min-width: 1280px) 640px, (min-width: 1024px) 52vw, 100vw', 1200);
