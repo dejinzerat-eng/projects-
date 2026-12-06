@@ -122,7 +122,7 @@ export default async function Home() {
       <section className="container-x pt-16">
         <div className="card flex flex-col gap-5 p-5 sm:p-8 lg:flex-row lg:items-center lg:gap-10 lg:p-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img {...sellPromoImg('/img/uvod/mate-neco-na-prodej.webp')} alt="Auto, dům, elektronika, zvířata, oblečení, hračky a další věci, které můžete prodat"
+          <img {...sellPromoImg('/img/uvod/prodej-telefon.webp')} alt="Telefon s ukázkou inzerátu a kolem něj věci na prodej: auto, dům, gauč, oblečení, pes a notebook"
             width={1200} height={600} loading="lazy" decoding="async"
             className="aspect-[2/1] w-1/2 max-w-[340px] self-center rounded-xl object-contain lg:order-2 lg:w-[340px] lg:flex-none" />
           <div className="flex flex-1 flex-col items-start gap-5 lg:order-1">

@@ -1,8 +1,9 @@
 # Pole „Máte něco na prodej?“ s ilustrací
 
 Na konci úvodní stránky je karta „Máte něco na prodej? Inzerát vložíte do minuty.“ s tlačítkem **Přidat inzerát**
-(a pro nepřihlášené **Registrovat**). Od 6. 12. 2026 v ní je ilustrace věcí, které se dají prodat
-(auto, dům, byt, elektronika, zvířata, oblečení, hračky, nářadí…), dodaná objednatelem.
+(a pro nepřihlášené **Registrovat**). Od 6. 12. 2026 v ní je ilustrace „telefon s inzerátem“ (varianta A, vybral Kos): telefon s ukázkou inzerátu a kolem
+něj dlaždice s věcmi na prodej. Ikony jsou stejné 3D ilustrace kategorií jako na webu (Microsoft Fluent Emoji, licence MIT,
+`public/img/kategorie`), barvy webu (smaragdová, grafitová). Původně dodaná fotokoláž byla nahrazena.
 
 ## Jak vypadá
 Obrázek je celý (nic se neořezává), se zaoblenými rohy, poloviční velikosti oproti první verzi (Kos 6. 12. 2026: „zmenši 2x“).
@@ -12,7 +13,7 @@ Obrázek je celý (nic se neořezává), se zaoblenými rohy, poloviční veliko
 - Tlačítka jsou velká (`btn-lg`) a při stisku se viditelně zmáčknou (společné pravidlo z docs/MOBIL-CITELNOST.md).
 
 ## Soubory
-- Obrázek: `apps/web/public/img/uvod/mate-neco-na-prodej.webp` (1200 × 600, WebP, ~105 kB).
+- Obrázek: `apps/web/public/img/uvod/prodej-telefon.webp` (1200 × 600, WebP, ~12 kB). Zdroj (HTML, vykreslený prohlížečem) je v `docs/obrazky/pole-pridat-inzerat/`.
   Prohlížeč si přes optimalizaci Vercelu (`sellPromoImg` v `apps/web/src/lib/img.ts`) stáhne jen potřebnou velikost
   (cca 15–40 kB). Načítá se líně (až když se k poli doroluje).
 - Kód: `apps/web/src/app/page.tsx`, sekce „Pole Máte něco na prodej?“.

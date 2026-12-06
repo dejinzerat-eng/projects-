@@ -1,0 +1,4 @@
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:600px;overflow:hidden;font-family:"DejaVu Sans",Arial,sans-serif;position:relative}
+.tile{position:absolute;border-radius:28px;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px rgba(27,31,36,.12)}
+.tile img{width:72%;height:72%;object-fit:contain}
