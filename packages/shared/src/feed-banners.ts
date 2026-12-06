@@ -87,6 +87,22 @@ export function gridFillCount(entries: FeedEntry<unknown>[], cols: number): numb
 }
 
 /**
+ * Jak dorovnat mřížku na plné řady při `cols` sloupcích (Kos 6. 12. 2026: „na hlavní stránce dírka“ na tabletu
+ * na šířku – sekce bez banneru s 8 inzeráty měla při 3 sloupcích poslední řadu jen se 2 kartami).
+ * `cells` = obsazená místa (banner = 2), `listings` = počet inzerátů v mřížce, `spare` = kolik záložních inzerátů je k dispozici.
+ * Přednost má doplnění (`fill`); když záložních není dost a `trim` je povoleno, schová se z konce `hide` inzerátů
+ * (jen pokud zůstane aspoň jedna plná řada). Jinak se nic nemění.
+ */
+export function gridFit(cells: number, listings: number, spare: number, cols: number, trim = false): { fill: number; hide: number } {
+  const rest = cells % cols;
+  if (!rest) return { fill: 0, hide: 0 };
+  const need = cols - rest;
+  if (spare >= need) return { fill: need, hide: 0 };
+  if (trim && rest <= listings && cells - rest >= cols) return { fill: 0, hide: rest };
+  return { fill: 0, hide: 0 };
+}
+
+/**
  * Kolik inzerátů dát na jednu stránku výpisu (kategorie, hledání), aby byly řady plné na mobilu (2 sloupce)
  * i na počítači (3 a 4 sloupce) – včetně bannerů, které zabírají 2 místa (Kos 5. 12. 2026: „tady je ještě
  * místo na 2 inzeráty, ale jeden dá na 2. stránku“). Hledá nejmenší sudý počet od `base` do `max`, při kterém

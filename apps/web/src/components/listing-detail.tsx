@@ -205,7 +205,7 @@ export async function ListingDetail({ refId, path, search = '' }: { refId: strin
       {similar.length > 0 && (
         <section className="mt-14">
           <h2 className="h-display mb-5 text-2xl font-bold">Podobné nabídky</h2>
-          <ListingGrid items={similar.slice(0, 8)} favorites={await getFavoriteIds()} />
+          <ListingGrid items={similar.slice(0, 8)} favorites={await getFavoriteIds()} trim />
         </section>
       )}
       <CompareBar />

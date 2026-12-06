@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { canRotate, DEFAULT_BANNER_SECONDS, DEFAULT_FEED_BANNER_EVERY, FEED_BANNER_CHOICES, type FeedEntry, feedBannerCount, gridFillCount, HOME_FEATURED, listPageSize, HOME_LATEST, homeAdSlots, homeLatestCount, mixFeed, nextFreeBanner, type RotationState, slotDelay, startRotation, stepRotation } from '@dej/shared';
+import { canRotate, DEFAULT_BANNER_SECONDS, DEFAULT_FEED_BANNER_EVERY, FEED_BANNER_CHOICES, type FeedEntry, feedBannerCount, gridFillCount, gridFit, HOME_FEATURED, listPageSize, HOME_LATEST, homeAdSlots, homeLatestCount, mixFeed, nextFreeBanner, type RotationState, slotDelay, startRotation, stepRotation } from '@dej/shared';
 import { BannerFields, moveInList, validBannerLink, variantsOf } from './banners.logic';
 
 describe('validBannerLink', () => {
@@ -265,5 +265,27 @@ describe('střídání reklam v místě (nextFreeBanner)', () => {
   it('když žádný volný není (bannerů je stejně nebo méně než míst), vrátí -1', () => {
     assert.equal(nextFreeBanner(1, 3, () => true), -1);
     assert.equal(nextFreeBanner(0, 1, () => false), -1);
+  });
+});
+
+describe('plné řady i bez banneru – tablet na šířku (gridFit)', () => {
+  it('8 inzerátů bez banneru, 3 sloupce: doplnit 1 záložní', () => {
+    assert.deepEqual(gridFit(8, 8, 3, 3), { fill: 1, hide: 0 });
+    assert.deepEqual(gridFit(8, 8, 3, 4), { fill: 0, hide: 0 });
+    assert.deepEqual(gridFit(8, 8, 3, 2), { fill: 0, hide: 0 });
+  });
+  it('bez záložních a s trim: schovat konec (8 → 6 při 3 sloupcích)', () => {
+    assert.deepEqual(gridFit(8, 8, 0, 3, true), { fill: 0, hide: 2 });
+    assert.deepEqual(gridFit(8, 8, 0, 3, false), { fill: 0, hide: 0 });
+  });
+  it('lichý počet na mobilu se doplní nebo zkrátí', () => {
+    assert.deepEqual(gridFit(5, 5, 3, 2), { fill: 1, hide: 0 });
+    assert.deepEqual(gridFit(5, 5, 0, 2, true), { fill: 0, hide: 1 });
+  });
+  it('méně než jedna řada se neschovává', () => {
+    assert.deepEqual(gridFit(2, 2, 0, 3, true), { fill: 0, hide: 0 });
+  });
+  it('s bannerem: Doporučené 8 + banner = 10 míst, 3 sloupce → doplnit 2', () => {
+    assert.deepEqual(gridFit(10, 8, 3, 3), { fill: 2, hide: 0 });
   });
 });
