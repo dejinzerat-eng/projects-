@@ -48,7 +48,7 @@ export default async function Home() {
   // Reklamní bannery jen mezi inzeráty: po každých 4 řadách (8 inzerátech) přes všechny sekce, nejvýš 3 na stránce
   // (přání Kose 2. 12. 2026; docs/BANNERY-MEZI-INZERATY.md). Doporučené 8 + Nejnovější 16 = 12 řad po 2 na mobilu.
   // Celkem 12 řad: jsou-li Prémiové nabídky, Nejnovějších se ukáže méně (aspoň 4 řady)
-  // Inzeráty navíc (…Fill) se ukážou jen na počítači, aby řady s bannerem byly plné (bez děr)
+  // Inzeráty navíc (…Fill) doplní poslední řadu každé sekce při 2, 3 i 4 sloupcích (bez děr, i bez banneru)
   const premium = premiumAll.slice(0, 8), premiumFill = premiumAll.slice(8);
   const featured = featuredAll.slice(0, HOME_FEATURED), featuredFill = featuredAll.slice(HOME_FEATURED);
   const latestN = homeLatestCount(premium.length, featured.length);
@@ -93,20 +93,20 @@ export default async function Home() {
 
       {premium.length > 0 && (
         <Section id="premium" title="Prémiové a zvýrazněné nabídky" subtitle={<span className="inline-flex items-center gap-1"><Zap className="size-3.5 text-top" />Topované a zvýrazněné inzeráty</span>}>
-          <ListingGrid items={premium} favorites={favorites} ads={premiumAds} fill={premiumFill} />
+          <ListingGrid items={premium} favorites={favorites} ads={premiumAds} fill={premiumFill} trim />
         </Section>
       )}
 
       {featured.length > 0 && (
         <Section id="dop" title="Doporučené nabídky" subtitle="Čerstvé nabídky ověřených prodejců a firem" href="/hledat">
-          <ListingGrid items={featured} favorites={favorites} ads={featuredAds} fill={featuredFill} />
+          <ListingGrid items={featured} favorites={favorites} ads={featuredAds} fill={featuredFill} trim />
         </Section>
       )}
 
       <RecommendedListings loggedIn={!!me} />
 
       <Section id="nove" title="Nejnovější nabídky" href="/hledat?razeni=newest">
-        {latest.length ? <ListingGrid items={latest} favorites={favorites} ads={latestAds} fill={latestFill} /> : <p className="card p-8 text-center text-muted">Zatím tu nejsou žádné inzeráty. Buďte první.</p>}
+        {latest.length ? <ListingGrid items={latest} favorites={favorites} ads={latestAds} fill={latestFill} trim /> : <p className="card p-8 text-center text-muted">Zatím tu nejsou žádné inzeráty. Buďte první.</p>}
       </Section>
 
       {popularCats.length > 0 && (
