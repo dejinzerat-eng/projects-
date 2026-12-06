@@ -118,23 +118,27 @@ export default async function Home() {
         </Section>
       )}
 
-      {/* Pole „Máte něco na prodej?“ s ilustrací (docs/POLE-PRIDAT-INZERAT.md): mobil obrázek nahoře uprostřed, od 1024 px vpravo; celý obrázek, nic se neořezává. */}
+      {/* Pole „Máte něco na prodej?“ (docs/POLE-PRIDAT-INZERAT.md): mobil a tablet malý telefon v prázdném místě vpravo dole,
+          počítač (od 1024 px) velká ilustrace vpravo vedle textu. */}
       <section className="container-x pt-16">
-        <div className="card flex flex-col gap-5 p-5 sm:p-8 lg:flex-row lg:items-center lg:gap-10 lg:p-10">
+        <div className="card relative flex items-center gap-10 p-5 sm:p-8 lg:p-10">
+          <div className="flex flex-1 flex-col items-start gap-5">
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Máte něco na prodej?</h2>
+              <p className="mt-1.5 pr-[100px] text-base text-muted sm:pr-[170px] sm:text-lg lg:pr-0">Inzerát vložíte do minuty{me ? '.' : ', klidně i bez registrace.'}</p>
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              <Link href="/pridat" className="btn btn-primary btn-lg"><Plus className="size-5" strokeWidth={2.5} />Přidat inzerát</Link>
+              {!me && <Link href="/registrace" className="btn btn-outline btn-lg sm:order-first">Registrovat</Link>}
+            </div>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/img/uvod/prodej-telefon-mobil.webp" alt="" width={300} height={360} loading="lazy" decoding="async"
+            className="pointer-events-none absolute bottom-4 right-4 w-[92px] sm:bottom-auto sm:right-8 sm:top-1/2 sm:w-[130px] sm:-translate-y-1/2 lg:hidden" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img {...sellPromoImg('/img/uvod/prodej-telefon.webp')} alt="Telefon s ukázkou inzerátu a kolem něj věci na prodej: auto, dům, gauč, oblečení, pes a notebook"
             width={1200} height={600} loading="lazy" decoding="async"
-            className="aspect-[2/1] w-1/2 max-w-[340px] self-center rounded-xl object-contain lg:order-2 lg:w-[340px] lg:flex-none" />
-          <div className="flex flex-1 flex-col items-start gap-5 lg:order-1">
-            <div>
-              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Máte něco na prodej?</h2>
-              <p className="mt-1.5 text-base text-muted sm:text-lg">Inzerát vložíte do minuty{me ? '.' : ', klidně i bez registrace.'}</p>
-            </div>
-            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
-              <Link href="/pridat" className="btn btn-primary btn-lg w-full sm:w-auto"><Plus className="size-5" strokeWidth={2.5} />Přidat inzerát</Link>
-              {!me && <Link href="/registrace" className="btn btn-outline btn-lg w-full sm:order-first sm:w-auto">Registrovat</Link>}
-            </div>
-          </div>
+            className="hidden aspect-[2/1] w-[460px] flex-none rounded-2xl object-contain lg:block xl:w-[520px]" />
         </div>
       </section>
     </>

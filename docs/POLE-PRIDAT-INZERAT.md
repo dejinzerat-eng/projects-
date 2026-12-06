@@ -5,15 +5,15 @@ Na konci úvodní stránky je karta „Máte něco na prodej? Inzerát vložíte
 něj dlaždice s věcmi na prodej. Ikony jsou stejné 3D ilustrace kategorií jako na webu (Microsoft Fluent Emoji, licence MIT,
 `public/img/kategorie`), barvy webu (smaragdová, grafitová). Původně dodaná fotokoláž byla nahrazena.
 
-## Jak vypadá
-Obrázek je celý (nic se neořezává), se zaoblenými rohy, poloviční velikosti oproti první verzi (Kos 6. 12. 2026: „zmenši 2x“).
-- **Mobil a tablet (do 1023 px):** obrázek nahoře uprostřed, polovina šířky karty (nejvýš 340 px), pod ním nadpis, text a velká tlačítka
-  (na mobilu přes celou šířku, nejdřív „Přidat inzerát“, pod ním „Registrovat“).
-- **Počítač (od 1024 px):** text a tlačítka vlevo, obrázek vpravo, široký 340 px.
+## Jak vypadá (Kos 6. 12. 2026: „decentní pro mobil, ať se vejde do prázdného místa, pro počítače jiné“)
+- **Mobil a tablet (do 1023 px):** karta zůstává jako dřív (nadpis, text, tlačítka vlevo). Do prázdného místa vpravo se vejde
+  malý telefon s inzerátem (`prodej-telefon-mobil.webp`, průhledné pozadí): na mobilu 92 px vpravo dole, na tabletu 130 px
+  vpravo uprostřed. Text má vpravo odsazení, aby obrázek nepřekrýval.
+- **Počítač (od 1024 px):** vpravo velká ilustrace „telefon s inzerátem“ (`prodej-telefon.webp`), 460 px, od 1280 px 520 px.
 - Tlačítka jsou velká (`btn-lg`) a při stisku se viditelně zmáčknou (společné pravidlo z docs/MOBIL-CITELNOST.md).
 
 ## Soubory
-- Obrázek: `apps/web/public/img/uvod/prodej-telefon.webp` (1200 × 600, WebP, ~12 kB). Zdroj (HTML, vykreslený prohlížečem) je v `docs/obrazky/pole-pridat-inzerat/`.
+- Obrázky: `apps/web/public/img/uvod/prodej-telefon.webp` (počítač, 1200 × 600, ~12 kB) a `prodej-telefon-mobil.webp` (mobil/tablet, 300 × 360, ~11 kB). Na každém zařízení se stáhne jen ten jeden, který je vidět. Zdroj (HTML, vykreslený prohlížečem) je v `docs/obrazky/pole-pridat-inzerat/`.
   Prohlížeč si přes optimalizaci Vercelu (`sellPromoImg` v `apps/web/src/lib/img.ts`) stáhne jen potřebnou velikost
   (cca 15–40 kB). Načítá se líně (až když se k poli doroluje).
 - Kód: `apps/web/src/app/page.tsx`, sekce „Pole Máte něco na prodej?“.
