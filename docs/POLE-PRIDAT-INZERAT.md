@@ -24,3 +24,8 @@ Důležité věci držet ve středu obrázku – na tabletu se ořízne kousek n
 ## Test
 Ručně: úvodní stránka na šířce 390, 820, 1024 a 1366 px – obrázek celý vidět, tlačítka se nepřekrývají s obrázkem,
 „Přidat inzerát“ vede na /pridat, „Registrovat“ na /registrace (jen nepřihlášení).
+
+## Text pod nadpisem
+Nepřihlášení vidí „Inzerát vložíte do minuty, klidně i bez registrace.“ (vkládání bez registrace, docs/VKLADANI-BEZ-REGISTRACE.md),
+přihlášení jen „Inzerát vložíte do minuty.“ Dřívější zmínka o registraci přes Google byla odstraněna: přihlášení přes Google
+je v kódu hotové, ale na ostrém webu zatím nejsou zadané klíče GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET, takže nefunguje.

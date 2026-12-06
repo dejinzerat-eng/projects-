@@ -131,7 +131,7 @@ export default async function Home() {
           <div className="flex flex-col items-start justify-center gap-5 p-5 pt-3 sm:p-8 lg:order-1 lg:p-10">
             <div>
               <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Máte něco na prodej?</h2>
-              <p className="mt-1.5 text-base text-muted sm:text-lg">Inzerát vložíte do minuty. {me ? '' : 'Stačí se zaregistrovat e-mailem nebo přes Google.'}</p>
+              <p className="mt-1.5 text-base text-muted sm:text-lg">Inzerát vložíte do minuty{me ? '.' : ', klidně i bez registrace.'}</p>
             </div>
             <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
               <Link href="/pridat" className="btn btn-primary btn-lg w-full sm:w-auto"><Plus className="size-5" strokeWidth={2.5} />Přidat inzerát</Link>
