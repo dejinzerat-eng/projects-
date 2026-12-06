@@ -118,17 +118,14 @@ export default async function Home() {
         </Section>
       )}
 
-      {/* Pole „Máte něco na prodej?“ s ilustrací (docs/POLE-PRIDAT-INZERAT.md): mobil obrázek nahoře, od 1024 px vpravo. */}
+      {/* Pole „Máte něco na prodej?“ s ilustrací (docs/POLE-PRIDAT-INZERAT.md): mobil obrázek nahoře uprostřed, od 1024 px vpravo; celý obrázek, nic se neořezává. */}
       <section className="container-x pt-16">
-        <div className="card grid overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-stretch">
-          <div className="relative aspect-[2/1] sm:aspect-[5/2] lg:order-2 lg:aspect-auto lg:min-h-[300px]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img {...sellPromoImg('/img/uvod/mate-neco-na-prodej.webp')} alt="Auto, dům, elektronika, zvířata, oblečení, hračky a další věci, které můžete prodat"
-              width={1200} height={600} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover object-center" />
-            {/* jemný přechod do karty, aby obrázek splynul s textem */}
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-surface to-transparent lg:inset-y-0 lg:left-0 lg:right-auto lg:h-auto lg:w-24 lg:bg-gradient-to-r" />
-          </div>
-          <div className="flex flex-col items-start justify-center gap-5 p-5 pt-3 sm:p-8 lg:order-1 lg:p-10">
+        <div className="card flex flex-col gap-5 p-5 sm:p-8 lg:flex-row lg:items-center lg:gap-10 lg:p-10">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img {...sellPromoImg('/img/uvod/mate-neco-na-prodej.webp')} alt="Auto, dům, elektronika, zvířata, oblečení, hračky a další věci, které můžete prodat"
+            width={1200} height={600} loading="lazy" decoding="async"
+            className="aspect-[2/1] w-1/2 max-w-[340px] self-center rounded-xl object-contain lg:order-2 lg:w-[340px] lg:flex-none" />
+          <div className="flex flex-1 flex-col items-start gap-5 lg:order-1">
             <div>
               <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Máte něco na prodej?</h2>
               <p className="mt-1.5 text-base text-muted sm:text-lg">Inzerát vložíte do minuty{me ? '.' : ', klidně i bez registrace.'}</p>
