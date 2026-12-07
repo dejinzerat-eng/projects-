@@ -51,3 +51,22 @@ ld = mod.listingJsonLd({ ...base, category: { ...base.category, slug: 'hledam-pr
 assert.deepEqual(types(ld), ['Service', 'BreadcrumbList']);
 
 console.log('OK – strukturovaná data pracovních nabídek odpovídají pravidlům Google (6 kontrol).');
+
+// --- Podmínky vrácení (docs/GOOGLE-VRACENI-ZBOZI.md) ---
+const prod = { ...base, title: 'Pračka', price: 5000, category: { slug: 'pracky', name: 'Pračky', parent: { slug: 'domacnost', name: 'Domácnost' } } };
+// 7) Soukromý prodejce, zboží: vrácení není možné, země podle kraje
+ld = mod.listingJsonLd(prod);
+assert.equal(ld[0]['@type'], 'Product');
+assert.deepEqual(ld[0].offers.hasMerchantReturnPolicy, { '@type': 'MerchantReturnPolicy', applicableCountry: 'CZ', returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted' });
+assert.equal(mod.listingJsonLd({ ...prod, region: 'BA' })[0].offers.hasMerchantReturnPolicy.applicableCountry, 'SK');
+// 8) Auto od soukromníka: také
+ld = mod.listingJsonLd({ ...prod, category: { slug: 'osobni-automobily', name: 'Osobní automobily', parent: { slug: 'auto-moto', name: 'Auto-moto' } } });
+assert.equal(ld[0]['@type'], 'Car');
+assert.ok(ld[0].offers.hasMerchantReturnPolicy);
+// 9) Firma: podmínky neznáme, nic nevymýšlíme
+ld = mod.listingJsonLd({ ...prod, seller: { ...base.seller, isBusiness: true, companyName: 'Bazar s.r.o.' } });
+assert.equal(ld[0].offers.hasMerchantReturnPolicy, undefined);
+// 10) Reality a služby: nejsou obchodní nabídka zboží, beze změny
+ld = mod.listingJsonLd({ ...prod, category: { slug: 'byty', name: 'Byty', parent: { slug: 'reality', name: 'Reality' } } });
+assert.equal(ld[0].offers.hasMerchantReturnPolicy, undefined);
+console.log('OK – podmínky vrácení odpovídají pravidlům Google (4 kontroly).');
