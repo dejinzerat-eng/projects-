@@ -230,7 +230,7 @@ Co se při stisknutí děje, popisuje [MOBIL-CITELNOST.md](MOBIL-CITELNOST.md).
 | ✅ | Auto-moto | odkaz | 23 px |
 | ✅ | Přidat autobazar | tlačítko-odkaz | 44 px |
 | ✅ | Hlídat nové inzeráty | tlačítko | 44 px |
-| ✅ | Akce: Prvních 10 autobazarů na 2 roky zdarma · zbývá 10 míst | odkaz | 68 px |
+| ✅ | Akce: Prvních 10 autobazarů na 1 rok zdarma · zbývá 10 míst | odkaz | 68 px |
 | ✅ | Osobní automobily8 | odkaz | 28 px |
 | ✅ | Motocykly a skútry2 | odkaz | 28 px |
 | ✅ | Užitkové vozy0 | odkaz | 28 px |

@@ -7,23 +7,28 @@ export const PARTNER_KINDS = {
     label: 'Autobazar', plural: 'Autobazary', accusative: 'autobazar', category: 'auto-moto',
     applyPath: '/pridat-autobazar', listPath: '/autobazary', cta: 'Přidat autobazar',
     stock: 'vozy', stockOne: 'vůz', example: 'Autobazar Novák s.r.o.',
-    promo: 'Prvních 10 autobazarů na 2 roky zdarma', promoShort: 'na 2 roky zdarma',
+    promo: 'Prvních 10 autobazarů na 1 rok zdarma', promoShort: 'na 1 rok zdarma',
   },
   REALITY: {
     label: 'Realitní kancelář', plural: 'Realitní kanceláře', accusative: 'realitní kancelář', category: 'reality',
     applyPath: '/pridat-realitni-kancelar', listPath: '/realitni-kancelare', cta: 'Přidat realitní kancelář',
     stock: 'nemovitosti', stockOne: 'nemovitost', example: 'Reality Novák s.r.o.',
-    promo: 'Prvních 10 realitních kanceláří – prémiový účet na 2 roky zdarma', promoShort: 'prémiový účet na 2 roky zdarma',
+    promo: 'Prvních 10 realitních kanceláří – prémiový účet na 1 rok zdarma', promoShort: 'prémiový účet na 1 rok zdarma',
   },
 } as const;
 
 /**
- * Zaváděcí akce (Kos 30. 11. 2026): prvních 10 schválených firem každého typu má účet na 2 roky zdarma
+ * Zaváděcí akce (Kos 30. 11. 2026, zkráceno na 1 rok 7. 12. 2026): prvních 10 schválených firem každého typu má účet na 1 rok zdarma
  * (realitní kanceláře prémiový účet). Při schválení se firmě zapíše User.partnerPromoUntil; po naplnění se akce na webu skryje.
  */
-export const PARTNER_PROMO = { limit: 10, years: 2 } as const;
+export const PARTNER_PROMO = { limit: 10, years: 1 } as const;
 
-/** Do kdy platí akce firmě schválené v den `from` (o 2 roky později). */
+/** „1 rok / 2 roky / 5 let“ */
+export function yearsCs(n: number): string {
+  return n === 1 ? '1 rok' : n >= 2 && n <= 4 ? `${n} roky` : `${n} let`;
+}
+
+/** Do kdy platí akce firmě schválené v den `from` (o PARTNER_PROMO.years let později). */
 export function partnerPromoUntil(from: Date): Date {
   const d = new Date(from);
   d.setFullYear(d.getFullYear() + PARTNER_PROMO.years);

@@ -15,7 +15,8 @@ const prisma = new PrismaClient();
 const AUTO_EMAIL = 'autobazar.partners-e2e@example.cz';
 const RK_EMAIL = 'reality.partners-e2e@example.cz';
 const NOTIFY = 'obchod.partners-e2e@example.cz';
-const EMAILS = [AUTO_EMAIL, RK_EMAIL];
+const AUTO11_EMAIL = 'autobazar11.partners-e2e@example.cz';
+const EMAILS = [AUTO_EMAIL, RK_EMAIL, AUTO11_EMAIL];
 
 // ---------- falešný web autobazaru (65 vozů → profil se načítá po stránkách po 60) ----------
 const cars = Array.from({ length: 65 }, (_, i) => ({ id: `PE2E-${i + 1}`, title: `Škoda Fabia ${i + 1}`, price: 100000 + i * 1000 }));
@@ -216,7 +217,8 @@ try {
     const r = await call('/partners/promo', 'GET', undefined, { anonymous: true });
     assert.equal(r.status, 200);
     assert.equal(r.body.AUTO.limit, 10);
-    assert.equal(r.body.AUTO.years, 2);
+    assert.equal(r.body.AUTO.years, 1);
+    assert.equal(r.body.REALITY.years, 1);
     assert.equal(r.body.AUTO.left, 10 - r.body.AUTO.used);
     promoBefore = r.body;
   });
@@ -240,10 +242,10 @@ try {
     assert.equal(u.phone, '+420777123456');
     assert.equal(u.showPhone, true, 'telefon z přihlášky se zákazníkům ukazuje');
     assert.ok(u.partnerInvitedAt);
-    // akce: firma je mezi prvními 10 → zdarma na 2 roky
+    // akce: firma je mezi prvními 10 → zdarma na 1 rok
     assert.ok(u.partnerPromoUntil, 'akce zapsaná k účtu');
     const years = (u.partnerPromoUntil.getTime() - Date.now()) / (365.25 * 24 * 3600_000);
-    assert.ok(years > 1.99 && years < 2.01, `akce na ${years} let`);
+    assert.ok(years > 0.99 && years < 1.01, `akce na ${years} let`);
     assert.ok(r.body.promoUntil);
     assert.equal(r.body.promoPlace, promoBefore.AUTO.used + 1);
     assert.equal((await call('/partners/promo', 'GET', undefined, { anonymous: true })).body.AUTO.used, promoBefore.AUTO.used + 1);
@@ -372,6 +374,22 @@ try {
     assert.equal(after.REALITY.used, promoBefore.REALITY.used, 'realitky mají vlastních 10 míst');
     const list = await call('/admin/partner-applications');
     assert.equal(list.body.promo.AUTO.left, 0);
+  });
+
+  await check('akce: 11. autobazar už místo nedostane, ani když správce akci zaškrtne', async () => {
+    const sent = await call('/partner-applications', 'POST', application({ email: AUTO11_EMAIL, companyName: 'Autobazar Jedenáctý s.r.o.' }), { anonymous: true });
+    assert.equal(sent.status, 201, JSON.stringify(sent.body));
+    const app11 = await prisma.partnerApplication.findUnique({ where: { ref: sent.body.ref } });
+    const r = await call(`/admin/partner-applications/${app11.id}/approve`, 'POST', { name: 'Autobazar 11', url: feedUrl, notify: false, promo: true });
+    assert.equal(r.status, 201, JSON.stringify(r.body));
+    assert.equal(r.body.promoUntil, null, '11. firma akci nedostane');
+    const u = await prisma.user.findUnique({ where: { email: AUTO11_EMAIL } });
+    assert.equal(u.partnerKind, 'AUTO');
+    assert.equal(u.partnerPromoUntil, null);
+    const st = (await call('/partners/promo', 'GET', undefined, { anonymous: true })).body;
+    assert.equal(st.AUTO.used, 10);
+    assert.equal(st.AUTO.left, 0);
+    assert.ok(st.REALITY.left > 0, 'realitky mají pořád volná místa');
   });
 
   await check('schválení k existujícímu účtu (firma už u nás je)', async () => {
