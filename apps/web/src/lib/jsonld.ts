@@ -81,6 +81,10 @@ export function listingJsonLd(l: ListingLd): Json[] {
   } : undefined;
   // Typ nabídky „Služby“ je služba v jakékoli kategorii (např. stěhování v kategorii Nábytek)
   const kind = l.offerType === 'SERVICE' ? 'service' : listingKind(parent.slug, l.category.slug);
+  // Zboží a vozidla Google bere jako „obchodní nabídku“ a chce u ní podmínky vrácení. Soukromý prodej z bazaru
+  // vrácení nemá (právo vrátit zboží do 14 dnů platí jen při nákupu od firmy), proto to u soukromých prodejců
+  // uvádíme pravdivě. U firem jejich podmínky neznáme, a tak nic nevymýšlíme (docs/GOOGLE-VRACENI-ZBOZI.md).
+  const merchantOffer = offer && (kind === 'product' || kind === 'vehicle') ? { ...offer, ...returnPolicy(l) } : offer;
   const crumbs = breadcrumbs([{ name: 'Domů', path: '/' }, { name: parent.name, path: `/kategorie/${parent.slug}` }, ...(l.category.parent ? [{ name: l.category.name, path: `/kategorie/${parent.slug}/${l.category.slug}` }] : []), { name: l.title, path: listingPath(l) }]);
   let main: Json;
 
@@ -107,16 +111,23 @@ export function listingJsonLd(l: ListingLd): Json[] {
       ...(year ? { vehicleModelDate: String(year), productionDate: String(year) } : {}),
       ...(str(a.fuel) ? { fuelType: str(a.fuel) } : {}), ...(str(a.gearbox) ? { vehicleTransmission: str(a.gearbox) } : {}), ...(str(a.body) ? { bodyType: str(a.body) } : {}),
       ...(power ? { vehicleEngine: { '@type': 'EngineSpecification', enginePower: { '@type': 'QuantitativeValue', value: power, unitCode: 'KWT' } } } : {}),
-      ...(offer ? { offers: offer } : {}),
+      ...(merchantOffer ? { offers: merchantOffer } : {}),
     };
   } else {
     main = {
       '@type': 'Product', name: l.title, description, url, image: images, category: `${parent.name} > ${l.category.name}`,
       ...(str(a.brand) ? { brand: { '@type': 'Brand', name: str(a.brand) } } : {}),
-      ...(offer ? { offers: offer } : {}),
+      ...(merchantOffer ? { offers: merchantOffer } : {}),
     };
   }
   return [{ '@context': 'https://schema.org', ...main }, crumbs];
+}
+
+/** Podmínky vrácení pro Google: soukromý prodejce = vrácení není možné (pravda u soukromého prodeje); firma = neuvádíme. */
+export function returnPolicy(l: Pick<ListingLd, 'region' | 'seller'>): Json {
+  if (l.seller.isBusiness) return {};
+  const country = REGIONS.find((r) => r.code === l.region)?.country ?? 'CZ';
+  return { hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: country, returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted' } };
 }
 
 /** Adresa místa práce jen ze skutečných údajů inzerátu: kraj podle kódu, obec jen když to není název kraje (staré inzeráty mají v obci kraj). */
