@@ -1,4 +1,4 @@
-import { listingPath, type ListingPathInput } from '@dej/shared';
+import { listingPath, REGIONS, type ListingPathInput } from '@dej/shared';
 import { abs, SITE, SITE_NAME } from './seo';
 
 /** Strukturovaná data schema.org podle typu obsahu. */
@@ -81,17 +81,15 @@ export function listingJsonLd(l: ListingLd): Json[] {
   } : undefined;
   // Typ nabídky „Služby“ je služba v jakékoli kategorii (např. stěhování v kategorii Nábytek)
   const kind = l.offerType === 'SERVICE' ? 'service' : listingKind(parent.slug, l.category.slug);
+  const crumbs = breadcrumbs([{ name: 'Domů', path: '/' }, { name: parent.name, path: `/kategorie/${parent.slug}` }, ...(l.category.parent ? [{ name: l.category.name, path: `/kategorie/${parent.slug}/${l.category.slug}` }] : []), { name: l.title, path: listingPath(l) }]);
   let main: Json;
 
   if (kind === 'job') {
-    const salary = num(a.salary) ?? l.price;
-    main = {
-      '@type': 'JobPosting', title: l.title, description, datePosted: l.publishedAt ?? l.createdAt, validThrough: l.expiresAt, url,
-      hiringOrganization: { '@type': l.seller.isBusiness ? 'Organization' : 'Person', name: sellerName, sameAs: abs(`/uzivatel/${l.seller.id}`) },
-      jobLocation: place, directApply: true,
-      ...(employment(a.jobType).length ? { employmentType: employment(a.jobType) } : {}),
-      ...(salary != null ? { baseSalary: { '@type': 'MonetaryAmount', currency: l.currency, value: { '@type': 'QuantitativeValue', value: salary, unitText: salaryUnit(salary) } } } : {}),
-    };
+    // Google přijme u pracovní nabídky jen firmu (hiringOrganization = Organization). Inzerát soukromé osoby
+    // proto JobPosting nedostane vůbec – zůstane jen drobečková navigace (docs/PRACOVNI-NABIDKY-GOOGLE.md).
+    const job = jobPosting(l, { description, url, employmentTypes: employment(a.jobType), salary: num(a.salary) ?? l.price });
+    if (!job) return [crumbs];
+    main = job;
   } else if (kind === 'realestate') {
     const area = num(a.area);
     main = {
@@ -118,10 +116,38 @@ export function listingJsonLd(l: ListingLd): Json[] {
       ...(offer ? { offers: offer } : {}),
     };
   }
-  return [
-    { '@context': 'https://schema.org', ...main },
-    breadcrumbs([{ name: 'Domů', path: '/' }, { name: parent.name, path: `/kategorie/${parent.slug}` }, ...(l.category.parent ? [{ name: l.category.name, path: `/kategorie/${parent.slug}/${l.category.slug}` }] : []), { name: l.title, path: listingPath(l) }]),
-  ];
+  return [{ '@context': 'https://schema.org', ...main }, crumbs];
+}
+
+/** Adresa místa práce jen ze skutečných údajů inzerátu: kraj podle kódu, obec jen když to není název kraje (staré inzeráty mají v obci kraj). */
+export function jobAddress(l: Pick<ListingLd, 'city' | 'region' | 'zip'>): Json {
+  const region = REGIONS.find((r) => r.code === l.region) ?? REGIONS.find((r) => r.name === l.city);
+  const city = l.city?.trim();
+  const cityIsRegion = !!city && REGIONS.some((r) => r.name === city);
+  return {
+    '@type': 'PostalAddress',
+    ...(city && !cityIsRegion ? { addressLocality: city } : {}),
+    ...(region ? { addressRegion: region.name } : {}),
+    ...(l.zip ? { postalCode: l.zip } : {}),
+    addressCountry: region?.country ?? 'CZ',
+  };
+}
+
+/** JobPosting podle pravidel Google; null, když inzerát nemá firmu jako zaměstnavatele. */
+export function jobPosting(
+  l: Pick<ListingLd, 'title' | 'publishedAt' | 'createdAt' | 'expiresAt' | 'currency' | 'city' | 'region' | 'zip' | 'seller'>,
+  o: { description: string; url: string; employmentTypes: string[]; salary: number | null | undefined },
+): Json | null {
+  const company = (l.seller.companyName ?? '').trim();
+  if (!l.seller.isBusiness || !company) return null;
+  const salary = o.salary != null && o.salary > 0 ? o.salary : undefined;
+  return {
+    '@type': 'JobPosting', title: l.title, description: o.description, datePosted: l.publishedAt ?? l.createdAt, validThrough: l.expiresAt, url: o.url,
+    hiringOrganization: { '@type': 'Organization', name: company, sameAs: abs(`/uzivatel/${l.seller.id}`) },
+    jobLocation: { '@type': 'Place', address: jobAddress(l) }, directApply: true,
+    ...(o.employmentTypes.length ? { employmentType: o.employmentTypes } : {}),
+    ...(salary ? { baseSalary: { '@type': 'MonetaryAmount', currency: l.currency, value: { '@type': 'QuantitativeValue', value: salary, unitText: salaryUnit(salary) } } } : {}),
+  };
 }
 
 export function profileJsonLd(p: { id: string; name: string; companyName: string | null; isBusiness: boolean; avatarUrl: string | null; city: string | null; bio: string | null; rating: number | null; reviewCount: number }): Json {
