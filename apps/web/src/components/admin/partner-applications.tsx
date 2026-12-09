@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ExternalLink, Mail, Phone } from 'lucide-react';
-import { PARTNER_KINDS } from '@dej/shared';
+import { PARTNER_KINDS, yearsCs } from '@dej/shared';
 import { call } from '@/lib/client';
 import { ago } from '@/lib/format';
 import { useToast } from '../toast';
@@ -46,7 +46,7 @@ export function PartnerApplications({ data, highlight, mailReady }: { data: Appl
           })}
         </div>
       </div>
-      <p className="text-sm text-ink-2">Akce „prvních {data.promo.AUTO?.limit ?? 10} firem na 2 roky zdarma“: autobazary {data.promo.AUTO?.used ?? 0}/{data.promo.AUTO?.limit ?? 10}, realitní kanceláře {data.promo.REALITY?.used ?? 0}/{data.promo.REALITY?.limit ?? 10} míst obsazeno.</p>
+      <p className="text-sm text-ink-2">Akce „prvních {data.promo.AUTO?.limit ?? 10} firem na {yearsCs(data.promo.AUTO?.years ?? 1)} zdarma“: autobazary {data.promo.AUTO?.used ?? 0}/{data.promo.AUTO?.limit ?? 10}, realitní kanceláře {data.promo.REALITY?.used ?? 0}/{data.promo.REALITY?.limit ?? 10} míst obsazeno.</p>
       <p className="text-sm text-muted">Autobazary a realitní kanceláře se hlásí tlačítkem „Přidat autobazar“ / „Přidat realitní kancelář“ v kategoriích Auto-moto a Reality. Schválením vznikne firemní účet a partner s XML importem.</p>
       {data.rows.length ? (
         <ul className="space-y-3">
@@ -150,7 +150,7 @@ function ApproveDialog({ a, mailReady, promo, onClose }: { a: Application; mailR
         </div>
         <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-0.5 size-5" checked={v.requireApproval} onChange={(e) => setV({ ...v, requireApproval: e.target.checked })} /><span><span className="font-medium">Nové nabídky schvalovat ručně</span><span className="block text-muted">Doporučeno u nového partnera.</span></span></label>
         <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-0.5 size-5 shrink-0" checked={v.hidePhone} onChange={(e) => setV({ ...v, hidePhone: e.target.checked })} /><span><span className="font-medium">Neukazovat telefon {a.phone}</span><span className="block text-muted">{a.showPhone ? 'Firma chce telefon u nabídek a v profilu ukazovat.' : 'Firma v přihlášce zaškrtla „Neukazovat telefon“.'} Změnit to jde i později v detailu partnera.</span></span></label>
-        <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-0.5 size-5 shrink-0" checked={v.promo} disabled={!promoLeft} onChange={(e) => setV({ ...v, promo: e.target.checked })} /><span><span className="font-medium">Zařadit do akce: {(PARTNER_KINDS as Record<string, { promo: string }>)[a.kind]?.promo}</span><span className="block text-muted">{promoLeft ? `Volná místa: ${promoLeft} z ${promo!.limit}. Firma dostane zdarma na ${promo!.years} roky (zapíše se k účtu; pokud ji už má, nic se nezmění).` : 'Všechna místa v akci jsou obsazená.'}</span></span></label>
+        <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-0.5 size-5 shrink-0" checked={v.promo} disabled={!promoLeft} onChange={(e) => setV({ ...v, promo: e.target.checked })} /><span><span className="font-medium">Zařadit do akce: {(PARTNER_KINDS as Record<string, { promo: string }>)[a.kind]?.promo}</span><span className="block text-muted">{promoLeft ? `Volná místa: ${promoLeft} z ${promo!.limit}. Firma dostane zdarma na ${yearsCs(promo!.years)} (zapíše se k účtu; pokud ji už má, nic se nezmění).` : 'Všechna místa v akci jsou obsazená.'}</span></span></label>
         <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-0.5 size-5" checked={v.notify && mailReady} disabled={!mailReady} onChange={(e) => setV({ ...v, notify: e.target.checked })} /><span><span className="font-medium">Poslat firmě e-mail o schválení</span><span className="block text-muted">{mailReady ? 'S odkazem na nastavení hesla k firemnímu účtu (platí 14 dní).' : 'Odesílání e-mailů zatím není nastavené.'}</span></span></label>
         {check && (
           <div className="rounded-xl bg-surface-2 p-3 text-sm" aria-live="polite">

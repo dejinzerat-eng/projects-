@@ -115,14 +115,14 @@ describe('typy partnerů a web firmy', () => {
 });
 
 describe('zaváděcí akce prvních 10 firem', () => {
-  it('platnost 2 roky a text volných míst', async () => {
+  it('platnost 1 rok a text volných míst', async () => {
     const { partnerPromoUntil, promoSpotsLeft, PARTNER_PROMO } = await import('@dej/shared');
-    assert.deepEqual(PARTNER_PROMO, { limit: 10, years: 2 });
-    assert.equal(partnerPromoUntil(new Date('2026-11-30T10:00:00Z')).toISOString(), '2028-11-30T10:00:00.000Z');
+    assert.deepEqual(PARTNER_PROMO, { limit: 10, years: 1 });
+    assert.equal(partnerPromoUntil(new Date('2026-11-30T10:00:00Z')).toISOString(), '2027-11-30T10:00:00.000Z');
     assert.equal(promoSpotsLeft(1), 'zbývá poslední místo');
     assert.equal(promoSpotsLeft(3), 'zbývají 3 místa');
     assert.equal(promoSpotsLeft(10), 'zbývá 10 míst');
-    assert.equal(PARTNER_KINDS.AUTO.promo, 'Prvních 10 autobazarů na 2 roky zdarma');
-    assert.equal(PARTNER_KINDS.REALITY.promo, 'Prvních 10 realitních kanceláří – prémiový účet na 2 roky zdarma');
+    assert.equal(PARTNER_KINDS.AUTO.promo, 'Prvních 10 autobazarů na 1 rok zdarma');
+    assert.equal(PARTNER_KINDS.REALITY.promo, 'Prvních 10 realitních kanceláří – prémiový účet na 1 rok zdarma');
   });
 });

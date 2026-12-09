@@ -24,8 +24,8 @@ export async function promoLeft(kind: PartnerKind): Promise<number> {
 }
 
 /**
- * Zaváděcí akce v kategorii: „Prvních 10 autobazarů na 2 roky zdarma“ / „Prvních 10 realitních kanceláří – prémiový účet
- * na 2 roky zdarma“ s počtem volných míst. Po obsazení všech míst se sama skryje. docs/PRIHLASKA-PARTNERU.md
+ * Zaváděcí akce v kategorii: „Prvních 10 autobazarů na 1 rok zdarma“ / „Prvních 10 realitních kanceláří – prémiový účet
+ * na 1 rok zdarma“ s počtem volných míst. Po obsazení všech míst se sama skryje. docs/PRIHLASKA-PARTNERU.md
  */
 export async function PartnerPromoStrip({ kind }: { kind: PartnerKind }) {
   const left = await promoLeft(kind);
