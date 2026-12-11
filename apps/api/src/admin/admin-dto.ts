@@ -21,6 +21,20 @@ export function moderationReason(action: 'approve' | 'reject' | 'delete', reason
   return action === 'approve' ? null : (reason ?? DEFAULT_REASON[action]);
 }
 
+/** Nejvíc inzerátů v jedné hromadné akci (Administrace › Inzeráty › zaškrtnuté). */
+export const BULK_MAX = 100;
+
+/**
+ * Hromadná akce nad zaškrtnutými inzeráty (přání objednatele 2026-12-05): schválit / zamítnout / smazat / smazat natrvalo.
+ * Jeden důvod pro všechny; každý inzerát se zpracuje stejně jako jednotlivé tlačítko (upozornění autorovi, audit).
+ */
+export const BulkModerateDto = z.object({
+  ids: z.array(z.string().min(1).max(64)).min(1, 'Vyberte aspoň jeden inzerát.').max(BULK_MAX, `Najednou lze zpracovat nejvýše ${BULK_MAX} inzerátů.`)
+    .transform((ids) => [...new Set(ids)]),
+  action: z.enum(['approve', 'reject', 'delete', 'purge']),
+  reason: optionalReason,
+});
+
 /** Trvalé smazání – poznámka jen do auditního logu (autor už dostal upozornění při smazání / zamítnutí). */
 export const PurgeDto = z.object({ reason: optionalReason }).optional();
 

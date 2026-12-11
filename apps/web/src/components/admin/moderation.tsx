@@ -1,12 +1,13 @@
 'use client';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { CheckSquare, Loader2, X } from 'lucide-react';
 import { moderationReasonsFor, reasonFromHints, type Permission } from '@dej/shared';
 import { call } from '@/lib/client';
 import { ago, listingUrl, price, STATUS_LABEL } from '@/lib/format';
 import { useAct, useReasonDialog } from './dialog';
+import { useToast } from '../toast';
 import { PhotoButton } from '../lightbox';
 import { PromoteSwitches } from './promote-switches';
 import { TeamMessageButton } from './team-message';
@@ -25,16 +26,73 @@ const until = (v: string) => new Date(v).toLocaleDateString('cs-CZ', { day: 'num
 /** Pořadí stavů v přehledu jednoho uživatele (počty z API, prázdné stavy se nezobrazí). */
 const USER_STATUSES = ['ACTIVE', 'PENDING', 'DRAFT', 'RESERVED', 'SOLD', 'EXPIRED', 'REJECTED', 'DELETED'];
 
+type BulkAction = 'approve' | 'reject' | 'delete' | 'purge';
+/** U kterých stavů má hromadná akce smysl (stejně jako tlačítka u jednoho inzerátu). */
+const BULK_APPLIES: Record<BulkAction, (status: string) => boolean> = {
+  approve: (s) => s !== 'ACTIVE',
+  reject: (s) => s !== 'REJECTED' && s !== 'DELETED',
+  delete: (s) => s !== 'DELETED',
+  purge: (s) => s === 'DELETED' || s === 'REJECTED',
+};
+const BULK_DONE: Record<BulkAction, string> = { approve: 'Schváleno', reject: 'Zamítnuto', delete: 'Smazáno', purge: 'Smazáno natrvalo' };
+/** 1 inzerát, 2–4 inzeráty, 5+ inzerátů */
+const inzeratu = (n: number) => (n === 1 ? 'inzerát' : n >= 2 && n <= 4 ? 'inzeráty' : 'inzerátů');
+
 /**
  * Seznam inzerátů v administraci. S `counts` (Admin › Uživatelé › Inzeráty) je to přehled jednoho uživatele:
  * stavy s počty včetně konceptů a smazaných a hledání jen v jeho inzerátech.
  */
 export function ModerationList({ rows, perms, counts }: { rows: Row[]; perms: Permission[]; counts?: Record<string, number> | null }) {
-  const sp = useSearchParams()!; const act = useAct(); const { ask, dialog } = useReasonDialog();
+  const sp = useSearchParams()!; const router = useRouter(); const act = useAct(); const toast = useToast(); const { ask, dialog } = useReasonDialog();
   const [edit, setEdit] = useState<Row | null>(null);
   /** Právě probíhající akce („id:akce“) – tlačítko hned ukáže točící se kolečko a ostatní v řádku se zablokují. */
   const [busy, setBusy] = useState<string | null>(null);
   const canModerate = perms.includes('listings.moderate'), canEdit = perms.includes('listings.edit'), canPromote = perms.includes('listings.promote');
+  /** Zaškrtnuté inzeráty pro hromadnou akci (jen ty, které jsou na právě zobrazené stránce). */
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState<BulkAction | null>(null);
+  const selected = rows.filter((r) => picked.has(r.id));
+  const allPicked = rows.length > 0 && selected.length === rows.length;
+  const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const toggleAll = () => setPicked(allPicked ? new Set() : new Set(rows.map((r) => r.id)));
+
+  /** Hromadná akce: jeden potvrzovací dialog (u zamítnutí a smazání s výběrem důvodu), pak všechny vybrané najednou. */
+  async function bulk(action: BulkAction) {
+    const targets = selected.filter((r) => BULK_APPLIES[action](r.status));
+    if (!targets.length) return;
+    const n = targets.length, word = inzeratu(n);
+    const skipped = selected.length - n;
+    const note = skipped ? ` ${skipped} ${inzeratu(skipped)} se přeskočí – tuto akci u nich nejde provést.` : '';
+    let reason: string | undefined;
+    if (action === 'reject' || action === 'delete') {
+      const v = await ask({
+        title: `${action === 'reject' ? 'Zamítnout' : 'Smazat'} ${n} ${word}`, label: 'Důvod pro autory',
+        hint: `Vybraný důvod dostanou všichni autoři. Když nevyberete nic, uvidí obecný text „nesplňuje pravidla portálu“.${note}`,
+        confirm: `${action === 'reject' ? 'Zamítnout' : 'Smazat'} (${n})`, danger: true, presets: moderationReasonsFor(action),
+      });
+      if (v === null) return;
+      reason = v;
+    } else if (action === 'purge') {
+      const v = await ask({
+        title: `Smazat natrvalo ${n} ${word}?`, label: 'Poznámka do auditního logu', danger: true, confirm: `Smazat natrvalo (${n})`,
+        hint: `Inzeráty i jejich fotky se smažou úplně a nepůjdou vrátit. Autoři už další upozornění nedostanou.${note}`,
+      });
+      if (v === null) return;
+      reason = v;
+    } else {
+      const v = await ask({ title: `Schválit ${n} ${word}?`, noText: true, hint: `Inzeráty se zveřejní (smazané se obnoví) a autoři dostanou upozornění.${note}`, confirm: `Schválit (${n})` });
+      if (v === null) return;
+    }
+    setBulkBusy(action);
+    try {
+      const r = await call<{ done: number; failed: { id: string; error: string }[] }>('/admin/listings/bulk', 'POST', { ids: targets.map((x) => x.id), action, reason: reason || undefined });
+      if (r.done) toast(`${BULK_DONE[action]}: ${r.done} ${inzeratu(r.done)}`);
+      if (r.failed.length) toast(`${r.failed.length} ${inzeratu(r.failed.length)} se nepodařilo zpracovat: ${r.failed[0].error}`, 'error');
+      setPicked(new Set(r.failed.map((f) => f.id)));
+      router.refresh();
+    } catch (e) { toast((e as Error).message, 'error'); }
+    setBulkBusy(null);
+  }
 
   async function moderate(r: Row, action: 'approve' | 'reject' | 'delete') {
     let reason: string | undefined;
@@ -93,11 +151,25 @@ export function ModerationList({ rows, perms, counts }: { rows: Row[]; perms: Pe
         {chips.map(([s, label]) => <Link key={s} href={`?status=${s}${keep}`} className={`chip ${status === s ? 'chip-active' : ''}`}>{label}</Link>)}
         <form className="w-full sm:ml-auto sm:w-auto"><input type="hidden" name="status" value={status} />{dni && <input type="hidden" name="dni" value={dni} />}{propagace && <input type="hidden" name="propagace" value={propagace} />}{uzivatel && <input type="hidden" name="uzivatel" value={uzivatel} />}<input name="q" defaultValue={sp.get('q') ?? ''} placeholder={uzivatel ? 'Hledat v inzerátech uživatele…' : 'Hledat název, ID, e-mail, IČO…'} aria-label="Hledat inzeráty" className="input h-9 w-full text-sm sm:w-60" /></form>
       </div>
-      {!rows.length ? <div className="card p-10 text-center text-muted">Nic k zobrazení.</div> : (
-        <ul className="space-y-3">{rows.map((r) => {
+      {!rows.length ? <div className="card p-10 text-center text-muted">Nic k zobrazení.</div> : (<>
+        {canModerate && (
+          <label className="mb-3 flex min-h-12 cursor-pointer select-none items-center gap-3 rounded-2xl border border-line bg-surface px-4 text-[15px] font-semibold transition active:scale-[.99]">
+            <input type="checkbox" className="size-6 accent-[var(--brand)]" checked={allPicked} onChange={toggleAll} aria-label="Vybrat všechny inzeráty na stránce" />
+            {allPicked ? 'Zrušit výběr všech' : `Vybrat vše na stránce (${rows.length})`}
+            {selected.length > 0 && !allPicked && <span className="ml-auto text-sm font-normal text-muted">vybráno {selected.length}</span>}
+          </label>
+        )}
+        <ul className={`space-y-3 ${selected.length ? 'pb-44 md:pb-28' : ''}`}>{rows.map((r) => {
           const isTop = active(r.topUntil), isHighlighted = active(r.highlightedUntil);
+          const on = picked.has(r.id);
           return (
-          <li key={r.id} className="card space-y-3 p-4">
+          <li key={r.id} className={`card space-y-3 p-4 transition ${on ? 'ring-2 ring-brand' : ''}`}>
+            {canModerate && (
+              <label className="-m-1 flex min-h-11 w-fit cursor-pointer select-none items-center gap-2.5 rounded-xl p-1 pr-3 text-[15px] font-semibold transition active:scale-[.98]">
+                <input type="checkbox" data-listing={r.id} className="size-6 accent-[var(--brand)]" checked={on} onChange={() => toggle(r.id)} aria-label={`Vybrat inzerát ${r.title}`} />
+                {on ? 'Vybráno' : 'Vybrat'}
+              </label>
+            )}
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="badge bg-surface-2">{STATUS_LABEL[r.status]}</span>
               {r.spamScore > 0 && <span className={`badge ${r.spamScore >= 50 ? 'bg-danger-soft text-danger' : 'bg-top-soft'}`}>Riziko {r.spamScore}</span>}
@@ -137,6 +209,31 @@ export function ModerationList({ rows, perms, counts }: { rows: Row[]; perms: Pe
           </li>
           );
         })}</ul>
+      </>)}
+      {canModerate && selected.length > 0 && (
+        <div className="fixed inset-x-0 bottom-16 z-50 px-3 pb-2 md:bottom-4 md:pb-0" style={{ marginBottom: 'env(safe-area-inset-bottom)' }} role="region" aria-label="Hromadné akce">
+          <div className="animate-fade-up mx-auto max-w-3xl rounded-2xl border border-line bg-surface p-3 shadow-xl">
+            <div className="mb-2 flex items-center gap-2">
+              <CheckSquare className="size-5 text-brand" aria-hidden />
+              <p className="text-[15px] font-bold" aria-live="polite">Vybráno {selected.length} {inzeratu(selected.length)}</p>
+              <button type="button" onClick={() => setPicked(new Set())} disabled={!!bulkBusy} className="btn btn-ghost btn-sm ml-auto"><X className="size-4" aria-hidden />Zrušit výběr</button>
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+              {(['approve', 'reject', 'delete', 'purge'] as BulkAction[]).map((a) => {
+                const n = selected.filter((r) => BULK_APPLIES[a](r.status)).length;
+                if (!n) return null;
+                const label = { approve: selected.every((r) => r.status === 'DELETED') ? 'Obnovit' : 'Schválit', reject: 'Zamítnout', delete: 'Smazat', purge: 'Smazat natrvalo' }[a];
+                const cls = { approve: 'bg-trust text-white', reject: 'btn-outline', delete: 'btn-danger', purge: 'btn-danger' }[a];
+                const running = bulkBusy === a;
+                return (
+                  <button key={a} type="button" onClick={() => bulk(a)} disabled={!!bulkBusy} aria-busy={running} className={`btn ${cls} disabled:opacity-60`}>
+                    {running && <Loader2 className="size-4 animate-spin" aria-hidden />}{running ? 'Pracuji…' : `${label} (${n})`}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       )}
       {edit && <StaffEdit row={edit} onClose={() => setEdit(null)} />}
       {dialog}

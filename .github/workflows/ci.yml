@@ -112,6 +112,9 @@ jobs:
       - name: Návštěvnost v administraci (příjem zobrazení, zdroje, oprávnění)
         run: pnpm --filter @dej/api traffic:e2e
 
+      - name: Hromadné akce v administraci (zaškrtnuté inzeráty – zamítnout, smazat, obnovit, smazat natrvalo)
+        run: pnpm --filter @dej/api bulk:e2e
+
       - name: Zabalení API pro Vercel
         working-directory: apps/api
         run: node scripts/bundle.mjs
