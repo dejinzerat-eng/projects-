@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BadgeCheck, Building2, CalendarDays, Check, ExternalLink, MapPin, Star, X } from 'lucide-react';
-import { isPartnerKind, PARTNER_KINDS } from '@dej/shared';
+import { DESC_FILLERS, fitDescription, fitTitle, isPartnerKind, PARTNER_KINDS } from '@dej/shared';
 import Link from 'next/link';
 import { Avatar } from '@/components/avatar';
 import { FollowButton } from '@/components/follow-button';
@@ -39,8 +39,12 @@ const since = (iso: string) => {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await load((await params).id);
-  const title = `${p.companyName ?? p.name} – inzeráty a hodnocení`, description = `${plural(p.listingsTotal, 'aktivní inzerát', 'aktivní inzeráty', 'aktivních inzerátů')}, hodnocení ${p.rating?.toFixed(1) ?? '–'} z 5.`;
-  return { title, description, alternates: { canonical: `/uzivatel/${p.id}` }, ...social({ title, description, path: `/uzivatel/${p.id}`, image: p.avatarUrl, type: 'profile' }) };
+  const who = p.companyName ?? p.name;
+  // Titulek do 60 znaků, popis 110–160 znaků (docs/SEO-DELKY.md); bez hodnocení nepíšeme „– z 5“
+  const title = fitTitle([`${who} – inzeráty a hodnocení | DEJINZERAT.cz`, `${who} – inzeráty | DEJINZERAT.cz`], { head: who, tail: ' | DEJINZERAT.cz' });
+  const rating = p.rating != null ? `, hodnocení ${p.rating.toFixed(1)} z 5` : '';
+  const description = fitDescription(`${who} na DEJINZERAT.cz: ${plural(p.listingsTotal, 'aktivní inzerát', 'aktivní inzeráty', 'aktivních inzerátů')}${rating}.`, ['Prohlédněte si nabídku prodejce a napište mu zprávu zdarma.', ...DESC_FILLERS]);
+  return { title: { absolute: title }, description, alternates: { canonical: `/uzivatel/${p.id}` }, ...social({ title, description, path: `/uzivatel/${p.id}`, image: p.avatarUrl, type: 'profile' }) };
 }
 
 function Verification({ ok, yes, no }: { ok: boolean; yes: string; no: string }) {

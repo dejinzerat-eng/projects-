@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { BadgeCheck, Building2, MapPin, Zap } from 'lucide-react';
 import { ago, CONDITION_LABEL, listingUrl, offerBadge, price } from '@/lib/format';
-import { gridFillCount, mixFeed } from '@dej/shared';
+import { gridFit, mixFeed } from '@dej/shared';
 import type { GridAds } from '@/lib/feed-banners';
 import type { ListingCard as L } from '@/lib/types';
 import { FavoriteButton } from './favorite-button';
@@ -28,7 +28,8 @@ export function ListingCard({ l, priority, favorite }: { l: L; priority?: boolea
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3">
         <div className="text-[16px] font-bold tracking-tight">{price(l.price, l.priceNegotiable, l.currency, l.offerType)}</div>
-        <h3 className="line-clamp-2 text-[14.5px] leading-snug text-ink-2">{l.title}</h3>
+        {/* Nadpis zvýrazněný (Kos 5. 12. 2026): tučný, tmavý, větší; při najetí smaragdový. docs/NADPISY-INZERATU.md */}
+        <h3 className="line-clamp-2 text-[15.5px] font-semibold leading-snug text-ink transition-colors group-hover:text-brand-ink sm:text-[16px]">{l.title}</h3>
         <div className="mt-auto flex items-center gap-1.5 pt-2 text-[12.5px] text-muted">
           <MapPin className="size-3.5 shrink-0" />
           <span className="truncate">{l.city}{l.distanceKm != null ? ` · ${l.distanceKm} km` : ''}</span>
@@ -51,24 +52,34 @@ export function ListingCard({ l, priority, favorite }: { l: L; priority?: boolea
 /**
  * Mřížka inzerátů. `favorites` = ID oblíbených přihlášeného uživatele (srdíčka svítí správně).
  * `ads` = reklamní bannery zamíchané mezi inzeráty (za každým N-tým, přes 2 sloupce; docs/BANNERY-MEZI-INZERATY.md).
- * `grid-flow-row-dense`: když se banner na širší obrazovce nevejde na konec řádku, prázdné místo zaplní další inzerát.
- * `fill` = záložní inzeráty jen pro počítač: doplní poslední řadu při 3 (md) a 4 (xl) sloupcích, aby v mřížce
- * s bannerem nebyly díry (úvodní stránka). Na mobilu se neukazují.
+ * `grid-flow-row-dense`: když se banner na širší obrazovce nevejde na konci řádku, prázdné místo zaplní další inzerát.
+ * `fill` = záložní inzeráty: doplní poslední řadu při 2 (mobil), 3 (tablet, md) i 4 (počítač, xl) sloupcích,
+ * aby sekce nekončila neúplnou řadou – s bannerem i bez něj (docs/UVODNI-STRANKA.md, „Plné řady“).
+ * `trim` = když záložní nestačí, schová z konce tolik inzerátů, aby poslední řada byla plná (jen úvodní stránka a
+ * podobné ukázky – ne Oblíbené ani profil prodejce, kde se musí ukázat vše).
  */
-export function ListingGrid({ items, favorites, ads, fill }: { items: L[]; favorites?: Set<string>; ads?: GridAds | null; fill?: L[] }) {
+const COLS = [2, 3, 4] as const;
+const SHOW = [['hidden', 'contents'], ['md:hidden', 'md:contents'], ['xl:hidden', 'xl:contents']] as const;
+const visibility = (shown: boolean[]) => shown.map((on, i) => SHOW[i][on ? 1 : 0]).join(' ');
+
+export function ListingGrid({ items, favorites, ads, fill, trim }: { items: L[]; favorites?: Set<string>; ads?: GridAds | null; fill?: L[]; trim?: boolean }) {
   const entries = mixFeed(items, ads?.every ?? 0, ads?.banners.length ?? 0, ads?.start ?? 0, { offset: ads?.offset, limit: ads?.limit, trailing: ads?.trailing });
-  const hasAd = entries.some((e) => e.kind === 'banner');
-  const needMd = hasAd && fill ? gridFillCount(entries, 3) : 0;
-  const needXl = hasAd && fill ? gridFillCount(entries, 4) : 0;
-  const extra = (fill ?? []).slice(0, Math.max(needMd, needXl));
+  const cells = entries.reduce((n, e) => n + (e.kind === 'banner' ? 2 : 1), 0);
+  const fits = COLS.map((c) => gridFit(cells, items.length, fill?.length ?? 0, c, trim));
+  const extra = (fill ?? []).slice(0, Math.max(...fits.map((f) => f.fill)));
   return (
     <div className={`grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4 ${ads ? 'grid-flow-row-dense' : ''}`}>
-      {entries.map((e) => (e.kind === 'listing'
-        ? <ListingCard key={e.item.id} l={e.item} priority={e.index < 4} favorite={favorites?.has(e.item.id)} />
-        : <FeedBanner key={`ad-${e.slot}`} ad={ads!.banners[e.banner]} pool={ads!.banners} index={e.banner} />))}
+      {entries.map((e) => {
+        if (e.kind === 'banner') return <FeedBanner key={`ad-${e.slot}`} ad={ads!.banners[e.banner]} pool={ads!.banners} index={e.banner} />;
+        const card = <ListingCard key={e.item.id} l={e.item} priority={e.index < 4} favorite={favorites?.has(e.item.id)} />;
+        // Inzerát z konce schovaný při daném počtu sloupců (trim), aby nezůstala neúplná řada
+        const shown = fits.map((f) => e.index < items.length - f.hide);
+        if (shown.every(Boolean)) return card;
+        return <div key={e.item.id} className={visibility(shown)} data-trim>{card}</div>;
+      })}
       {extra.map((l, k) => (
         // display: contents – karta se chová jako běžná položka mřížky; viditelnost podle počtu sloupců
-        <div key={`fill-${l.id}`} className={`hidden ${k < needMd ? 'md:contents' : ''} ${k < needXl ? 'xl:contents' : 'xl:hidden'}`} data-fill>
+        <div key={`fill-${l.id}`} className={visibility(fits.map((f) => k < f.fill))} data-fill>
           <ListingCard l={l} favorite={favorites?.has(l.id)} />
         </div>
       ))}

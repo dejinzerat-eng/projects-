@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, SearchX, Sparkles, SpellCheck, UserSearch } 
 import { filtersFor, partnerKindForCategory, REGION_MAP_CATEGORIES, regionName, toSearchString, type SearchParams } from '@dej/shared';
 import { api } from '@/lib/api';
 import { getFavoriteIds, getSavedSearches, savedSearchKey } from '@/lib/favorites';
-import { getFeedBanners, planGridAds } from '@/lib/feed-banners';
+import { getFeedBanners, type GridAds, listPage, planGridAds } from '@/lib/feed-banners';
 import { plural } from '@/lib/format';
 import type { Category, SearchResult } from '@/lib/types';
 import { CompareBar } from './compare';
@@ -18,6 +18,9 @@ import { SortSelect } from './sort-select';
 
 type SP = Record<string, string | string[] | undefined>;
 
+/** Banner za posledním inzerátem jen na plné stránce, kde je potřeba k doplnění řad (listPageSize). */
+const withTrailing = (ads: GridAds | null, trailing: boolean): GridAds | null => (ads && trailing ? { ...ads, trailing } : ads);
+
 /**
  * `crumbs` = drobečková navigace vstupní stránky (Domů / Kategorie / Město); bez ní se odvodí z kategorie.
  * `regionMap={false}` skryje mapu krajů (stránky konkrétního města mají lokalitu danou adresou).
@@ -28,13 +31,16 @@ export async function SearchView({ searchParams, category, sub, basePath, headin
   if (category) qs.set('kategorie', category);
   if (sub) qs.set('pod', sub);
   const mapCat = regionMap && REGION_MAP_CATEGORIES.includes(qs.get('kategorie') ?? '') ? qs.get('kategorie')! : null;
-  const [cats, res, favorites, saved, regionCounts, feed] = await Promise.all([
+  // Počet inzerátů na stránku závisí na bannerech (plné řady na mobilu i počítači) – nastavení je v mezipaměti 30 s
+  const feed = await getFeedBanners();
+  const page = listPage(feed);
+  qs.set('limit', String(page.limit));
+  const [cats, res, favorites, saved, regionCounts] = await Promise.all([
     api<Category[]>('/categories', { revalidate: 60, auth: false }),
     api<SearchResult & { params: SearchParams }>(`/search?${qs}`, { auth: false }),
     getFavoriteIds(),
     getSavedSearches(),
     mapCat ? api<{ region: string; count: number }[]>(`/seo/regions?kategorie=${encodeURIComponent(mapCat)}${qs.get('pod') ? `&pod=${encodeURIComponent(qs.get('pod')!)}` : ''}`, { revalidate: 300, auth: false }).catch(() => []) : null,
-    getFeedBanners(),
   ]);
   const p = res.params;
   // Chytré hledání: přesměrujeme na URL s rozpoznanými filtry, ať je panel filtrů vyplněný a odkaz sdílitelný
@@ -69,12 +75,13 @@ export async function SearchView({ searchParams, category, sub, basePath, headin
           {subCat && <><span>/</span><Link href={`/kategorie/${cat!.slug}/${subCat.slug}`} className="hover:text-ink">{subCat.name}</Link></>}
         </>}
       </nav>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="h-display text-2xl font-bold sm:text-3xl">{title}</h1>
+      {/* Tlačítka vpravo vedle nadpisu (i na telefonu) – „Přidat autobazar / realitní kancelář“ + zvonek hlídání, ať nezabírají místo pod nadpisem */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="h-display text-2xl font-bold [overflow-wrap:anywhere] sm:text-3xl">{title}</h1>
           <p className="mt-0.5 text-sm text-muted">{plural(res.total, 'inzerát', 'inzeráty', 'inzerátů')}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {partnerKind && <PartnerCtaButton kind={partnerKind} />}
           <SaveSearch key={savedSearchKey(p)} params={p} savedId={saved.get(savedSearchKey(p)) ?? null} label={[p.q, subCat?.name ?? cat?.name, p.city ?? (p.lat != null ? 'v okolí mé polohy' : p.region ? regionName(p.region) : ''), p.priceMax ? `do ${p.priceMax} Kč` : ''].filter(Boolean).join(', ') || 'Všechny inzeráty'} />
         </div>
@@ -109,7 +116,7 @@ export async function SearchView({ searchParams, category, sub, basePath, headin
               <SpellCheck className="mt-0.5 size-4 shrink-0 text-brand" />Přesnou shodu jsme nenašli, zobrazujeme podobné výsledky.
             </p>
           )}
-          {res.hits.length ? <ListingGrid items={res.hits} favorites={favorites} ads={planGridAds(feed)} /> : (
+          {res.hits.length ? <ListingGrid items={res.hits} favorites={favorites} ads={withTrailing(planGridAds(feed), page.trailing && res.hits.length === page.limit)} /> : (
             <div className="card flex flex-col items-center gap-3 px-6 py-16 text-center">
               <SearchX className="size-10 text-muted" strokeWidth={1.5} />
               <h2 className="text-lg font-bold">Nic jsme nenašli</h2>

@@ -58,3 +58,21 @@ export function cleanParams(defs: FilterDef[], attrs: Record<string, unknown>, s
   }
   return { values, error };
 }
+
+/** Parametr, který se při přesunu inzerátu do jiné kategorie nepřenese (nová kategorie ho nemá nebo hodnota neplatí). */
+export interface DroppedParam { key: string; label: string; value: unknown }
+
+/**
+ * Přesun inzerátu do jiné kategorie (Administrace › Změnit kategorii, docs/ZMENA-KATEGORIE.md):
+ * ponechá parametry, které nová kategorie zná a jejichž hodnota v ní platí (např. „Značka“ mezi dvěma
+ * podkategoriemi aut), ostatní vrátí v `dropped` s popiskem ze staré kategorie – aby šly ukázat i zapsat do auditu.
+ */
+export function moveParams(oldDefs: FilterDef[], newDefs: FilterDef[], attrs: unknown): { values: Record<string, AttrValue>; dropped: DroppedParam[] } {
+  const src = attrs && typeof attrs === 'object' && !Array.isArray(attrs) ? (attrs as Record<string, unknown>) : {};
+  const { values } = cleanParams(newDefs, src, false);
+  const label = (k: string) => oldDefs.find((d) => d.key === k)?.label ?? newDefs.find((d) => d.key === k)?.label ?? k;
+  const dropped = Object.entries(src)
+    .filter(([k, v]) => !(k in values) && !(v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0)))
+    .map(([k, v]) => ({ key: k, label: label(k), value: v }));
+  return { values, dropped };
+}

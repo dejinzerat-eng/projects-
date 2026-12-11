@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { cache } from 'react';
+import { cutWords, DESC_FILLERS, fitDescription } from '@dej/shared';
 import { Markdown, plainText } from '@/components/markdown';
 import { OpenSupportButton } from '@/components/support/open-support-button';
 import { api, ApiError } from '@/lib/api';
@@ -25,7 +26,11 @@ const DRAFT_RE = /^>\s?\*\*Návrh[^\n]*\n?/;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await load((await params).slug);
-  const description = p.description || plainText(p.content.replace(DRAFT_RE, '')).slice(0, 160);
+  // Popis 110–160 znaků (docs/SEO-DELKY.md): krátký doplníme začátkem textu stránky, dlouhý zkrátíme po slovech
+  const body = plainText(p.content.replace(DRAFT_RE, ''));
+  const own = p.description?.trim() ?? '';
+  const start = own && own.length < 110 ? `${own} ${cutWords(body, 158 - own.length)}` : own || body;
+  const description = fitDescription(start, ['Informace pro uživatele portálu DEJINZERAT.cz.', ...DESC_FILLERS]);
   const path = `/stranka/${p.slug}`;
   return { title: p.title, description, alternates: { canonical: path }, ...social({ title: p.title, description, path }) };
 }

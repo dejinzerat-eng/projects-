@@ -15,6 +15,7 @@ import { JsonLd } from '@/components/json-ld';
 import { organization, website } from '@/lib/jsonld';
 import { getOperator } from '@/lib/operator';
 import { getSeason } from '@/lib/season';
+import { sellPromoImg } from '@/lib/img';
 import { HomeHero, SeasonIcon } from '@/components/season/season-hero';
 import { HOME_DESCRIPTION, HOME_TITLE, social } from '@/lib/seo';
 
@@ -48,7 +49,7 @@ export default async function Home() {
   // Reklamní bannery jen mezi inzeráty: po každých 4 řadách (8 inzerátech) přes všechny sekce, nejvýš 3 na stránce
   // (přání Kose 2. 12. 2026; docs/BANNERY-MEZI-INZERATY.md). Doporučené 8 + Nejnovější 16 = 12 řad po 2 na mobilu.
   // Celkem 12 řad: jsou-li Prémiové nabídky, Nejnovějších se ukáže méně (aspoň 4 řady)
-  // Inzeráty navíc (…Fill) se ukážou jen na počítači, aby řady s bannerem byly plné (bez děr)
+  // Inzeráty navíc (…Fill) doplní poslední řadu každé sekce při 2, 3 i 4 sloupcích (bez děr, i bez banneru)
   const premium = premiumAll.slice(0, 8), premiumFill = premiumAll.slice(8);
   const featured = featuredAll.slice(0, HOME_FEATURED), featuredFill = featuredAll.slice(HOME_FEATURED);
   const latestN = homeLatestCount(premium.length, featured.length);
@@ -79,7 +80,7 @@ export default async function Home() {
         </div>
       </HomeHero>
 
-      <Section id="kat" title="Kategorie" compact>
+      <Section id="kat" title="Kategorie" hideTitle>
         {/* Karty kategorií s 3D ilustrací (vybráno 29. 11. 2026, docs/IKONY-KATEGORII.md) */}
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5 lg:gap-3">
           {cats.map((c) => (
@@ -93,20 +94,20 @@ export default async function Home() {
 
       {premium.length > 0 && (
         <Section id="premium" title="Prémiové a zvýrazněné nabídky" subtitle={<span className="inline-flex items-center gap-1"><Zap className="size-3.5 text-top" />Topované a zvýrazněné inzeráty</span>}>
-          <ListingGrid items={premium} favorites={favorites} ads={premiumAds} fill={premiumFill} />
+          <ListingGrid items={premium} favorites={favorites} ads={premiumAds} fill={premiumFill} trim />
         </Section>
       )}
 
       {featured.length > 0 && (
         <Section id="dop" title="Doporučené nabídky" subtitle="Čerstvé nabídky ověřených prodejců a firem" href="/hledat">
-          <ListingGrid items={featured} favorites={favorites} ads={featuredAds} fill={featuredFill} />
+          <ListingGrid items={featured} favorites={favorites} ads={featuredAds} fill={featuredFill} trim />
         </Section>
       )}
 
       <RecommendedListings loggedIn={!!me} />
 
       <Section id="nove" title="Nejnovější nabídky" href="/hledat?razeni=newest">
-        {latest.length ? <ListingGrid items={latest} favorites={favorites} ads={latestAds} fill={latestFill} /> : <p className="card p-8 text-center text-muted">Zatím tu nejsou žádné inzeráty. Buďte první.</p>}
+        {latest.length ? <ListingGrid items={latest} favorites={favorites} ads={latestAds} fill={latestFill} trim /> : <p className="card p-8 text-center text-muted">Zatím tu nejsou žádné inzeráty. Buďte první.</p>}
       </Section>
 
       {popularCats.length > 0 && (
@@ -117,16 +118,27 @@ export default async function Home() {
         </Section>
       )}
 
+      {/* Pole „Máte něco na prodej?“ (docs/POLE-PRIDAT-INZERAT.md): mobil a tablet malý telefon v prázdném místě vpravo dole,
+          počítač (od 1024 px) velká ilustrace vpravo vedle textu. */}
       <section className="container-x pt-16">
-        <div className="card flex flex-col items-start gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-10">
-          <div>
-            <h2 className="text-xl font-bold tracking-tight sm:text-2xl">Máte něco na prodej?</h2>
-            <p className="mt-1 text-muted">Inzerát vložíte do minuty. {me ? '' : 'Stačí se zaregistrovat e-mailem nebo přes Google.'}</p>
+        <div className="card relative flex items-center gap-10 p-5 sm:p-8 lg:p-10">
+          <div className="flex flex-1 flex-col items-start gap-5">
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Máte něco na prodej?</h2>
+              <p className="mt-1.5 pr-[100px] text-base text-muted sm:pr-[170px] sm:text-lg lg:pr-0">Inzerát vložíte do minuty{me ? '.' : ', klidně i bez registrace.'}</p>
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              <Link href="/pridat" className="btn btn-primary btn-lg"><Plus className="size-5" strokeWidth={2.5} />Přidat inzerát</Link>
+              {!me && <Link href="/registrace" className="btn btn-outline btn-lg sm:order-first">Registrovat</Link>}
+            </div>
           </div>
-          <div className="flex gap-2">
-            {!me && <Link href="/registrace" className="btn btn-outline">Registrovat</Link>}
-            <Link href="/pridat" className="btn btn-primary"><Plus className="size-4" strokeWidth={2.5} />Přidat inzerát</Link>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/img/uvod/prodej-telefon-mobil.webp" alt="" width={300} height={360} loading="lazy" decoding="async"
+            className="pointer-events-none absolute bottom-4 right-4 w-[92px] sm:bottom-auto sm:right-8 sm:top-1/2 sm:w-[130px] sm:-translate-y-1/2 lg:hidden" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img {...sellPromoImg('/img/uvod/prodej-telefon.webp')} alt="Telefon s ukázkou inzerátu a kolem něj věci na prodej: auto, dům, gauč, oblečení, pes a notebook"
+            width={1200} height={600} loading="lazy" decoding="async"
+            className="hidden aspect-[2/1] w-[460px] flex-none rounded-2xl object-contain lg:block xl:w-[520px]" />
         </div>
       </section>
     </>

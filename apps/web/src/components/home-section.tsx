@@ -1,8 +1,19 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
-/** Sekce hlavní stránky: nadpis, volitelný podtitulek a odkaz „Zobrazit vše“. `compact` = menší odstup shora (sekce hned pod úvodem). */
-export function HomeSection({ id, title, subtitle, href, compact, children }: { id: string; title: string; subtitle?: React.ReactNode; href?: string; compact?: boolean; children: React.ReactNode }) {
+/**
+ * Sekce hlavní stránky: nadpis, volitelný podtitulek a odkaz „Zobrazit vše“. `compact` = menší odstup shora (sekce hned pod úvodem).
+ * `hideTitle` = nadpis není vidět (šetří místo, hlavně na mobilu), ale zůstává pro čtečky obrazovky (sr-only) – docs/UVODNI-STRANKA.md.
+ */
+export function HomeSection({ id, title, subtitle, href, compact, hideTitle, children }: { id: string; title: string; subtitle?: React.ReactNode; href?: string; compact?: boolean; hideTitle?: boolean; children: React.ReactNode }) {
+  if (hideTitle) {
+    return (
+      <section className="container-x pt-4 sm:pt-5" aria-labelledby={id}>
+        <h2 id={id} className="sr-only">{title}</h2>
+        {children}
+      </section>
+    );
+  }
   return (
     <section className={`container-x ${compact ? 'pt-6' : 'pt-12 sm:pt-16'}`} aria-labelledby={id}>
       <div className={`${compact ? 'mb-4' : 'mb-5'} flex items-end justify-between gap-4`}>

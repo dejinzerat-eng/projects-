@@ -1,5 +1,5 @@
 import { BadRequestException, Body, Controller, Delete, Get, Logger, NotFoundException, Param, Patch, Post, Query } from '@nestjs/common';
-import { ListingStatus } from '@prisma/client';
+import { ListingStatus, Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { LISTING_PATH_SELECT } from '../common/listing-path';
 import { AuthUser, CurrentUser } from '../common/auth.guard';
@@ -10,7 +10,8 @@ import { ZodPipe } from '../common/zod';
 import { assessListingDetailed } from '../listings/moderation';
 import { priceInCzk } from '../listings/price';
 import { LISTING_INCLUDE, SearchService } from '../search/search.service';
-import { BulkModerateDto, ModerateDto, moderationReason, PromoteDto, PurgeDto, StaffEditDto } from './admin-dto';
+import { buildSearchText, effectiveFilters, listingPath, moveParams } from '@dej/shared';
+import { BulkModerateDto, ChangeCategoryDto, ModerateDto, moderationReason, PromoteDto, PurgeDto, StaffEditDto } from './admin-dto';
 import { audit, diff } from './audit';
 import { adminListingList, LISTING_STATUSES, LISTINGS_PAGE_SIZE, ListingsQuery } from './listing-list';
 import { adminMessageList, CONVERSATIONS_PAGE_SIZE, MessagesQuery } from './message-list';
@@ -18,6 +19,7 @@ import { AuditQuery, auditWhere, encodeCursor } from './audit-query';
 import { ListingPolicyService } from './listing-policy.service';
 import { StorageService } from '../media/storage.service';
 import { canPurge } from './purge';
+import { addDays, dayToDate, pragueDay } from '../stats/seller-stats';
 
 const STATUSES = LISTING_STATUSES;
 /** Administrace: přehled, moderace inzerátů, auditní log. Oprávnění podle mapy rolí (@Can). */
@@ -60,7 +62,15 @@ export class AdminController {
       daily: daily.map((d) => ({ date: d.d.toISOString().slice(0, 10), listings: Number(d.listings), users: Number(d.users) })),
       searchEngine: this.search.usingMeili ? 'Meilisearch' : 'PostgreSQL (záložní)',
       composeTime: await this.composeTime(month),
+      traffic: await this.traffic7(),
     };
+  }
+
+  /** Návštěvnost za posledních 7 dní (včetně dneška) pro dlaždici v Přehledu – docs/NAVSTEVNOST.md */
+  private async traffic7() {
+    const from = dayToDate(addDays(pragueDay(), -6));
+    const t = await this.prisma.trafficDay.aggregate({ where: { dim: 'all', day: { gte: from } }, _sum: { views: true, visits: true } }).catch(() => null);
+    return { visits7: t?._sum.visits ?? 0, views7: t?._sum.views ?? 0 };
   }
 
   /** Doba vložení inzerátu (od otevření průvodce po zveřejnění) za posledních 30 dní – cíl je do 60 s. */
@@ -97,6 +107,7 @@ export class AdminController {
           ...this.search.toCard(l), spamScore: l.spamScore, riskReasons: [...new Set([...(Array.isArray(l.riskReasons) ? (l.riskReasons as string[]) : []), ...risk.reasons])], riskLabels: risk.labels,
           images: l.images.map((i) => ({ id: i.id, url: i.url, thumbUrl: i.thumbUrl })),
           userEmail: l.user.email, userName: l.user.name, userId: l.userId, userStatus: l.user.status,
+          categoryId: l.categoryId, parentCategoryName: l.category.parent?.name ?? null,
           description: l.description, rejectReason: l.rejectReason, topUntil: l.topUntil, highlightedUntil: l.highlightedUntil,
           openReports: reportCounts.find((r) => r.targetId === l.id)?._count ?? 0,
         };
@@ -255,6 +266,50 @@ export class AdminController {
     await audit(this.prisma, u, 'listing.staff_edit', 'listing', id, { reason: why ?? null, owner: l.userId, changes });
     await this.search.index(id);
     return { ok: true, changed: Object.keys(changes) };
+  }
+
+  /**
+   * Přesun inzerátu do jiné kategorie / podkategorie (docs/ZMENA-KATEGORIE.md). Adresa inzerátu obsahuje kategorii,
+   * ale inzerát se pozná podle čísla – stará adresa proto sama trvale (308) přesměruje na novou a sitemapa se
+   * obnoví do 5 minut. Parametry, které nová kategorie nezná, se odeberou (vypíšou se v dialogu i v auditu).
+   */
+  @Can('listings.edit')
+  @Post('listings/:id/category')
+  async changeCategory(@Param('id') id: string, @CurrentUser() u: AuthUser, @Body(new ZodPipe(ChangeCategoryDto)) dto: z.infer<typeof ChangeCategoryDto>) {
+    const l = await this.prisma.listing.findUnique({ where: { id }, include: { category: { include: { parent: true } } } });
+    if (!l || l.status === 'DELETED') throw new NotFoundException('Inzerát neexistuje.');
+    const to = await this.prisma.category.findUnique({ where: { id: dto.categoryId }, include: { parent: true } });
+    if (!to || !to.active || !to.parent || !to.parent.active) throw new BadRequestException('Vyberte podkategorii, která je v nabídce.');
+    if (to.id === l.categoryId) throw new BadRequestException('Inzerát už v této kategorii je.');
+    const from = l.category;
+    const fromMain = from.parent ?? from;
+    const oldDefs = effectiveFilters(fromMain.slug, fromMain.filters, from.slug, from.parent ? from.filters : []);
+    const newDefs = effectiveFilters(to.parent.slug, to.parent.filters, to.slug, to.filters);
+    const { values, dropped } = moveParams(oldDefs, newDefs, l.attributes);
+    const oldPath = listingPath({ ...l, category: from });
+    const newPath = listingPath({ ...l, category: to });
+    const fromName = from.parent ? `${from.parent.name} › ${from.name}` : from.name;
+    const toName = `${to.parent.name} › ${to.name}`;
+    const preview = { from: fromName, to: toName, oldPath, path: newPath, dropped: dropped.map((d) => ({ key: d.key, label: d.label, value: d.value })) };
+    if (dto.dryRun) return { ok: true, dryRun: true, ...preview };
+
+    await this.prisma.listing.update({
+      where: { id },
+      data: { categoryId: to.id, attributes: values as Prisma.InputJsonValue, searchText: buildSearchText({ title: l.title, description: l.description, attributes: values, city: l.city }) },
+    });
+    if (dto.notify) {
+      await this.prisma.notification.create({ data: {
+        userId: l.userId, type: 'moderation', title: `Váš inzerát „${l.title}“ jsme přesunuli do kategorie ${toName}`,
+        body: [dto.reason, dropped.length ? `Parametry, které do nové kategorie nepatří, jsme odebrali: ${dropped.map((d) => d.label).join(', ')}.` : null].filter(Boolean).join(' ') || null,
+        link: newPath,
+      } });
+    }
+    await audit(this.prisma, u, 'listing.category_change', 'listing', id, {
+      reason: dto.reason ?? null, owner: l.userId, notified: dto.notify, from: { id: from.id, name: fromName }, to: { id: to.id, name: toName },
+      oldPath, newPath, dropped: preview.dropped,
+    });
+    await this.search.index(id);
+    return { ok: true, ...preview };
   }
 
   /** Ruční přidělení topování / zvýraznění / posunutí (např. reklamace, kompenzace, firemní tarif). */

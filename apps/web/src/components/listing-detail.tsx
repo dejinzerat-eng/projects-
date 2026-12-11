@@ -11,21 +11,22 @@ import { ListingGrid } from '@/components/listing-card';
 import { ReportButton } from '@/components/report-button';
 import { SellerStatus } from '@/components/seller-status';
 import { ShareButton } from '@/components/share-button';
-import { can, listingPath, parseVideoUrl } from '@dej/shared';
+import { can, DESC_FILLERS, fitDescription, fitTitle, listingPath, parseVideoUrl } from '@dej/shared';
 import { TeamMessageButton } from '@/components/admin/team-message';
 import { PromoteSwitches } from '@/components/admin/promote-switches';
+import { ChangeCategoryButton } from '@/components/admin/change-category';
 import { TrackView } from '@/components/track-view';
 import { api, ApiError, getMe } from '@/lib/api';
 import { getFavoriteIds } from '@/lib/favorites';
 import { listingJsonLd } from '@/lib/jsonld';
-import { social } from '@/lib/seo';
+import { SITE_NAME, social } from '@/lib/seo';
 import { ago, CONDITION_LABEL, OFFER_LABEL, plural, price, STATUS_LABEL } from '@/lib/format';
 import type { FilterDef, ListingCard } from '@/lib/types';
 import { BackButton } from '@/components/back-button';
 
 interface Detail {
   /** number = číslo inzerátu na konci adresy (docs/ADRESY-INZERATU.md) */
-  id: string; number: number; slug: string; title: string; description: string; price: number | null; priceNegotiable: boolean; currency: string;
+  id: string; number: number; slug: string; title: string; description: string; categoryId: string; price: number | null; priceNegotiable: boolean; currency: string;
   condition: string | null; offerType: string; status: string; city: string; region: string; zip: string | null; attributes: Record<string, unknown>;
   videoUrl: string | null; views: number; publishedAt: string | null; createdAt: string; expiresAt: string;
   images: { url: string; thumbUrl: string; width?: number | null }[]; category: { slug: string; name: string; parent: { slug: string; name: string } | null };
@@ -59,9 +60,12 @@ async function gone(id: string, orNotFound = true) {
 export async function listingDetailMetadata(ref: string): Promise<Metadata> {
   const l = await load(ref);
   const path = listingPath(l);
-  const desc = `${price(l.price, l.priceNegotiable, l.currency, l.offerType)} · ${l.city} · ${l.description.slice(0, 140).replace(/\s+/g, ' ')}`;
+  const pr = price(l.price, l.priceNegotiable, l.currency, l.offerType);
+  // Titulek do 60 znaků, popis 110–160 znaků (docs/SEO-DELKY.md)
+  const title = fitTitle([`${l.title} – ${pr}, ${l.city} | ${SITE_NAME}`, `${l.title} – ${pr} | ${SITE_NAME}`, `${l.title} | ${SITE_NAME}`], { head: l.title, tail: ` | ${SITE_NAME}` });
+  const desc = fitDescription(`${pr} · ${l.city} · ${l.description}`, [`Inzerát na ${SITE_NAME} – kontaktujte prodejce zprávou zdarma.`, ...DESC_FILLERS]);
   return {
-    title: `${l.title} – ${price(l.price, l.priceNegotiable, l.currency, l.offerType)}, ${l.city}`, description: desc,
+    title: { absolute: title }, description: desc,
     alternates: { canonical: path },
     ...social({ title: l.title, description: desc, path, image: l.images[0]?.url, type: 'article' }),
     robots: ['ACTIVE', 'RESERVED'].includes(l.status) ? undefined : { index: false },
@@ -84,6 +88,8 @@ export async function ListingDetail({ refId, path, search = '' }: { refId: strin
     can(me?.role, 'listings.promote') ? api<Promotion>(`/admin/listings/${l.id}/promote`).catch(() => null) : Promise.resolve(null),
   ]);
   const canMessage = can(me?.role, 'support.handle') && !l.isOwner;
+  // Změna kategorie přímo u inzerátu (docs/ZMENA-KATEGORIE.md) – kdo smí upravovat cizí inzeráty
+  const canMove = can(me?.role, 'listings.edit');
   const parent = l.category.parent ?? l.category;
   const params2 = l.filters.map((f) => ({ f, v: l.attributes[f.key] })).filter((x) => x.v !== undefined && x.v !== '');
   const fmt = (f: FilterDef, v: unknown) => f.type === 'boolean' ? 'Ano' : f.type === 'range' ? `${new Intl.NumberFormat('cs-CZ').format(Number(v))}${f.unit ? ` ${f.unit}` : ''}` : Array.isArray(v) ? v.join(', ') : String(v);
@@ -110,12 +116,13 @@ export async function ListingDetail({ refId, path, search = '' }: { refId: strin
         </div>
       )}
 
-      {(promo || canMessage) && (
+      {(promo || canMessage || canMove) && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3 pl-4" aria-label="Administrace inzerátu">
           <span className="inline-flex items-center gap-1.5 text-sm"><ShieldCheck className="size-4 text-brand" /><b>Administrace</b>{promo && <> · stav: {STATUS_LABEL[promo.status]}</>}</span>
           <div className="flex flex-wrap items-center gap-2">
             {promo && <PromoteSwitches id={promo.id} topUntil={promo.topUntil} highlightedUntil={promo.highlightedUntil} />}
             {/* Zpráva prodejci od týmu (docs/ZPRAVY-OD-ADMINISTRACE.md) */}
+            {canMove && <ChangeCategoryButton listing={{ id: l.id, title: l.title, categoryId: l.categoryId }} navigate />}
             {canMessage && <TeamMessageButton user={{ id: l.seller.id, name: l.seller.name }} listing={{ id: l.id, title: l.title }} label="Napsat prodejci" />}
             {promo && <Link href={`/admin/inzeraty?status=ALL&q=${promo.id}`} className="btn btn-ghost btn-sm">V administraci</Link>}
           </div>
@@ -198,7 +205,7 @@ export async function ListingDetail({ refId, path, search = '' }: { refId: strin
       {similar.length > 0 && (
         <section className="mt-14">
           <h2 className="h-display mb-5 text-2xl font-bold">Podobné nabídky</h2>
-          <ListingGrid items={similar.slice(0, 8)} favorites={await getFavoriteIds()} />
+          <ListingGrid items={similar.slice(0, 8)} favorites={await getFavoriteIds()} trim />
         </section>
       )}
       <CompareBar />

@@ -21,13 +21,13 @@ Kód: `apps/api/src/feeds/partner-apply.ts` (pravidla, e-maily), `partner-applic
 
 Všechny čtyři nové stránky jsou v sitemapě.
 
-## Zaváděcí akce: prvních 10 firem na 2 roky zdarma
+## Zaváděcí akce: prvních 10 firem na 1 rok zdarma
 
-- **Auto-moto:** „Prvních 10 autobazarů na 2 roky zdarma“. **Reality:** „Prvních 10 realitních kanceláří – prémiový účet na 2 roky zdarma“.
+- **Auto-moto:** „Prvních 10 autobazarů na 1 rok zdarma“. **Reality:** „Prvních 10 realitních kanceláří – prémiový účet na 1 rok zdarma“.
 - Zobrazuje se jako zelený pruh v kategorii (pod nadpisem, i v podkategoriích), na kartě pod výpisem a nahoře na stránce přihlášky,
   vždy s počtem volných míst („zbývají 3 místa“). Každý typ firmy má svých 10 míst.
 - Místo se obsadí **při schválení** přihlášky: v okně „Schválit…“ je zaškrtnuté „Zařadit do akce“ (dokud jsou volná místa; lze odškrtnout).
-  Firmě se k účtu zapíše datum konce akce (`User.partnerPromoUntil` = den schválení + 2 roky), uvidíte ho v detailu partnera › Účet partnera
+  Firmě se k účtu zapíše datum konce akce (`User.partnerPromoUntil` = den schválení + 1 rok), uvidíte ho v detailu partnera › Účet partnera
   a firma ho dostane v e-mailu o schválení. Dvě současná schválení limit nepřekročí (zámek v databázi).
 - Jakmile je obsazeno všech 10 míst, akce **z webu sama zmizí** (veřejný stav: `GET /partners/promo`, web ho obnovuje každou minutu).
   Obsazenost je vidět i nahoře v Přihláškách firem.
@@ -35,6 +35,10 @@ Všechny čtyři nové stránky jsou v sitemapě.
   její místo se uvolní (datum akce u účtu zůstane).
 - Placené služby zatím nejsou, takže akce teď znamená hlavně záruku: až se spustí prémiové účty (fáze Premium), firmy s platnou akcí je budou mít zdarma
   do zapsaného data. Limit a délka jsou v `packages/shared/src/partners.ts` (`PARTNER_PROMO`).
+- **Změna 7. 12. 2026 (Kos):** akce zkrácena ze 2 let na **1 rok** (texty na webu, v administraci, v e-mailu o schválení i datum
+  zapsané při schválení). Firmy, které už akci dostaly dřív, mají zapsané původní datum (+2 roky) a to se samo nemění.
+- **11. firma:** když je obsazeno všech 10 míst daného typu, zaškrtávátko „Zařadit do akce“ je v okně schválení vypnuté a server
+  akci nepřidělí ani při ručním pokusu (firma se schválí normálně, jen bez akce). Autobazary a realitní kanceláře mají každé svých 10 míst.
 
 ## Přihláška (formulář)
 
@@ -98,4 +102,4 @@ Nic stávajícího nemění ani nemaže.
   e-maily firmě i správci, opakované odeslání bez duplicit, přihláška bez feedu, limit odeslání, oprávnění, zamítnutí a vrácení,
   schválení (nový účet, partner, e-mail s heslem), synchronizace, veřejný seznam, profil s nabídkami po stránkách, změna typu/webu,
   telefon firmy (tlačítko u inzerátu i v profilu, jen pro přihlášené, skrytí a změna v administraci, „Neukazovat telefon“ v přihlášce),
-  schválení k existujícímu účtu, akce prvních 10 firem (přidělení na 2 roky, počet volných míst, obsazení, nezaškrtnutá akce). Běží i v GitHub kontrole.
+  schválení k existujícímu účtu, akce prvních 10 firem (přidělení na 1 rok, počet volných míst, obsazení, nezaškrtnutá akce). Běží i v GitHub kontrole.

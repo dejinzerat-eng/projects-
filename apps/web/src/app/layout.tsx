@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Onest } from 'next/font/google';
+import { AhrefsAnalytics } from '@/components/ahrefs-analytics';
+import { TrafficTracker } from '@/components/traffic-tracker';
 import { BackTracker } from '@/components/back-button';
 import { CookieBar } from '@/components/cookie-bar';
 import { Footer } from '@/components/footer';
@@ -44,6 +46,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <main id="obsah">{children}</main>
           <Footer />
           <CookieBar />
+          <AhrefsAnalytics />
+          <TrafficTracker />
           <PressFeedback />
           <BackTracker />
           {season?.effects === 'all' && <SeasonEffect effect={season.effect} scope="all" />}

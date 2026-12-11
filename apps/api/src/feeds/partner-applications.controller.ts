@@ -26,7 +26,7 @@ const ApproveDto = z.object({
   defaultCity: z.string().trim().max(80).nullable().default(null),
   requireApproval: z.boolean().default(true),
   notify: z.boolean().default(true),
-  /** Zaváděcí akce (prvních 10 firem na 2 roky zdarma), pokud jsou volná místa */
+  /** Zaváděcí akce (prvních 10 firem na 1 rok zdarma), pokud jsou volná místa */
   promo: z.boolean().default(true),
   /** Ukazovat telefon firmy zákazníkům; bez hodnoty platí volba firmy z přihlášky („Neukazovat telefon“) */
   showPhone: z.boolean().optional(),
@@ -79,7 +79,7 @@ export class PartnerApplicationsController {
     return { ref: app.ref, updated };
   }
 
-  /** Obsazenost zaváděcí akce „prvních 10 firem na 2 roky zdarma“ podle typu firmy. */
+  /** Obsazenost zaváděcí akce „prvních 10 firem na 1 rok zdarma“ podle typu firmy. */
   private async promoState() {
     const rows = await this.prisma.user.groupBy({ by: ['partnerKind'], where: { partnerKind: { in: PARTNER_KIND_KEYS }, partnerPromoUntil: { not: null } }, _count: true });
     return Object.fromEntries(PARTNER_KIND_KEYS.map((k) => {

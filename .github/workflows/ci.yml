@@ -106,6 +106,12 @@ jobs:
       - name: Statistiky pro prodejce (co se počítá, co ne, přehled za 7/30/90 dní)
         run: pnpm --filter @dej/api seller-stats:e2e
 
+      - name: Změna kategorie inzerátu v administraci (adresa, parametry, upozornění, audit)
+        run: pnpm --filter @dej/api category:e2e
+
+      - name: Návštěvnost v administraci (příjem zobrazení, zdroje, oprávnění)
+        run: pnpm --filter @dej/api traffic:e2e
+
       - name: Hromadné akce v administraci (zaškrtnuté inzeráty – zamítnout, smazat, obnovit, smazat natrvalo)
         run: pnpm --filter @dej/api bulk:e2e
 

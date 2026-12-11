@@ -1,0 +1,11 @@
+-- Vlastní počítadlo návštěvnosti (docs/NAVSTEVNOST.md): doplní odstavec do Zásad cookies hned za část o Ahrefsu.
+-- Jen pokud stránka odstavec ještě nemá a obsahuje původní nadpis – texty upravené v administraci jinak zůstanou beze změny.
+-- Otisk seedu (seededHash) se posune jen u neupraveného znění, aby ho seed mohl dál aktualizovat. Stejný text má apps/api/src/seed-pages.ts.
+
+UPDATE "Page" SET
+  "content" = replace("content", E'\n\n## Jak cookies spravovat', E'\n\n' || 'Kromě toho počítáme návštěvnost vlastním počítadlem DEJINZERAT.cz. Také nepoužívá cookies ani jiné úložiště v prohlížeči a neukládá IP adresy ani nic, podle čeho by šlo poznat konkrétního člověka – ukládají se jen denní součty: kterou stránku lidé otevřeli (bez parametrů adresy), z jaké domény přišli (např. google.com), druh zařízení, systém a prohlížeč a přibližný kraj podle internetového připojení. Neměříme ani zde administraci, účet, zprávy a stránky otevřené odkazem z e-mailu. Právní základ: náš oprávněný zájem na zlepšování webu (čl. 6 odst. 1 písm. f GDPR).' || E'\n\n## Jak cookies spravovat'),
+  "seededHash" = CASE WHEN "seededHash" = left(encode(sha256(convert_to(btrim(replace("content", E'\r\n', E'\n'), E' \n\r\t'), 'UTF8')), 'hex'), 32) THEN left(encode(sha256(convert_to(btrim(replace(replace("content", E'\n\n## Jak cookies spravovat', E'\n\n' || 'Kromě toho počítáme návštěvnost vlastním počítadlem DEJINZERAT.cz. Také nepoužívá cookies ani jiné úložiště v prohlížeči a neukládá IP adresy ani nic, podle čeho by šlo poznat konkrétního člověka – ukládají se jen denní součty: kterou stránku lidé otevřeli (bez parametrů adresy), z jaké domény přišli (např. google.com), druh zařízení, systém a prohlížeč a přibližný kraj podle internetového připojení. Neměříme ani zde administraci, účet, zprávy a stránky otevřené odkazem z e-mailu. Právní základ: náš oprávněný zájem na zlepšování webu (čl. 6 odst. 1 písm. f GDPR).' || E'\n\n## Jak cookies spravovat'), E'\r\n', E'\n'), E' \n\r\t'), 'UTF8')), 'hex'), 32) ELSE "seededHash" END
+WHERE "slug" = 'cookies'
+  AND "content" NOT LIKE '%vlastním počítadlem%'
+  AND "content" LIKE '%Ahrefs Web Analytics%'
+  AND "content" LIKE E'%\n\n## Jak cookies spravovat%';

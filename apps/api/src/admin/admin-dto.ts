@@ -46,6 +46,18 @@ export const StaffEditDto = z.object({
   reason: optionalReason,
 });
 
+/**
+ * Změna kategorie cizího inzerátu (docs/ZMENA-KATEGORIE.md). `categoryId` = cílová podkategorie.
+ * `dryRun`: nic neuloží, jen vrátí, které parametry se nepřenesou (dialog je ukáže před potvrzením).
+ * `notify` (výchozí ano): autor dostane upozornění v účtu.
+ */
+export const ChangeCategoryDto = z.object({
+  categoryId: z.string().trim().min(1, 'Vyberte kategorii.').max(40),
+  dryRun: z.boolean().optional(),
+  notify: z.boolean().default(true),
+  reason: optionalReason,
+});
+
 export const PromoteDto = z.object({ topDays: z.number().int().min(0).max(90).optional(), highlightDays: z.number().int().min(0).max(90).optional(), bump: z.boolean().optional(), reason: optionalReason });
 
 export const StatusDto = z.object({ status: z.enum(['ACTIVE', 'BLOCKED', 'RESTRICTED']), reason: optionalReason });

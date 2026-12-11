@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BadgeCheck, Building2, Car, ExternalLink, Gift, House, MapPin, MessageSquare, RefreshCw, Store, Wallet } from 'lucide-react';
-import { PARTNER_KINDS, PARTNER_PROMO, promoSpotsLeft, type PartnerKind } from '@dej/shared';
+import { fitDescription, fitTitle, PARTNER_KINDS, PARTNER_PROMO, promoSpotsLeft, type PartnerKind } from '@dej/shared';
 import { api, getMe } from '@/lib/api';
 import { plural } from '@/lib/format';
 import { social } from '@/lib/seo';
@@ -24,8 +24,8 @@ export async function promoLeft(kind: PartnerKind): Promise<number> {
 }
 
 /**
- * Zaváděcí akce v kategorii: „Prvních 10 autobazarů na 2 roky zdarma“ / „Prvních 10 realitních kanceláří – prémiový účet
- * na 2 roky zdarma“ s počtem volných míst. Po obsazení všech míst se sama skryje. docs/PRIHLASKA-PARTNERU.md
+ * Zaváděcí akce v kategorii: „Prvních 10 autobazarů na 1 rok zdarma“ / „Prvních 10 realitních kanceláří – prémiový účet
+ * na 1 rok zdarma“ s počtem volných míst. Po obsazení všech míst se sama skryje. docs/PRIHLASKA-PARTNERU.md
  */
 export async function PartnerPromoStrip({ kind }: { kind: PartnerKind }) {
   const left = await promoLeft(kind);
@@ -43,7 +43,8 @@ export async function PartnerPromoStrip({ kind }: { kind: PartnerKind }) {
 /** Tlačítko „Přidat autobazar“ / „Přidat realitní kancelář“ v záhlaví kategorie. */
 export function PartnerCtaButton({ kind }: { kind: PartnerKind }) {
   const k = PARTNER_KINDS[kind];
-  return <Link href={k.applyPath} className="btn btn-outline btn-sm"><Store className="size-4 text-brand" />{k.cta}</Link>;
+  // Na telefonu se text zalomí do dvou řádků, aby se tlačítko vešlo vedle nadpisu kategorie
+  return <Link href={k.applyPath} className="btn btn-outline btn-sm h-auto min-h-11 max-w-[9.5rem] whitespace-normal py-1 text-left leading-tight sm:min-h-9 sm:max-w-none sm:whitespace-nowrap"><Store className="size-4 shrink-0 text-brand" />{k.cta}</Link>;
 }
 
 /** Pruh pod výpisem kategorie: pozvánka pro firmy + odkaz na seznam firem. */
@@ -70,8 +71,8 @@ export async function PartnerCtaCard({ kind }: { kind: PartnerKind }) {
 
 export function applyMetadata(kind: PartnerKind): Metadata {
   const k = PARTNER_KINDS[kind];
-  const title = `${k.cta} zdarma – import nabídky z XML feedu | DEJINZERAT.cz`;
-  const description = `${k.label} na DEJINZERAT.cz: celou nabídku (${k.stock}) zveřejníme zdarma z vašeho XML feedu. Automatická aktualizace každý den, vlastní firemní profil a zprávy od zájemců.`;
+  const title = fitTitle([`${k.cta} zdarma – import nabídky z XML feedu | DEJINZERAT.cz`, `${k.cta} zdarma – import z XML feedu | DEJINZERAT.cz`, `${k.cta} zdarma – XML feed | DEJINZERAT.cz`]);
+  const description = fitDescription(`${k.label} na DEJINZERAT.cz: celou nabídku (${k.stock}) zveřejníme zdarma z vašeho XML feedu, s denní aktualizací a vlastním firemním profilem.`);
   return { title: { absolute: title }, description, alternates: { canonical: k.applyPath }, ...social({ title, description, path: k.applyPath }) };
 }
 
@@ -139,8 +140,8 @@ interface Partner { id: string; name: string; city: string | null; avatarUrl: st
 
 export function directoryMetadata(kind: PartnerKind): Metadata {
   const k = PARTNER_KINDS[kind];
-  const title = `${k.plural} – seznam firem a jejich nabídky | DEJINZERAT.cz`;
-  const description = `${k.plural} na DEJINZERAT.cz: přehled firem a všech jejich aktuálních nabídek (${k.stock}) na jednom místě.`;
+  const title = fitTitle([`${k.plural} – seznam firem a jejich nabídky | DEJINZERAT.cz`, `${k.plural} – seznam firem a nabídek | DEJINZERAT.cz`, `${k.plural} – seznam firem | DEJINZERAT.cz`]);
+  const description = fitDescription(`${k.plural} na DEJINZERAT.cz: přehled firem a všech jejich aktuálních nabídek (${k.stock}) na jednom místě.`, ['Kontakt, odkaz na web a zprávy prodejci zdarma.', 'Inzerce zdarma z celé České republiky.']);
   return { title: { absolute: title }, description, alternates: { canonical: k.listPath }, ...social({ title, description, path: k.listPath }) };
 }
 
